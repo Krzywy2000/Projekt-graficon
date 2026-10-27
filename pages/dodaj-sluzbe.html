@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="pl" data-bs-theme="dark">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Dodaj służbę - Graficon</title>
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+        <link rel="shortcut icon" href="assets/Logo.png" type="image/x-icon">
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    </head>
+    <body class="d-flex flex-column min-vh-100 bg-body-tertiary text-light">
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark" aria-label="Główna nawigacja">
+            <div class="container">
+                <a class="navbar-brand" href="../index.html">
+                    <img src="../assets/Logo.png" alt="Graficon" width="64" height="64" class="img-fluid" style="object-fit: contain;">
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavigation" aria-controls="mainNavigation" aria-expanded="false" aria-label="Przełącz nawigację">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="mainNavigation">
+                    <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+                        <li class="nav-item"><a class="nav-link" href="../index.html">Strona główna</a></li>
+                        <li class="nav-item"><a class="nav-link" href="grafik.html">Grafik</a></li>
+                        <li class="nav-item"><a class="nav-link active" aria-current="page" href="dodaj-sluzbe.html">Dodaj służbę</a></li>
+                        <li class="nav-item"><a class="nav-link" href="statystyki.html">Statystyki</a></li>
+                        <li class="nav-item"><a class="nav-link" href="ustawienia.html">Ustawienia</a></li>
+                        <li class="nav-item"><a class="nav-link" href="../api/logout.php">Wyloguj</a></li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+        <main class="container flex-grow-1 py-5">
+            <section class="card bg-body border-secondary shadow-lg mx-auto" style="max-width: 900px;" aria-labelledby="add-service-title">
+                <div class="card-body p-4 p-md-5">
+                    <div class="mb-4">
+                        <h1 id="add-service-title" class="h3">Dodaj służbę</h1>
+                        <p class="text-body-secondary mb-0">Wprowadź dane nowej służby do swojego grafiku.</p>
+                    </div>
+                    <div id="form-message" class="d-none" role="alert"></div>
+                    <form action="../api/dodaj-sluzbe.php" method="post">
+                        <div class="row g-3">
+                            <div class="col-12 col-md-4">
+                                <label for="date" class="form-label">Data</label>
+                                <input type="date" class="form-control" id="date" name="date" required>
+                            </div>
+                            <div class="col-12 col-md-8">
+                                <label for="service-name" class="form-label">Nazwa służby</label>
+                                <input type="text" class="form-control" id="service-name" name="service_name" maxlength="255" required>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label for="start-time" class="form-label">Godzina rozpoczęcia</label>
+                                <input type="time" class="form-control" id="start-time" name="start_time" required>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label for="end-time" class="form-label">Godzina zakończenia</label>
+                                <input type="time" class="form-control" id="end-time" name="end_time" required>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label for="start-place" class="form-label">Miejsce rozpoczęcia</label>
+                                <input type="text" class="form-control" id="start-place" name="start_place" maxlength="255" required>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label for="end-place" class="form-label">Miejsce zakończenia</label>
+                                <input type="text" class="form-control" id="end-place" name="end_place" maxlength="255" required>
+                            </div>
+                            <div class="col-12">
+                                <label for="company" class="form-label">Firma</label>
+                                <input type="text" class="form-control" id="company" name="company" maxlength="255" required>
+                            </div>
+                            <div class="col-12 d-flex justify-content-end gap-2 pt-3">
+                                <a class="btn btn-outline-light" href="../index.html">Anuluj</a>
+                                <button type="submit" class="btn btn-primary">Zapisz służbę</button>
+                            </div>
+                        </div>
+                    </form>
+                    <hr class="border-secondary my-5">
+                    <div class="mb-3">
+                        <h2 class="h5">Import z podziałów GAiT</h2>
+                        <p class="text-body-secondary mb-0">Podaj dane logowania do serwisu podzialy.gait.pl. Pobierane są: data, służba, początek służby, godzina rozpoczęcia, godzina zakończenia i koniec służby. Hasło nie jest zapisywane w aplikacji.</p>
+                    </div>
+                    <form action="../api/dodaj-sluzbe.php" method="post">
+                        <div class="row g-3 align-items-end">
+                            <div class="col-12 col-md-5">
+                                <label for="gait-login" class="form-label">Użytkownik GAiT</label>
+                                <input type="text" class="form-control" id="gait-login" name="gait_login" autocomplete="username" required>
+                            </div>
+                            <div class="col-12 col-md-5">
+                                <label for="gait-password" class="form-label">Hasło GAiT</label>
+                                <input type="password" class="form-control" id="gait-password" name="gait_password" autocomplete="current-password" required>
+                            </div>
+                            <div class="col-12 col-md-2">
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="checkbox" id="remember-gait" name="remember_gait" value="yes">
+                                    <label class="form-check-label" for="remember-gait">Zapamiętaj</label>
+                                </div>
+                                <button type="submit" class="btn btn-outline-info w-100">Pobierz</button>
+                            </div>
+                        </div>
+                    </form>
+                    <hr class="border-secondary my-5">
+                    <div class="mb-3">
+                        <h2 class="h5">Import grafiku Relobus</h2>
+                        <p class="text-body-secondary mb-0">Wybierz tekstowy PDF z grafikiem. Import odczytuje datę, służbę, godziny oraz miejsce początku służby.</p>
+                    </div>
+                    <form id="pdf-form" action="../api/dodaj-sluzbe.php" method="post">
+                        <div class="row g-3 align-items-end">
+                            <div class="col-12 col-md-9">
+                                <label for="pdf-file" class="form-label">Plik PDF</label>
+                                <input type="file" class="form-control" id="pdf-file" accept="application/pdf,.pdf" required>
+                            </div>
+                            <div class="col-12 col-md-3 d-grid">
+                                <button type="submit" class="btn btn-outline-info">Importuj PDF</button>
+                            </div>
+                        </div>
+                    </form>
+                    <hr class="border-secondary my-5">
+                    <div class="mb-3">
+                        <h2 class="h5">Import grafiku PKS</h2>
+                        <p class="text-body-secondary mb-0">Wybierz PDF z grafikiem PKS. Import odczytuje datę, służbę, godziny oraz miejsce początku służby.</p>
+                    </div>
+                    <form id="pks-pdf-form" action="../api/dodaj-sluzbe.php" method="post">
+                        <div class="row g-3 align-items-end">
+                            <div class="col-12 col-md-9">
+                                <label for="pks-pdf-file" class="form-label">Plik PDF</label>
+                                <input type="file" class="form-control" id="pks-pdf-file" accept="application/pdf,.pdf" required>
+                            </div>
+                            <div class="col-12 col-md-3 d-grid">
+                                <button type="submit" class="btn btn-outline-info">Importuj PDF PKS</button>
+                            </div>
+                        </div>
+                    </form>
+                    <hr class="border-secondary my-5">
+                    <div class="mb-3">
+                        <h2 class="h5">Import z pliku CSV</h2>
+                        <p class="text-body-secondary mb-0">Dodaj wiele służb jednocześnie. Kolejność kolumn: data, nazwa służby, godzina rozpoczęcia, miejsce rozpoczęcia, godzina zakończenia, miejsce zakończenia, firma.</p>
+                        <a class="btn btn-outline-info d-inline-flex align-items-center gap-2 mt-3" href="../assets/szablon-sluzby.csv" download>
+                            <span aria-hidden="true">&#8595;</span>
+                            Pobierz pusty szablon CSV
+                        </a>
+                    </div>
+                    <form action="../api/dodaj-sluzbe.php" method="post" enctype="multipart/form-data">
+                        <div class="row g-3 align-items-end">
+                            <div class="col-12 col-md-9">
+                                <label for="csv-file" class="form-label">Plik CSV</label>
+                                <input type="file" class="form-control" id="csv-file" name="csv_file" accept=".csv,text/csv" required>
+                            </div>
+                            <div class="col-12 col-md-3 d-grid">
+                                <button type="submit" class="btn btn-outline-light">Importuj CSV</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </section>
+        </main>
+        <footer class="bg-dark text-white py-3">
+            <div class="container">
+                <p class="text-white-50 small text-center mb-0">&copy; 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.01</p>
+            </div>
+        </footer>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+        <script>
+            const message = document.getElementById('form-message');
+            const params = new URLSearchParams(window.location.search);
+            const result = params.get('result');
+
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+            const setupPdfImport = (formId, fileId, company) => {
+                const pdfForm = document.getElementById(formId);
+                pdfForm.addEventListener('submit', async (event) => {
+                event.preventDefault();
+                const pdfForm = event.currentTarget;
+                const pdfFile = document.getElementById(fileId).files[0];
+                if (!pdfFile) return;
+
+                try {
+                    const pdf = await pdfjsLib.getDocument({ data: await pdfFile.arrayBuffer() }).promise;
+                    const services = [];
+
+                    for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+                        const page = await pdf.getPage(pageNumber);
+                        const content = await page.getTextContent();
+                        const rows = {};
+                        const allText = content.items.map((item) => item.str).join(' ');
+
+                        content.items.forEach((item) => {
+                            const text = item.str.trim();
+                            if (!text) return;
+                            const y = Math.round(item.transform[5]);
+                            rows[y] = rows[y] || [];
+                            rows[y].push({ x: item.transform[4], text });
+                        });
+
+                        Object.values(rows).forEach((row) => {
+                            const values = row.sort((a, b) => a.x - b.x).map((item) => item.text);
+                            const dateIndex = values.findIndex((value) => /^\d{2}\.\d{2}\.\d{4}$/.test(value));
+                            if (dateIndex < 0) return;
+                            const date = values[dateIndex].split('.').reverse().join('-');
+                            const serviceName = values[dateIndex + 2];
+                            const timeIndexes = values
+                                .map((value, index) => /^\d{1,2}:\d{2}(?::\d{2})?$/.test(value) ? index : -1)
+                                .filter((index) => index >= 0);
+                            if (!serviceName || serviceName === 'W' || timeIndexes.length < 2) return;
+
+                            const startIndex = timeIndexes[0];
+                            const endIndex = timeIndexes[1];
+                            const startPlace = values.slice(endIndex + 1).find((value) => !/^\d+(?:\.\d+)?$/.test(value)) || '-';
+                            services.push({
+                                date,
+                                service_name: serviceName,
+                                start_time: values[startIndex].slice(0, 5).padStart(5, '0'),
+                                start_place: startPlace,
+                                end_time: values[endIndex].slice(0, 5).padStart(5, '0'),
+                                end_place: '-',
+                                company,
+                            });
+                        });
+                    }
+
+                    if (services.length === 0) {
+                        for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+                            const page = await pdf.getPage(pageNumber);
+                            const viewport = page.getViewport({ scale: 2.5 });
+                            const canvas = document.createElement('canvas');
+                            canvas.width = viewport.width;
+                            canvas.height = viewport.height;
+                            await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+                            const ocr = await Tesseract.recognize(canvas, 'eng');
+
+                            const rows = {};
+                            ocr.data.words.forEach((word) => {
+                                const text = word.text.trim();
+                                if (!text || word.confidence < 25) return;
+                                const y = Math.round(((word.bbox.top + word.bbox.bottom) / 2) / 12) * 12;
+                                rows[y] = rows[y] || [];
+                                rows[y].push({ x: word.bbox.left, text });
+                            });
+
+                            Object.values(rows).forEach((row) => {
+                                const values = row.sort((a, b) => a.x - b.x).map((word) => word.text);
+                                const dateIndex = values.findIndex((value) => /\d{2}\.\d{2}\.\d{4}/.test(value));
+                                if (dateIndex < 0) return;
+                                const dateMatch = values[dateIndex].match(/\d{2}\.\d{2}\.\d{4}/);
+                                const date = dateMatch[0].split('.').reverse().join('-');
+                                const timeIndexes = values
+                                    .map((value, index) => /^(?:[01]?\d|2[0-3]):[0-5]\d$/.test(value) ? index : -1)
+                                    .filter((index) => index >= 0);
+                                if (timeIndexes.length < 2) return;
+                                const serviceIndex = dateIndex + (/^(So|Nd|Pn|Wt|Sr|Śr|Czw|Pt)$/.test(values[dateIndex + 1]) ? 2 : 1);
+                                const serviceName = values[serviceIndex];
+                                if (!serviceName || serviceName === 'W') return;
+                                const startIndex = timeIndexes[0];
+                                const endIndex = timeIndexes[1];
+                                const startPlace = values.slice(endIndex + 1).filter((value) => !/^\d+(?:[.,]\d+)?$/.test(value)).join(' ') || '-';
+                                services.push({
+                                    date,
+                                    service_name: serviceName,
+                                    start_time: values[startIndex].padStart(5, '0'),
+                                    start_place: startPlace,
+                                    end_time: values[endIndex].padStart(5, '0'),
+                                    end_place: '-',
+                                    company,
+                                });
+                            });
+                        }
+                    }
+
+                    if (services.length === 0) throw new Error('Nie znaleziono służb w PDF.');
+                    const input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = 'pdf_services';
+                    input.value = JSON.stringify(services);
+                    pdfForm.appendChild(input);
+                    pdfForm.submit();
+                } catch (error) {
+                    message.className = 'alert alert-danger';
+                    message.textContent = error.message || 'Nie udało się odczytać pliku PDF.';
+                }
+                });
+            };
+
+            setupPdfImport('pdf-form', 'pdf-file', 'RELOBUS');
+            setupPdfImport('pks-pdf-form', 'pks-pdf-file', 'PKS');
+
+            fetch('../api/dodaj-sluzbe.php?credentials=1')
+                .then((response) => response.ok ? response.json() : null)
+                .then((credentials) => {
+                    if (!credentials || !credentials.login || !credentials.password) return;
+                    document.getElementById('gait-login').value = credentials.login || '';
+                    document.getElementById('gait-password').value = credentials.password || '';
+                    document.getElementById('remember-gait').checked = true;
+                })
+                .catch(() => {});
+
+            if (result === 'success') {
+                message.className = 'alert alert-success';
+                const imported = params.get('imported');
+                const updated = params.get('updated');
+                const announcements = params.get('announcements');
+                const announcementsSuffix = announcements ? ` Nowe komunikaty GAiT: ${announcements}.` : '';
+                if (updated !== null) {
+                    message.textContent = `Import zakończony. Dodano: ${imported || 0}, zaktualizowano: ${updated || 0}. Nie zmieniono istniejących: dane zgodne.${announcementsSuffix}`;
+                } else {
+                    message.textContent = imported ? `Zaimportowano ${imported} służb.` : 'Służba została zapisana.';
+                }
+            } else if (result === 'overlap') {
+                message.className = 'alert alert-warning';
+                message.textContent = 'Import anulowany: co najmniej jedna służba nakłada się czasowo na istniejącą służbę. Usuń konflikt i spróbuj ponownie.';
+            } else if (result === 'overlap-saved') {
+                message.className = 'alert alert-warning';
+                const imported = params.get('imported');
+                const updated = params.get('updated');
+                const announcements = params.get('announcements');
+                const announcementsSuffix = announcements ? ` Nowe komunikaty GAiT: ${announcements}.` : '';
+                message.textContent = imported !== null
+                    ? `Import zapisany z ostrzeżeniem. Dodano: ${imported || 0}, zaktualizowano: ${updated || 0}. Służby nakładają się czasowo.${announcementsSuffix}`
+                    : 'Służba została zapisana, ale nakłada się czasowo na inną służbę.';
+            } else if (result === 'gait-login-error') {
+                message.className = 'alert alert-danger';
+                message.textContent = 'Nieprawidłowy użytkownik lub hasło w serwisie GAiT.';
+            } else if (result === 'gait-data-error') {
+                message.className = 'alert alert-danger';
+                message.textContent = 'Zalogowano do GAiT, ale nie udało się rozpoznać służb w tabeli.';
+            } else if (result === 'gait-connection-error') {
+                message.className = 'alert alert-danger';
+                message.textContent = 'Nie udało się połączyć z serwisem GAiT. Spróbuj ponownie za chwilę.';
+            } else if (result === 'gait-error') {
+                message.className = 'alert alert-danger';
+                message.textContent = 'Nie udało się pobrać służb z podziałów GAiT.';
+            } else if (result === 'pdf-error') {
+                message.className = 'alert alert-danger';
+                message.textContent = 'Nie udało się odczytać służb z pliku PDF.';
+            } else if (result === 'error') {
+                message.className = 'alert alert-danger';
+                message.textContent = 'Nie udało się zapisać służby. Sprawdź dane i spróbuj ponownie.';
+            }
+        </script>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    </body>
+</html>

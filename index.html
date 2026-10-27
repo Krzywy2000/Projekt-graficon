@@ -1,0 +1,189 @@
+<html lang="pl" data-bs-theme="dark">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Graficon - twój pomocnik w tworzeniu grafiku pracy</title>
+        <link rel="icon" href="assets/Logo.png" type="image/x-icon">
+        <link rel="shortcut icon" href="assets/Logo.png" type="image/x-icon">
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    </head>
+    <body class="d-flex flex-column min-vh-100 bg-body-tertiary text-light">
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark" aria-label="Główna nawigacja">
+            <div class="container">
+                <a class="navbar-brand" href="index.html">
+                    <img src="assets/Logo.png" alt="Graficon" width="120" height="120" class="img-fluid" style="object-fit: contain;">
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavigation" aria-controls="mainNavigation" aria-expanded="false" aria-label="Przełącz nawigację">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="mainNavigation">
+                    <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+                        <li class="nav-item">
+                            <a class="nav-link active" aria-current="page" href="index.html">Strona główna</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="pages/grafik.html">Grafik</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="pages/dodaj-sluzbe.html">Dodaj służbę</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="pages/statystyki.html">Statystyki</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="pages/ustawienia.html">Ustawienia</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="api/logout.php">Wyloguj</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+        <main class="container flex-grow-1 py-5">
+            <div id="home-alerts" class="mb-4"></div>
+            <div class="row g-4">
+                <div class="col-12">
+                    <section class="card h-100 bg-body border-secondary shadow-sm" aria-labelledby="upcoming-services-title">
+                        <div class="card-body">
+                            <h1 id="upcoming-services-title" class="h4 card-title">Najbliższe służby</h1>
+                            <div class="table-responsive">
+                                <table class="table table-dark table-striped table-hover align-middle mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Data</th>
+                                            <th scope="col">Nazwa służby</th>
+                                            <th scope="col">Godzina rozpoczęcia</th>
+                                            <th scope="col">Miejsce rozpoczęcia</th>
+                                            <th scope="col">Godzina zakończenia</th>
+                                            <th scope="col">Miejsce zakończenia</th>
+                                            <th scope="col">Firma</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="upcoming-services-body">
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+                <div class="col-12 col-lg-6">
+                    <section class="card h-100 bg-body border-secondary shadow-sm" aria-labelledby="statistics-title">
+                        <div class="card-body">
+                            <h2 id="statistics-title" class="h4 card-title">Statystyki</h2>
+                            <div class="table-responsive">
+                                <table class="table table-dark table-striped align-middle mb-0">
+                                    <tbody id="statistics-body">
+                                        <tr>
+                                            <th scope="row">Liczba godzin łącznie</th>
+                                            <td>-</td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">Liczba dni pracujących</th>
+                                            <td>-</td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">Liczba dni wolnych</th>
+                                            <td>-</td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">Najwcześniejsza godzina rozpoczęcia</th>
+                                            <td>-</td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">Najpóźniejsza godzina zakończenia</th>
+                                            <td>-</td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">Najbliższy dzień wolny</th>
+                                            <td>-</td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">Najczęściej prowadzony pojazd</th>
+                                            <td>-</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+                <div class="col-12 col-lg-6">
+                    <section class="card h-100 bg-body border-secondary shadow-sm" aria-labelledby="schedule-notes-title">
+                        <div class="card-body">
+                            <h2 id="schedule-notes-title" class="h4 card-title">Uwagi dotyczące grafiku</h2>
+                            <div id="schedule-notes" class="text-body-secondary">Sprawdzanie grafiku...</div>
+                        </div>
+                    </section>
+                </div>
+                <div class="col-12" id="gait-announcements-section" hidden>
+                    <section class="card bg-body border-secondary shadow-sm" aria-labelledby="gait-announcements-title">
+                        <div class="card-body">
+                            <h2 id="gait-announcements-title" class="h4 card-title">Komunikaty GAiT</h2>
+                            <div class="table-responsive">
+                                <table class="table table-dark table-striped align-middle mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Data</th>
+                                            <th scope="col">Nazwa polecenia</th>
+                                            <th scope="col">Numer polecenia</th>
+                                            <th scope="col">Plik</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="gait-announcements-body">
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center gap-3 mt-3">
+                                <button id="previous-gait-announcements-page" type="button" class="btn btn-outline-light btn-sm">Poprzednia</button>
+                                <span id="gait-announcements-page-info" class="text-body-secondary small"></span>
+                                <button id="next-gait-announcements-page" type="button" class="btn btn-outline-light btn-sm">Następna</button>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+                <div class="col-12">
+                    <section class="card bg-body border-secondary shadow-sm" aria-labelledby="other-users-service-title">
+                        <div class="card-body">
+                            <h2 id="other-users-service-title" class="h4 card-title">Najbliższa służba innych użytkowników</h2>
+                            <div id="other-users-service" class="text-body-secondary">Pobieranie udostępnionej służby...</div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </main>
+        <div class="modal fade" id="changelog-modal" tabindex="-1" aria-labelledby="changelog-modal-title" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content bg-body border-secondary">
+                    <div class="modal-header">
+                        <h2 class="modal-title h5" id="changelog-modal-title">Co nowego w Graficon</h2>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Zamknij"></button>
+                    </div>
+                    <div class="modal-body" id="changelog-modal-body"></div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Zamknij</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <footer class="bg-dark text-white mt-5 py-4">
+            <div class="container">
+                <div class="row g-4">
+                    <div class="col-12 col-md-6">
+                        <h2 class="h5">Graficon</h2>
+                        <p class="text-white-50 mb-0">Twój pomocnik w uporządkowaniu twojego grafiku w pracy.</p>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <h2 class="h6 text-uppercase">Kontakt</h2>
+                        <p class="text-white-50 mb-0">Masz pytania? Skontaktuj się z administratorem.</p>
+                        <a class="link-light text-decoration-none" href="mailto:admin@graficon.com.pl">admin@graficon.com.pl</a>
+                    </div>
+                </div>
+                <hr class="border-secondary my-4">
+                <p class="text-white-50 small mb-0 text-center">&copy; 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.01</p>
+            </div>
+        </footer>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="assets/index.js?v=1.01"></script>
+    </body>
+</html>

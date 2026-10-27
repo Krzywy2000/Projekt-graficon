@@ -1,0 +1,33 @@
+<?php
+
+declare(strict_types=1);
+
+require_once __DIR__ . '/config.php';
+
+session_start();
+header('Content-Type: application/json; charset=utf-8');
+
+if (!isset($_SESSION['user_id'])) {
+    http_response_code(401);
+    echo json_encode(['message' => 'Wymagane logowanie.'], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+$connection = databaseConnection();
+
+$query = $connection->prepare(
+    'SELECT Data, nazwa_sluzby, godzina_rozpoczecia, miejsce_rozpoczecia,
+            godzina_zakoczenia, miejsce_zakonczenia, firma
+     FROM grafik_biezacy
+     WHERE id_pracownika = :user_id AND Data >= CURDATE()
+     ORDER BY Data ASC, godzina_rozpoczecia ASC
+    LIMIT 6'
+);
+$query->execute(['user_id' => $_SESSION['user_id']]);
+
+try {
+    echo json_encode($query->fetchAll(), JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
+} catch (Throwable $exception) {
+    http_response_code(500);
+    echo json_encode(['message' => 'Nie udało się pobrać służb z bazy danych.'], JSON_UNESCAPED_UNICODE);
+}

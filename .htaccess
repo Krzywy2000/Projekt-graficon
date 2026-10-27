@@ -1,0 +1,7 @@
+# Wymusza rewalidację plików statycznych, aby przeglądarki nie pokazywały
+# nieaktualnych wersji HTML/JS/CSS po każdej aktualizacji aplikacji.
+<IfModule mod_headers.c>
+    <FilesMatch "\.(html|js|css)$">
+        Header set Cache-Control "no-cache, must-revalidate"
+    </FilesMatch>
+</IfModule>

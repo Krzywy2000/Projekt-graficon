@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="pl" data-bs-theme="dark">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Grafik - Graficon</title>
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+        <link rel="shortcut icon" href="assets/Logo.png" type="image/x-icon">
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    </head>
+    <body class="d-flex flex-column min-vh-100 bg-body-tertiary text-light">
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark" aria-label="Główna nawigacja">
+            <div class="container">
+                <a class="navbar-brand" href="../index.html">
+                    <img src="../assets/Logo.png" alt="Graficon" width="64" height="64" class="img-fluid" style="object-fit: contain;">
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavigation" aria-controls="mainNavigation" aria-expanded="false" aria-label="Przełącz nawigację">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="mainNavigation">
+                    <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+                        <li class="nav-item"><a class="nav-link" href="../index.html">Strona główna</a></li>
+                        <li class="nav-item"><a class="nav-link active" aria-current="page" href="grafik.html">Grafik</a></li>
+                        <li class="nav-item"><a class="nav-link" href="dodaj-sluzbe.html">Dodaj służbę</a></li>
+                        <li class="nav-item"><a class="nav-link" href="statystyki.html">Statystyki</a></li>
+                        <li class="nav-item"><a class="nav-link" href="ustawienia.html">Ustawienia</a></li>
+                        <li class="nav-item"><a class="nav-link" href="../api/logout.php">Wyloguj</a></li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+        <main class="container flex-grow-1 py-5">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
+                <a class="btn btn-success" href="dodaj-sluzbe.html">Dodaj służbę</a>
+                <button id="generate-pdf" type="button" class="btn btn-outline-info">Generuj PDF</button>
+                <label class="visually-hidden" for="pdf-month">Miesiąc grafiku do eksportu</label>
+                <input id="pdf-month" type="month" class="form-control w-auto" aria-label="Miesiąc grafiku do eksportu">
+                <button id="delete-selected" type="button" class="btn btn-danger" disabled>Usuń zaznaczone</button>
+                <span id="selected-count" class="text-body-secondary small">Nie zaznaczono służb</span>
+                <label class="visually-hidden" for="company-filter">Filtruj po firmie</label>
+                <select id="company-filter" class="form-select w-auto ms-lg-auto" aria-label="Filtruj służby po firmie">
+                    <option value="">Wszystkie firmy</option>
+                </select>
+            </div>
+            <section class="card bg-body border-secondary shadow-lg mb-4" aria-labelledby="calendar-title">
+                <div class="card-body p-4 p-md-5">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <button id="previous-month" type="button" class="btn btn-outline-light btn-sm" aria-label="Poprzedni miesiąc">&larr;</button>
+                        <h2 id="calendar-title" class="h4 mb-0"></h2>
+                        <button id="next-month" type="button" class="btn btn-outline-light btn-sm" aria-label="Następny miesiąc">&rarr;</button>
+                    </div>
+                    <div class="d-grid gap-1" style="grid-template-columns: repeat(7, minmax(0, 1fr));">
+                        <div class="text-center text-body-secondary small py-2">Pon</div>
+                        <div class="text-center text-body-secondary small py-2">Wt</div>
+                        <div class="text-center text-body-secondary small py-2">Śr</div>
+                        <div class="text-center text-body-secondary small py-2">Czw</div>
+                        <div class="text-center text-body-secondary small py-2">Pt</div>
+                        <div class="text-center text-body-secondary small py-2">Sob</div>
+                        <div class="text-center text-body-secondary small py-2">Nd</div>
+                    </div>
+                    <div id="calendar-grid" class="d-grid gap-1" style="grid-template-columns: repeat(7, minmax(0, 1fr));"></div>
+                </div>
+            </section>
+            <section class="card bg-body border-secondary shadow-lg" aria-labelledby="schedule-title">
+                <div class="card-body p-4 p-md-5">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+                        <div>
+                            <h1 id="schedule-title" class="h3 mb-1">Grafik</h1>
+                            <p class="text-body-secondary mb-0">Wszystkie służby przypisane do Twojego konta.</p>
+                        </div>
+                    </div>
+                    <div id="schedule-message" class="d-none" role="alert"></div>
+                    <div class="table-responsive">
+                        <table class="table table-dark table-striped table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th scope="col">
+                                        <input id="select-all-schedule" class="form-check-input select-all" type="checkbox" aria-label="Zaznacz wszystkie najbliższe służby">
+                                    </th>
+                                    <th scope="col">Data</th>
+                                    <th scope="col">Nazwa służby</th>
+                                    <th scope="col">Godzina rozpoczęcia</th>
+                                    <th scope="col">Miejsce rozpoczęcia</th>
+                                    <th scope="col">Godzina zakończenia</th>
+                                    <th scope="col">Miejsce zakończenia</th>
+                                    <th scope="col">Firma</th>
+                                    <th scope="col">Akcje</th>
+                                </tr>
+                            </thead>
+                            <tbody id="schedule-body"></tbody>
+                        </table>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center gap-3 mt-3">
+                        <button id="previous-schedule-page" type="button" class="btn btn-outline-light btn-sm">Poprzednia</button>
+                        <span id="schedule-page-info" class="text-body-secondary small"></span>
+                        <button id="next-schedule-page" type="button" class="btn btn-outline-light btn-sm">Następna</button>
+                    </div>
+                </div>
+            </section>
+            <section class="card bg-body border-secondary shadow-lg mt-4" aria-labelledby="completed-services-title">
+                <div class="card-body p-4 p-md-5">
+                    <h2 id="completed-services-title" class="h3 mb-1">Zakończone służby</h2>
+                    <p class="text-body-secondary mb-4">Służby, które już się odbyły.</p>
+                    <div class="table-responsive">
+                        <table class="table table-dark table-striped table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th scope="col">
+                                        <input id="select-all-completed" class="form-check-input select-all" type="checkbox" aria-label="Zaznacz wszystkie zakończone służby">
+                                    </th>
+                                    <th scope="col">Data</th>
+                                    <th scope="col">Nazwa służby</th>
+                                    <th scope="col">Godzina rozpoczęcia</th>
+                                    <th scope="col">Miejsce rozpoczęcia</th>
+                                    <th scope="col">Godzina zakończenia</th>
+                                    <th scope="col">Miejsce zakończenia</th>
+                                    <th scope="col">Firma</th>
+                                    <th scope="col">Akcje</th>
+                                </tr>
+                            </thead>
+                            <tbody id="completed-services-body"></tbody>
+                        </table>
+                    </div>
+                        <div class="d-flex justify-content-between align-items-center gap-3 mt-3">
+                            <button id="previous-completed-page" type="button" class="btn btn-outline-light btn-sm">Poprzednia</button>
+                            <span id="completed-page-info" class="text-body-secondary small"></span>
+                            <button id="next-completed-page" type="button" class="btn btn-outline-light btn-sm">Następna</button>
+                        </div>
+                </div>
+            </section>
+        </main>
+        <div class="modal fade" id="service-details-modal" tabindex="-1" aria-labelledby="service-details-title" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content bg-body border-secondary">
+                    <div class="modal-header">
+                        <h2 id="service-details-title" class="modal-title h5">Szczegóły służby</h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Zamknij"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div id="service-details-message" class="text-body-secondary">Wybierz służbę.</div>
+                        <dl id="service-details-list" class="row mb-0"></dl>
+                    </div>
+                    <div class="modal-footer">
+                        <a id="service-details-edit" class="btn btn-primary" href="#">Edytuj służbę</a>
+                        <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Zamknij</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <footer class="bg-dark text-white py-3">
+            <div class="container">
+                <p class="text-white-50 small text-center mb-0">&copy; 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.01</p>
+            </div>
+        </footer>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+        <script>
+            const scheduleBody = document.getElementById('schedule-body');
+            const scheduleMessage = document.getElementById('schedule-message');
+            const completedServicesBody = document.getElementById('completed-services-body');
+            const deleteSelectedButton = document.getElementById('delete-selected');
+            const selectedCount = document.getElementById('selected-count');
+            const selectAllSchedule = document.getElementById('select-all-schedule');
+            const selectAllCompleted = document.getElementById('select-all-completed');
+            const companyFilter = document.getElementById('company-filter');
+            const generatePdfButton = document.getElementById('generate-pdf');
+            const previousCompletedPage = document.getElementById('previous-completed-page');
+            const nextCompletedPage = document.getElementById('next-completed-page');
+            const completedPageInfo = document.getElementById('completed-page-info');
+            const previousSchedulePage = document.getElementById('previous-schedule-page');
+            const nextSchedulePage = document.getElementById('next-schedule-page');
+            const schedulePageInfo = document.getElementById('schedule-page-info');
+            const pdfMonth = document.getElementById('pdf-month');
+            const formatTime = (value) => value ? value.slice(0, 5) : '-';
+            const addPreviousTime = (cell, currentValue, previousValue) => {
+                if (!previousValue || previousValue.slice(0, 5) === currentValue) return;
+                const previous = document.createElement('del');
+                previous.className = 'd-block text-danger';
+                previous.textContent = formatTime(previousValue);
+                const currentMinutes = Number(currentValue.slice(0, 2)) * 60 + Number(currentValue.slice(3, 5));
+                const previousMinutes = Number(previousValue.slice(0, 2)) * 60 + Number(previousValue.slice(3, 5));
+                let difference = currentMinutes - previousMinutes;
+                if (difference > 720) difference -= 1440;
+                if (difference < -720) difference += 1440;
+                const change = document.createElement('span');
+                change.className = difference > 0 ? 'text-success' : 'text-danger';
+                change.textContent = ` (${difference > 0 ? '+' : ''}${difference} min)`;
+                cell.appendChild(previous);
+                cell.appendChild(change);
+            };
+            const result = new URLSearchParams(window.location.search).get('result');
+            const selectedIds = new Set();
+            const companies = new Set();
+            const calendarGrid = document.getElementById('calendar-grid');
+            const calendarTitle = document.getElementById('calendar-title');
+            let calendarMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+            let allServices = [];
+            let completedServices = [];
+            let completedPage = 1;
+            const completedPageSize = 10;
+            let scheduleServices = [];
+            let schedulePage = 1;
+            const schedulePageSize = 10;
+            let scheduleOverlapIds = new Set();
+            const serviceDetailsModal = new bootstrap.Modal(document.getElementById('service-details-modal'));
+            const serviceDetailsMessage = document.getElementById('service-details-message');
+            const serviceDetailsList = document.getElementById('service-details-list');
+            const serviceDetailsEdit = document.getElementById('service-details-edit');
+            const currentDate = new Date();
+            pdfMonth.value = `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, '0')}`;
+
+            generatePdfButton.addEventListener('click', async () => {
+                const selectedMonth = pdfMonth.value;
+                const monthServices = allServices
+                    .filter((service) => service.Data.startsWith(selectedMonth))
+                    .sort((first, second) => {
+                        const dateComparison = first.Data.localeCompare(second.Data);
+                        return dateComparison || first.godzina_rozpoczecia.localeCompare(second.godzina_rozpoczecia);
+                    });
+                if (!selectedMonth || monthServices.length === 0) {
+                    scheduleMessage.className = 'alert alert-warning';
+                    scheduleMessage.textContent = 'Brak służb w wybranym miesiącu do wyeksportowania.';
+                    return;
+                }
+
+                generatePdfButton.disabled = true;
+                let exportContainer;
+                try {
+                    const monthName = new Date(`${selectedMonth}-01T00:00:00`).toLocaleDateString('pl-PL', { month: 'long' });
+                    const userResponse = await fetch(`../api/ustawienia.php?timestamp=${Date.now()}`);
+                    if (!userResponse.ok) throw new Error('Nie udało się pobrać danych użytkownika.');
+                    const user = await userResponse.json();
+                    const userName = `${user.imie} ${user.nazwisko}`.trim();
+                    const fileMonth = monthName.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+                    const fileUser = userName.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_|_$/g, '');
+                    exportContainer = document.createElement('div');
+                    exportContainer.style.cssText = 'width: 760px; padding: 28px; background: #ffffff; color: #111111; font-family: Arial, sans-serif;';
+                    exportContainer.innerHTML = '<div style="display:flex; align-items:flex-start; gap:16px; margin-bottom:24px;"><img src="../assets/Logo.png" style="width:64px; height:64px; object-fit:contain;"><div><h1 style="margin:0 0 8px; font-size:20px;">Grafik na miesiąc ' + monthName + ' - dane użytkownika ' + userName + '</h1><p style="margin:0; font-size:11px;">Wygenerowano: ' + new Date().toLocaleDateString('pl-PL') + '</p></div></div>';
+                    const table = document.createElement('table');
+                    table.style.cssText = 'width:100%; border-collapse:collapse; font-size:9px;';
+                    table.innerHTML = '<thead><tr style="background:#212529; color:#ffffff;"><th>Data</th><th>Firma</th><th>Nazwa służby</th><th>Godzina rozpoczęcia</th><th>Miejsce rozpoczęcia</th><th>Godzina zakończenia</th><th>Miejsce zakończenia</th></tr></thead>';
+                    const body = document.createElement('tbody');
+                    monthServices.forEach((service) => {
+                        const row = document.createElement('tr');
+                        row.style.background = body.children.length % 2 ? '#f1f3f5' : '#ffffff';
+                        [service.Data, service.firma || '-', service.nazwa_sluzby || '-', formatTime(service.godzina_rozpoczecia), service.miejsce_rozpoczecia || '-', formatTime(service.godzina_zakoczenia), service.miejsce_zakonczenia || '-'].forEach((value) => {
+                            const cell = document.createElement('td');
+                            cell.textContent = value;
+                            cell.style.cssText = 'border:1px solid #adb5bd; padding:6px; vertical-align:top;';
+                            row.appendChild(cell);
+                        });
+                        body.appendChild(row);
+                    });
+                    table.appendChild(body);
+                    exportContainer.appendChild(table);
+                    document.body.appendChild(exportContainer);
+                    await html2pdf().set({
+                        margin: 8,
+                        filename: `${fileUser}_${fileMonth}.pdf`,
+                        image: { type: 'jpeg', quality: 0.98 },
+                        html2canvas: { scale: 2, useCORS: true },
+                        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+                        pagebreak: { mode: ['avoid-all', 'css', 'legacy'] },
+                    }).from(exportContainer).save();
+                } catch (error) {
+                    scheduleMessage.className = 'alert alert-danger';
+                    scheduleMessage.textContent = 'Nie udało się wygenerować pliku PDF.';
+                } finally {
+                    exportContainer?.remove();
+                    generatePdfButton.disabled = false;
+                }
+            });
+
+            const serviceLabel = (count) => {
+                const lastDigit = count % 10;
+                const isTeen = count % 100 >= 12 && count % 100 <= 14;
+                if (count === 1) return 'służba';
+                if (lastDigit >= 2 && lastDigit <= 4 && !isTeen) return 'służby';
+                return 'służb';
+            };
+
+            const renderCalendar = () => {
+                const year = calendarMonth.getFullYear();
+                const month = calendarMonth.getMonth();
+                const monthName = calendarMonth.toLocaleDateString('pl-PL', { month: 'long', year: 'numeric' });
+                calendarTitle.textContent = monthName.charAt(0).toUpperCase() + monthName.slice(1);
+                calendarGrid.replaceChildren();
+
+                const firstDay = (new Date(year, month, 1).getDay() + 6) % 7;
+                const daysInMonth = new Date(year, month + 1, 0).getDate();
+                const servicesByDate = allServices.reduce((dates, service) => {
+                    dates[service.Data] = dates[service.Data] || [];
+                    dates[service.Data].push(service.nazwa_sluzby);
+                    return dates;
+                }, {});
+
+                for (let index = 0; index < firstDay; index++) {
+                    calendarGrid.appendChild(document.createElement('div'));
+                }
+
+                for (let day = 1; day <= daysInMonth; day++) {
+                    const date = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                    const cell = document.createElement('div');
+                    const services = servicesByDate[date] || [];
+                    cell.className = services.length ? 'border border-info rounded p-2 text-center bg-info bg-opacity-25' : 'border border-secondary rounded p-2 text-center';
+                    const dayLabel = document.createElement('div');
+                    dayLabel.textContent = day;
+                    cell.appendChild(dayLabel);
+                    if (services.length) {
+                        const count = document.createElement('small');
+                        count.className = 'd-block text-info';
+                        count.textContent = `${services.length} ${serviceLabel(services.length)}`;
+                        cell.appendChild(count);
+                        services.forEach((serviceName) => {
+                            const name = document.createElement('small');
+                            name.className = 'd-block text-truncate text-body-secondary';
+                            name.title = serviceName;
+                            name.textContent = serviceName;
+                            cell.appendChild(name);
+                        });
+                    }
+                    calendarGrid.appendChild(cell);
+                }
+            };
+
+            document.getElementById('previous-month').addEventListener('click', () => {
+                calendarMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() - 1, 1);
+                renderCalendar();
+            });
+            document.getElementById('next-month').addEventListener('click', () => {
+                calendarMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + 1, 1);
+                renderCalendar();
+            });
+            renderCalendar();
+
+            const addCompany = (company) => {
+                if (!company || companies.has(company)) return;
+                companies.add(company);
+                const option = document.createElement('option');
+                option.value = company;
+                option.textContent = company;
+                companyFilter.appendChild(option);
+            };
+
+            const applyCompanyFilter = () => {
+                const selectedCompany = companyFilter.value;
+                schedulePage = 1;
+                renderSchedulePage();
+                document.querySelectorAll('#schedule-body tr, #completed-services-body tr').forEach((row) => {
+                    row.hidden = selectedCompany !== '' && row.dataset.company !== selectedCompany;
+                    if (row.hidden) {
+                        const checkbox = row.querySelector('.service-checkbox');
+                        if (checkbox?.checked) {
+                            checkbox.checked = false;
+                            checkbox.dispatchEvent(new Event('change'));
+                        }
+                    }
+                });
+                updateSelectAllState(scheduleBody, selectAllSchedule);
+                updateSelectAllState(completedServicesBody, selectAllCompleted);
+                updateSelectionState();
+            };
+
+            companyFilter.addEventListener('change', applyCompanyFilter);
+
+            const updateSelectionState = () => {
+                const count = selectedIds.size;
+                deleteSelectedButton.disabled = count === 0;
+                selectedCount.textContent = count === 0 ? 'Nie zaznaczono służb' : `Zaznaczono: ${count}`;
+            };
+
+            const updateSelectAllState = (container, selectAllCheckbox) => {
+                const visibleCheckboxes = [...container.querySelectorAll('.service-checkbox')]
+                    .filter((checkbox) => !checkbox.closest('tr').hidden);
+                const selectedVisible = visibleCheckboxes.filter((checkbox) => checkbox.checked).length;
+                selectAllCheckbox.disabled = visibleCheckboxes.length === 0;
+                selectAllCheckbox.checked = visibleCheckboxes.length > 0 && selectedVisible === visibleCheckboxes.length;
+                selectAllCheckbox.indeterminate = selectedVisible > 0 && selectedVisible < visibleCheckboxes.length;
+            };
+
+            const addSelectionCheckbox = (row, service) => {
+                const cell = document.createElement('td');
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.className = 'form-check-input service-checkbox';
+                checkbox.value = service.id;
+                checkbox.setAttribute('aria-label', `Zaznacz służbę ${service.nazwa_sluzby}`);
+                checkbox.addEventListener('change', () => {
+                    if (checkbox.checked) {
+                        selectedIds.add(String(service.id));
+                    } else {
+                        selectedIds.delete(String(service.id));
+                    }
+                    updateSelectionState();
+                    updateSelectAllState(row.closest('tbody'), row.closest('tbody').id === 'schedule-body' ? selectAllSchedule : selectAllCompleted);
+                });
+                cell.appendChild(checkbox);
+                row.appendChild(cell);
+            };
+
+            const selectAllRows = (container, selectAllCheckbox) => {
+                const shouldSelect = selectAllCheckbox.checked;
+                container.querySelectorAll('.service-checkbox').forEach((checkbox) => {
+                    if (checkbox.closest('tr').hidden) return;
+                    checkbox.checked = shouldSelect;
+                    checkbox.dispatchEvent(new Event('change'));
+                });
+                selectAllCheckbox.checked = shouldSelect;
+                updateSelectAllState(container, selectAllCheckbox);
+            };
+
+            selectAllSchedule.addEventListener('change', () => selectAllRows(scheduleBody, selectAllSchedule));
+            selectAllCompleted.addEventListener('change', () => selectAllRows(completedServicesBody, selectAllCompleted));
+
+            deleteSelectedButton.addEventListener('click', async () => {
+                if (!window.confirm(`Czy na pewno chcesz usunąć ${selectedIds.size} zaznaczonych służb?`)) {
+                    return;
+                }
+
+                const body = new URLSearchParams();
+                selectedIds.forEach((id) => body.append('ids[]', id));
+                    const response = await fetch('../api/usun-sluzbe.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body,
+                });
+
+                if (!response.ok) {
+                    scheduleMessage.className = 'alert alert-danger';
+                    scheduleMessage.textContent = 'Nie udało się usunąć zaznaczonych służb.';
+                    return;
+                }
+
+                document.querySelectorAll('.service-checkbox:checked').forEach((checkbox) => checkbox.closest('tr').remove());
+                const deletedIds = new Set(selectedIds);
+                allServices = allServices.filter((service) => !deletedIds.has(String(service.id)));
+                renderCalendar();
+                selectedIds.clear();
+                updateSelectionState();
+                scheduleMessage.className = 'alert alert-success';
+                scheduleMessage.textContent = 'Zaznaczone służby zostały usunięte.';
+            });
+
+            const addDeleteButton = (actionCell, service, row) => {
+                const deleteButton = document.createElement('button');
+                deleteButton.type = 'button';
+                deleteButton.className = 'btn btn-sm btn-outline-danger ms-1';
+                deleteButton.textContent = 'Usuń';
+                deleteButton.addEventListener('click', async () => {
+                    if (!window.confirm('Czy na pewno chcesz usunąć tę służbę?')) {
+                        return;
+                    }
+
+                    const body = new URLSearchParams({ id: service.id });
+                    const response = await fetch('../api/usun-sluzbe.php', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                        body,
+                    });
+
+                    if (!response.ok) {
+                        scheduleMessage.className = 'alert alert-danger';
+                        scheduleMessage.textContent = 'Nie udało się usunąć służby.';
+                        return;
+                    }
+
+                    const isCompletedService = row.parentElement === completedServicesBody;
+                    row.remove();
+                    allServices = allServices.filter((item) => String(item.id) !== String(service.id));
+                    if (isCompletedService) {
+                        completedServices = completedServices.filter((item) => String(item.id) !== String(service.id));
+                        renderCompletedPage();
+                    }
+                    renderCalendar();
+                    scheduleMessage.className = 'alert alert-success';
+                    scheduleMessage.textContent = 'Służba została usunięta.';
+                });
+                actionCell.appendChild(deleteButton);
+            };
+
+            const showServiceDetails = async (serviceId) => {
+                serviceDetailsMessage.textContent = 'Pobieranie szczegółów...';
+                serviceDetailsList.replaceChildren();
+                serviceDetailsEdit.href = `edytuj-sluzbe.html?id=${encodeURIComponent(serviceId)}`;
+                serviceDetailsModal.show();
+                try {
+                    const response = await fetch(`../api/edytuj-sluzbe.php?id=${encodeURIComponent(serviceId)}`);
+                    if (!response.ok) throw new Error('Nie udało się pobrać szczegółów.');
+                    const service = await response.json();
+                    serviceDetailsMessage.textContent = '';
+                    const modalTime = (currentValue, previousValue) => {
+                        const wrapper = document.createElement('div');
+                        wrapper.textContent = currentValue || '-';
+                        if (previousValue && previousValue.slice(0, 5) !== currentValue) {
+                            const previous = document.createElement('del');
+                            previous.className = 'd-block text-danger';
+                            previous.textContent = previousValue.slice(0, 5);
+                            const currentMinutes = Number(currentValue.slice(0, 2)) * 60 + Number(currentValue.slice(3, 5));
+                            const previousMinutes = Number(previousValue.slice(0, 2)) * 60 + Number(previousValue.slice(3, 5));
+                            let difference = currentMinutes - previousMinutes;
+                            if (difference > 720) difference -= 1440;
+                            if (difference < -720) difference += 1440;
+                            const change = document.createElement('span');
+                            change.className = difference > 0 ? 'text-success' : 'text-danger';
+                            change.textContent = ` (${difference > 0 ? '+' : ''}${difference} min)`;
+                            wrapper.appendChild(previous);
+                            wrapper.appendChild(change);
+                        }
+                        return wrapper;
+                    };
+
+                    [
+                        ['Data', service.Data],
+                        ['Nazwa służby', service.nazwa_sluzby],
+                        ['Godzina rozpoczęcia', formatTime(service.godzina_rozpoczecia), service.poprzednia_godzina_rozpoczecia],
+                        ['Miejsce rozpoczęcia', service.miejsce_rozpoczecia],
+                        ['Godzina zakończenia', formatTime(service.godzina_zakoczenia), service.poprzednia_godzina_zakoczenia],
+                        ['Miejsce zakończenia', service.miejsce_zakonczenia],
+                        ['Firma', service.firma],
+                        ['Numer taborowy', service.numer_taborowy || '-'],
+                        ['Uwagi', service.uwagi || '-'],
+                    ].forEach(([labelText, valueText, previousValue]) => {
+                        const label = document.createElement('dt');
+                        label.className = 'col-sm-5 text-body-secondary';
+                        label.textContent = labelText;
+                        const value = document.createElement('dd');
+                        value.className = 'col-sm-7';
+                        if (previousValue) {
+                            value.appendChild(modalTime(valueText, previousValue));
+                        } else {
+                            value.textContent = valueText || '-';
+                        }
+                        serviceDetailsList.append(label, value);
+                    });
+                } catch (error) {
+                    serviceDetailsMessage.textContent = 'Nie udało się pobrać szczegółów służby.';
+                }
+            };
+
+            const renderSchedulePage = () => {
+                const selectedCompany = companyFilter.value;
+                const filteredServices = scheduleServices.filter((service) => !selectedCompany || service.firma === selectedCompany);
+                const totalPages = Math.max(1, Math.ceil(filteredServices.length / schedulePageSize));
+                schedulePage = Math.min(schedulePage, totalPages);
+                scheduleBody.replaceChildren();
+
+                if (filteredServices.length === 0) {
+                    scheduleBody.innerHTML = '<tr><td colspan="9">Brak najbliższych służb.</td></tr>';
+                } else {
+                        filteredServices.slice((schedulePage - 1) * schedulePageSize, schedulePage * schedulePageSize).forEach((service) => {
+                        const row = document.createElement('tr');
+                        row.dataset.company = service.firma || '';
+                        addCompany(service.firma);
+                        addSelectionCheckbox(row, service);
+                        if (scheduleOverlapIds.has(service.id)) row.classList.add('table-warning');
+                        [service.Data, service.nazwa_sluzby, formatTime(service.godzina_rozpoczecia), service.miejsce_rozpoczecia || '-', formatTime(service.godzina_zakoczenia), service.miejsce_zakonczenia || '-', service.firma || '-'].forEach((value, index) => {
+                            const cell = document.createElement('td');
+                            cell.textContent = value;
+                            if (index === 2) addPreviousTime(cell, value, service.poprzednia_godzina_rozpoczecia);
+                            if (index === 4) addPreviousTime(cell, value, service.poprzednia_godzina_zakoczenia);
+                            row.appendChild(cell);
+                        });
+                        const actionCell = document.createElement('td');
+                        const editLink = document.createElement('a');
+                        editLink.className = scheduleOverlapIds.has(service.id) ? 'btn btn-sm btn-warning text-dark' : 'btn btn-sm btn-outline-light';
+                        editLink.href = `edytuj-sluzbe.html?id=${encodeURIComponent(service.id)}`;
+                        editLink.textContent = 'Edytuj';
+                        actionCell.appendChild(editLink);
+                        addDeleteButton(actionCell, service, row);
+                        row.appendChild(actionCell);
+                        scheduleBody.appendChild(row);
+                    });
+                }
+                schedulePageInfo.textContent = `Strona ${schedulePage} z ${totalPages}`;
+                previousSchedulePage.disabled = schedulePage <= 1;
+                nextSchedulePage.disabled = schedulePage >= totalPages;
+                selectAllSchedule.checked = false;
+                selectAllSchedule.indeterminate = false;
+                updateSelectAllState(scheduleBody, selectAllSchedule);
+            };
+
+            previousSchedulePage.addEventListener('click', () => {
+                if (schedulePage > 1) {
+                    schedulePage--;
+                    renderSchedulePage();
+                }
+            });
+            nextSchedulePage.addEventListener('click', () => {
+                const totalPages = Math.ceil(scheduleServices.filter((service) => !companyFilter.value || service.firma === companyFilter.value).length / schedulePageSize);
+                if (schedulePage < totalPages) {
+                    schedulePage++;
+                    renderSchedulePage();
+                }
+            });
+
+            if (result === 'updated') {
+                scheduleMessage.className = 'alert alert-success';
+                scheduleMessage.textContent = 'Służba została zaktualizowana.';
+            }
+
+            fetch(`../api/grafik.php?timestamp=${Date.now()}`)
+                .then((response) => {
+                    if (response.status === 401) {
+                        window.location.href = 'logowanie.html';
+                        return Promise.reject(new Error('Wymagane logowanie.'));
+                    }
+                    if (!response.ok) {
+                        throw new Error('Nie udało się pobrać grafiku.');
+                    }
+                    return response.json();
+                })
+                .then((data) => {
+                    const services = data.services;
+                    scheduleServices = services;
+                    scheduleOverlapIds = new Set(data.overlap_ids);
+                    allServices = allServices.concat(services);
+                    renderCalendar();
+
+                    if (scheduleOverlapIds.size > 0) {
+                        scheduleMessage.className = 'alert alert-warning';
+                        scheduleMessage.textContent = 'Niektóre dodane służby nakładają się czasowo. Sprawdź wyróżnione wiersze.';
+                    }
+                    renderSchedulePage();
+                })
+                .catch(() => {
+                    scheduleMessage.className = 'alert alert-danger';
+                    scheduleMessage.textContent = 'Nie udało się pobrać grafiku.';
+                });
+
+            const renderCompletedPage = () => {
+                const totalPages = Math.max(1, Math.ceil(completedServices.length / completedPageSize));
+                completedPage = Math.min(completedPage, totalPages);
+                completedServicesBody.replaceChildren();
+                if (completedServices.length === 0) {
+                    completedServicesBody.innerHTML = '<tr><td colspan="9">Brak zakończonych służb.</td></tr>';
+                } else {
+                    const pageServices = completedServices.slice((completedPage - 1) * completedPageSize, completedPage * completedPageSize);
+                    pageServices.forEach((service) => {
+                        const row = document.createElement('tr');
+                        row.dataset.company = service.firma || '';
+                        addCompany(service.firma);
+                        addSelectionCheckbox(row, service);
+                        [service.Data, service.nazwa_sluzby, formatTime(service.godzina_rozpoczecia), service.miejsce_rozpoczecia || '-', formatTime(service.godzina_zakoczenia), service.miejsce_zakonczenia || '-', service.firma || '-'].forEach((value, index) => {
+                            const cell = document.createElement('td');
+                            cell.textContent = value;
+                            if (index === 2) addPreviousTime(cell, value, service.poprzednia_godzina_rozpoczecia);
+                            if (index === 4) addPreviousTime(cell, value, service.poprzednia_godzina_zakoczenia);
+                            row.appendChild(cell);
+                        });
+                        const actionCell = document.createElement('td');
+                        const detailsLink = document.createElement('a');
+                        detailsLink.className = 'btn btn-sm btn-outline-info me-2';
+                        detailsLink.href = '#';
+                        detailsLink.textContent = 'Szczegóły';
+                        detailsLink.addEventListener('click', (event) => {
+                            event.preventDefault();
+                            showServiceDetails(service.id);
+                        });
+                        actionCell.appendChild(detailsLink);
+                        const editLink = document.createElement('a');
+                        actionCell.className = 'text-nowrap';
+                        editLink.className = 'btn btn-sm btn-outline-light me-2';
+                        editLink.href = `edytuj-sluzbe.html?id=${encodeURIComponent(service.id)}`;
+                        editLink.textContent = 'Edytuj';
+                        actionCell.appendChild(editLink);
+                        addDeleteButton(actionCell, service, row);
+                        row.appendChild(actionCell);
+                        completedServicesBody.appendChild(row);
+                    });
+                }
+                completedPageInfo.textContent = `Strona ${completedPage} z ${totalPages}`;
+                previousCompletedPage.disabled = completedPage <= 1;
+                nextCompletedPage.disabled = completedPage >= totalPages;
+                selectAllCompleted.checked = false;
+                selectAllCompleted.indeterminate = false;
+                applyCompanyFilter();
+            };
+
+            previousCompletedPage.addEventListener('click', () => {
+                if (completedPage > 1) {
+                    completedPage--;
+                    renderCompletedPage();
+                }
+            });
+            nextCompletedPage.addEventListener('click', () => {
+                if (completedPage < Math.ceil(completedServices.length / completedPageSize)) {
+                    completedPage++;
+                    renderCompletedPage();
+                }
+            });
+
+            fetch(`../api/przeszle-sluzby.php?timestamp=${Date.now()}`)
+                .then((response) => {
+                    if (response.status === 401) {
+                        window.location.href = 'logowanie.html';
+                        return Promise.reject(new Error('Wymagane logowanie.'));
+                    }
+                    if (!response.ok) {
+                        throw new Error('Nie udało się pobrać zakończonych służb.');
+                    }
+                    return response.json();
+                })
+                .then((services) => {
+                    allServices = allServices.concat(services);
+                    completedServices = services;
+                    renderCalendar();
+                    renderCompletedPage();
+                })
+                .catch(() => {
+                    completedServicesBody.innerHTML = '<tr><td colspan="9">Nie udało się pobrać zakończonych służb.</td></tr>';
+                });
+        </script>
+    </body>
+</html>

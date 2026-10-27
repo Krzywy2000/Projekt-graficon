@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="pl" data-bs-theme="dark">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Statystyki - Graficon</title>
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+        <link rel="shortcut icon" href="assets/Logo.png" type="image/x-icon">
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    </head>
+    <body class="d-flex flex-column min-vh-100 bg-body-tertiary text-light">
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark" aria-label="Główna nawigacja">
+            <div class="container">
+                <a class="navbar-brand" href="../index.html">
+                    <img src="../assets/Logo.png" alt="Graficon" width="64" height="64" class="img-fluid" style="object-fit: contain;">
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavigation" aria-controls="mainNavigation" aria-expanded="false" aria-label="Przełącz nawigację">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="mainNavigation">
+                    <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+                        <li class="nav-item"><a class="nav-link" href="../index.html">Strona główna</a></li>
+                        <li class="nav-item"><a class="nav-link" href="grafik.html">Grafik</a></li>
+                        <li class="nav-item"><a class="nav-link" href="dodaj-sluzbe.html">Dodaj służbę</a></li>
+                        <li class="nav-item"><a class="nav-link active" aria-current="page" href="statystyki.html">Statystyki</a></li>
+                        <li class="nav-item"><a class="nav-link" href="ustawienia.html">Ustawienia</a></li>
+                        <li class="nav-item"><a class="nav-link" href="../api/logout.php">Wyloguj</a></li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+        <main class="container flex-grow-1 py-5">
+            <div id="statistics-message" class="d-none" role="alert"></div>
+            <div class="row g-4">
+                <div class="col-12 col-lg-6">
+                    <section class="card h-100 bg-body border-secondary shadow-lg" aria-labelledby="monthly-statistics-title">
+                        <div class="card-body p-4 p-md-5">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+                                <h1 id="monthly-statistics-title" class="h3 mb-0">Statystyki miesiąca</h1>
+                                <label class="visually-hidden" for="statistics-month">Wybierz miesiąc</label>
+                                <input id="statistics-month" type="month" class="form-control w-auto" aria-label="Wybierz miesiąc">
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-dark table-striped table-hover align-middle mb-0">
+                                    <tbody id="monthly-statistics-body"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+                <div class="col-12 col-lg-6">
+                    <section class="card h-100 bg-body border-secondary shadow-lg" aria-labelledby="general-statistics-title">
+                        <div class="card-body p-4 p-md-5">
+                            <h2 id="general-statistics-title" class="h3 mb-4">Statystyki ogólne</h2>
+                            <div class="table-responsive">
+                                <table class="table table-dark table-striped table-hover align-middle mb-0">
+                                    <tbody id="general-statistics-body"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </main>
+        <footer class="bg-dark text-white py-3">
+            <div class="container">
+                <p class="text-white-50 small text-center mb-0">&copy; 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.01</p>
+            </div>
+        </footer>
+        <script>
+            const statisticsMessage = document.getElementById('statistics-message');
+            const monthInput = document.getElementById('statistics-month');
+            const currentDate = new Date();
+            const statisticLabels = [
+                'Liczba godzin łącznie',
+                'Liczba dni pracujących',
+                'Liczba dni wolnych',
+                'Najwcześniejsza godzina rozpoczęcia',
+                'Najpóźniejsza godzina zakończenia',
+                'Najbliższy dzień wolny',
+                'Najczęściej prowadzony pojazd',
+            ];
+            const statisticKeys = [
+                'total_hours',
+                'working_days',
+                'days_off',
+                'earliest_start',
+                'latest_end',
+                'nearest_day_off',
+                'most_driven_vehicle',
+            ];
+            monthInput.value = `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, '0')}`;
+
+            const renderStatistics = (container, statistics, visibleIndexes) => {
+                container.replaceChildren();
+                visibleIndexes.forEach((statisticIndex) => {
+                    const row = document.createElement('tr');
+                    const label = document.createElement('th');
+                    label.scope = 'row';
+                    label.textContent = statisticLabels[statisticIndex];
+                    const cell = document.createElement('td');
+                    cell.textContent = statistics[statisticKeys[statisticIndex]];
+                    row.append(label, cell);
+                    container.appendChild(row);
+                });
+            };
+
+            const loadStatistics = () => fetch(`../api/statistics.php?month=${encodeURIComponent(monthInput.value)}&timestamp=${Date.now()}`)
+                .then((response) => {
+                    if (response.status === 401) {
+                        window.location.href = 'logowanie.html';
+                        return Promise.reject(new Error('Wymagane logowanie.'));
+                    }
+                    if (!response.ok) {
+                        throw new Error('Nie udało się pobrać statystyk.');
+                    }
+                    return response.json();
+                })
+                .then((statistics) => {
+                    renderStatistics(document.getElementById('monthly-statistics-body'), statistics.monthly, [0, 1, 2, 3, 4, 5, 6]);
+                    renderStatistics(document.getElementById('general-statistics-body'), statistics, [0, 1, 2, 3, 4, 6]);
+                })
+                .catch(() => {
+                    statisticsMessage.className = 'alert alert-danger';
+                    statisticsMessage.textContent = 'Nie udało się pobrać statystyk.';
+                });
+
+            loadStatistics();
+            monthInput.addEventListener('change', loadStatistics);
+        </script>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    </body>
+</html>
