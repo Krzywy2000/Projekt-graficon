@@ -2,6 +2,10 @@ const servicesBody = document.getElementById('upcoming-services-body');
 const scheduleNotes = document.getElementById('schedule-notes');
 const otherUsersService = document.getElementById('other-users-service');
 const homeAlerts = document.getElementById('home-alerts');
+const welcomeMessage = document.getElementById('welcome-message');
+const defaultVehicleSection = document.getElementById('default-vehicle-section');
+const defaultVehicleNotes = document.getElementById('default-vehicle-notes');
+const defaultVehicleServices = document.getElementById('default-vehicle-services');
 
 const formatTime = (value) => value ? value.slice(0, 5) : '-';
 const formatDate = (value) => {
@@ -27,25 +31,62 @@ const renderHomeAlert = (type, html) => {
 };
 
 const syncParams = new URLSearchParams(window.location.search);
-const gaitSync = syncParams.get('gait_sync');
+const gaitServicesSync = syncParams.get('gait_services') || syncParams.get('gait_sync');
+const gaitAnnouncementsSync = syncParams.get('gait_announcements');
+const ztmSync = syncParams.get('ztm_sync');
+const cristalbusSync = syncParams.get('cristalbus_sync');
 
-if (gaitSync === 'success') {
+fetch(`api/ustawienia.php?timestamp=${Date.now()}`)
+    .then((response) => {
+        if (response.status === 401) {
+            window.location.href = 'pages/logowanie.html';
+            return Promise.reject(new Error('Wymagane logowanie.'));
+        }
+        if (!response.ok) {
+            throw new Error('Nie udało się pobrać danych użytkownika.');
+        }
+        return response.json();
+    })
+    .then((user) => {
+        const fullName = `${user.imie || ''} ${user.nazwisko || ''}`.trim();
+        welcomeMessage.textContent = fullName ? `Witaj, ${fullName}` : 'Witaj';
+    })
+    .catch(() => {});
+
+if (gaitServicesSync === 'success') {
     const imported = syncParams.get('imported') || 0;
     const updated = syncParams.get('updated') || 0;
-    const announcements = syncParams.get('announcements') || 0;
-    const announcementsSuffix = announcements > 0 ? ` Nowe komunikaty GAiT: ${announcements}.` : '';
-    renderHomeAlert('success', `Grafik zsynchronizowany z podziałami GAiT. Dodano: ${imported}, zaktualizowano: ${updated}.${announcementsSuffix}`);
-} else if (gaitSync === 'overlap') {
+    renderHomeAlert('success', `Służby GAiT zsynchronizowane. Dodano: ${imported}, zaktualizowano: ${updated}.`);
+} else if (gaitServicesSync === 'overlap') {
     const imported = syncParams.get('imported') || 0;
     const updated = syncParams.get('updated') || 0;
-    const announcements = syncParams.get('announcements') || 0;
-    const announcementsSuffix = announcements > 0 ? ` Nowe komunikaty GAiT: ${announcements}.` : '';
-    renderHomeAlert('warning', `Grafik zsynchronizowany z podziałami GAiT (dodano: ${imported}, zaktualizowano: ${updated}), ale wykryto służby nakładające się czasowo. Sprawdź grafik.${announcementsSuffix}`);
-} else if (gaitSync === 'error') {
-    renderHomeAlert('warning', 'Nie udało się automatycznie zsynchronizować grafiku z podziałami GAiT. Sprawdź dane logowania lub <a href="pages/dodaj-sluzbe.html" class="alert-link">zaimportuj grafik ręcznie</a>.');
+    renderHomeAlert('warning', `Służby GAiT zsynchronizowane (dodano: ${imported}, zaktualizowano: ${updated}), ale wykryto służby nakładające się czasowo. Sprawdź grafik.`);
+} else if (gaitServicesSync === 'error') {
+    renderHomeAlert('warning', 'Nie udało się zsynchronizować służb GAiT. Sprawdź dane logowania lub <a href="pages/dodaj-sluzbe.html" class="alert-link">zaimportuj grafik ręcznie</a>.');
 }
 
-if (syncParams.has('gait_sync') && window.history.replaceState) {
+if (gaitAnnouncementsSync === 'success') {
+    const announcements = syncParams.get('announcements') || 0;
+    renderHomeAlert('info', `Komunikaty GAiT zsynchronizowane. Dodano: ${announcements}.`);
+} else if (gaitAnnouncementsSync === 'error') {
+    renderHomeAlert('warning', 'Służby GAiT zostały zsynchronizowane, ale nie udało się zsynchronizować komunikatów GAiT.');
+}
+
+if (ztmSync === 'success') {
+    const count = syncParams.get('ztm_count') || 0;
+    renderHomeAlert('info', `Baza pojazdów ZTM zsynchronizowana. Znaleziono ${count} autobusów.`);
+} else if (ztmSync === 'error') {
+    renderHomeAlert('warning', 'Nie udało się zsynchronizować bazy pojazdów ZTM.');
+}
+
+if (cristalbusSync === 'success') {
+    const saved = syncParams.get('cristalbus_saved') || 0;
+    renderHomeAlert('info', `Historia służb pojazdów zsynchronizowana. Zapisano ${saved} wpisów.`);
+} else if (cristalbusSync === 'error') {
+    renderHomeAlert('warning', 'Nie udało się zsynchronizować historii służb pojazdów.');
+}
+
+if ((syncParams.has('gait_services') || syncParams.has('gait_sync') || syncParams.has('ztm_sync') || syncParams.has('cristalbus_sync')) && window.history.replaceState) {
     window.history.replaceState({}, document.title, window.location.pathname);
 }
 
@@ -106,7 +147,7 @@ fetch(`api/services.php?timestamp=${Date.now()}`)
         servicesBody.replaceChildren();
 
         if (services.length === 0) {
-            servicesBody.innerHTML = '<tr><td colspan="7">Brak najbliższych służb.</td></tr>';
+            servicesBody.innerHTML = '<tr><td colspan="8">Brak najbliższych służb.</td></tr>';
             renderHomeAlert('info', 'Twój grafik jest pusty. <a href="pages/dodaj-sluzbe.html" class="alert-link">Zaimportuj dane</a>, aby zobaczyć nadchodzące służby.');
             return;
         }
@@ -116,6 +157,7 @@ fetch(`api/services.php?timestamp=${Date.now()}`)
             [
                 formatDate(service.Data),
                 service.nazwa_sluzby || '-',
+                service.uwagi_grafikowe || '-',
                 formatTime(service.godzina_rozpoczecia),
                 service.miejsce_rozpoczecia || '-',
                 formatTime(service.godzina_zakoczenia),
@@ -130,10 +172,76 @@ fetch(`api/services.php?timestamp=${Date.now()}`)
         });
     })
     .catch(() => {
-        servicesBody.innerHTML = '<tr><td colspan="7">Nie udało się pobrać służb.</td></tr>';
+        servicesBody.innerHTML = '<tr><td colspan="8">Nie udało się pobrać służb.</td></tr>';
     });
 
-fetch(`api/statistics.php?timestamp=${Date.now()}`)
+fetch(`api/pojazd-domyslny.php?timestamp=${Date.now()}`)
+    .then((response) => {
+        if (response.status === 401) {
+            window.location.href = 'pages/logowanie.html';
+            return Promise.reject(new Error('Wymagane logowanie.'));
+        }
+        if (!response.ok) {
+            throw new Error('Nie udało się pobrać danych pojazdu.');
+        }
+        return response.json();
+    })
+    .then((data) => {
+        if (!data.vehicle) {
+            return;
+        }
+
+        const vehicleName = [
+            data.vehicle.code,
+            [data.vehicle.brand, data.vehicle.model].filter(Boolean).join(' '),
+        ].filter(Boolean).join(' - ');
+        document.getElementById('default-vehicle-title').textContent = `Mój pojazd domyślny: ${vehicleName}`;
+        document.getElementById('default-vehicle-details-link').href = `pages/baza-pojazdow.html?vehicle=${encodeURIComponent(data.vehicle.code)}`;
+        defaultVehicleSection.hidden = false;
+
+        defaultVehicleNotes.replaceChildren();
+        if (data.notes.length === 0) {
+            defaultVehicleNotes.innerHTML = '<p class="text-body-secondary mb-0">Brak nierozwiązanych uwag.</p>';
+        } else {
+            data.notes.forEach((entry) => {
+                const note = document.createElement('div');
+                note.className = 'list-group-item list-group-item-dark';
+                const meta = document.createElement('div');
+                meta.className = 'small text-body-secondary mb-1';
+                meta.textContent = `${entry.author || 'Nieznany autor'} · ${entry.created_at}`;
+                const content = document.createElement('p');
+                content.className = 'mb-0 text-break';
+                content.textContent = entry.note;
+                note.append(meta, content);
+                defaultVehicleNotes.appendChild(note);
+            });
+        }
+
+        defaultVehicleServices.replaceChildren();
+        if (data.services.length === 0) {
+            defaultVehicleServices.innerHTML = '<tr><td colspan="2" class="text-body-secondary">Brak dzisiejszych służb.</td></tr>';
+            return;
+        }
+
+        data.services.forEach((service) => {
+            const row = document.createElement('tr');
+            [
+                service.nazwa_sluzby || '-',
+                `${formatTime(service.godzina_rozpoczecia)} - ${formatTime(service.godzina_zakoczenia)}`,
+            ].forEach((value) => {
+                const cell = document.createElement('td');
+                cell.textContent = value;
+                row.appendChild(cell);
+            });
+            defaultVehicleServices.appendChild(row);
+        });
+    })
+    .catch(() => {});
+
+const currentMonth = new Date();
+const currentMonthKey = `${currentMonth.getFullYear()}-${String(currentMonth.getMonth() + 1).padStart(2, '0')}`;
+
+fetch(`api/statistics.php?month=${encodeURIComponent(currentMonthKey)}&timestamp=${Date.now()}`)
     .then((response) => {
         if (response.status === 401) {
             window.location.href = 'pages/logowanie.html';
@@ -146,13 +254,13 @@ fetch(`api/statistics.php?timestamp=${Date.now()}`)
     })
     .then((statistics) => {
         const values = [
-            statistics.total_hours,
-            statistics.working_days,
-            statistics.days_off,
-            statistics.earliest_start,
-            statistics.latest_end,
-            statistics.nearest_day_off,
-            statistics.most_driven_vehicle,
+            statistics.monthly.total_hours,
+            statistics.monthly.working_days,
+            statistics.monthly.days_off,
+            statistics.monthly.earliest_start,
+            statistics.monthly.latest_end,
+            statistics.monthly.nearest_day_off,
+            statistics.monthly.most_driven_vehicle,
         ];
 
         document.querySelectorAll('#statistics-body td').forEach((cell, index) => {
@@ -242,6 +350,7 @@ fetch(`api/shared-service.php?timestamp=${Date.now()}`)
         otherUsersService.textContent = 'Nie udało się pobrać udostępnionej służby.';
     });
 
+const ztmAnnouncementsBody = document.getElementById('ztm-announcements-body');
 const gaitAnnouncementsSection = document.getElementById('gait-announcements-section');
 const gaitAnnouncementsBody = document.getElementById('gait-announcements-body');
 const previousGaitAnnouncementsPage = document.getElementById('previous-gait-announcements-page');
@@ -251,6 +360,61 @@ const gaitAnnouncementsPageInfo = document.getElementById('gait-announcements-pa
 let gaitAnnouncements = [];
 let gaitAnnouncementsPage = 1;
 const gaitAnnouncementsPageSize = 10;
+
+fetch('api/ztm-komunikaty.php?timestamp=' + Date.now())
+    .then((response) => {
+        if (response.status === 401) {
+            window.location.href = 'pages/logowanie.html';
+            return Promise.reject(new Error('Wymagane logowanie.'));
+        }
+        if (!response.ok) {
+            throw new Error('Nie udało się pobrać komunikatów ZTM.');
+        }
+        return response.json();
+    })
+    .then((data) => {
+        ztmAnnouncementsBody.replaceChildren();
+        if (!data.items || data.items.length === 0) {
+            ztmAnnouncementsBody.innerHTML = '<div class="text-body-secondary">Brak komunikatów ZTM.</div>';
+            return;
+        }
+
+        data.items.forEach((item) => {
+            const link = document.createElement('a');
+            link.href = item.link;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.className = 'list-group-item list-group-item-action bg-body-secondary border-secondary text-light';
+
+            const wrapper = document.createElement('div');
+            wrapper.className = 'd-flex justify-content-between align-items-start gap-3';
+
+            const textWrap = document.createElement('div');
+            textWrap.className = 'me-2';
+
+            const date = document.createElement('small');
+            date.className = 'text-body-secondary d-block';
+            date.textContent = item.date;
+
+            const title = document.createElement('div');
+            title.className = 'fw-semibold';
+            title.textContent = item.title;
+
+            textWrap.append(date, title);
+            wrapper.appendChild(textWrap);
+
+            const badge = document.createElement('span');
+            badge.className = 'badge text-bg-warning text-dark';
+            badge.textContent = 'ZTM';
+            wrapper.appendChild(badge);
+
+            link.appendChild(wrapper);
+            ztmAnnouncementsBody.appendChild(link);
+        });
+    })
+    .catch(() => {
+        ztmAnnouncementsBody.innerHTML = '<div class="text-body-secondary">Nie udało się pobrać komunikatów ZTM.</div>';
+    });
 
 const renderGaitAnnouncementsPage = () => {
     const totalPages = Math.max(1, Math.ceil(gaitAnnouncements.length / gaitAnnouncementsPageSize));
@@ -286,7 +450,9 @@ const renderGaitAnnouncementsPage = () => {
                 link.href = announcement.file_url;
                 link.target = '_blank';
                 link.rel = 'noopener noreferrer';
+                link.className = 'gait-announcement-link';
                 link.textContent = 'Otwórz';
+                link.setAttribute('aria-label', `Otwórz komunikat ${announcement.name || announcement.number || ''}`.trim());
                 linkCell.appendChild(link);
             } else {
                 linkCell.textContent = '-';

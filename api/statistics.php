@@ -105,14 +105,66 @@ try {
     ]);
     $monthlyVehicle = $monthlyVehicleQuery->fetchColumn() ?: '-';
 
+    $monthlyCompanyQuery = $connection->prepare(
+        'SELECT COALESCE(NULLIF(TRIM(firma), \'\'), \'Nieznana firma\') AS firma,
+            COALESCE(SUM(TIME_TO_SEC(TIMEDIFF(godzina_zakoczenia, godzina_rozpoczecia))
+                + IF(godzina_zakoczenia < godzina_rozpoczecia, 86400, 0)), 0) AS total_seconds
+         FROM grafik_biezacy
+         WHERE id_pracownika = :user_id AND Data >= :month_start AND Data < :month_end
+         GROUP BY firma
+         ORDER BY total_seconds DESC, firma ASC'
+    );
+    $monthlyCompanyQuery->execute([
+        'user_id' => $_SESSION['user_id'],
+        'month_start' => $monthStart->format('Y-m-d'),
+        'month_end' => $monthEnd->format('Y-m-d'),
+    ]);
+    $monthlyCompanyHours = $monthlyCompanyQuery->fetchAll(PDO::FETCH_ASSOC);
+
+    $vehicleStatsQuery = $connection->prepare(
+        'SELECT numer_taborowy, COUNT(*) AS service_count
+         FROM grafik_biezacy
+         WHERE id_pracownika = :user_id
+           AND numer_taborowy IS NOT NULL
+           AND TRIM(numer_taborowy) <> \'\'
+         GROUP BY numer_taborowy
+         ORDER BY service_count DESC, numer_taborowy ASC'
+    );
+    $vehicleStatsQuery->execute([
+        'user_id' => $_SESSION['user_id'],
+    ]);
+    $vehicleStatistics = $vehicleStatsQuery->fetchAll(PDO::FETCH_ASSOC);
+
+    $companyQuery = $connection->prepare(
+        'SELECT COALESCE(NULLIF(TRIM(firma), \'\'), \'Nieznana firma\') AS firma,
+            COALESCE(SUM(TIME_TO_SEC(TIMEDIFF(godzina_zakoczenia, godzina_rozpoczecia))
+                + IF(godzina_zakoczenia < godzina_rozpoczecia, 86400, 0)), 0) AS total_seconds
+         FROM grafik_biezacy
+         WHERE id_pracownika = :user_id
+         GROUP BY firma
+         ORDER BY total_seconds DESC, firma ASC'
+    );
+    $companyQuery->execute(['user_id' => $_SESSION['user_id']]);
+    $companyHours = $companyQuery->fetchAll(PDO::FETCH_ASSOC);
+
+    $formatCompanyHours = static fn (array $rows): array => array_map(static fn (array $row): array => [
+        'company' => $row['firma'],
+        'seconds' => (int) $row['total_seconds'],
+    ], $rows);
+
+    $today = new DateTimeImmutable('today', new DateTimeZone('Europe/Warsaw'));
+    $todayValue = $today->format('Y-m-d');
     $workingDatesQuery = $connection->prepare(
         'SELECT DISTINCT Data FROM grafik_biezacy
-         WHERE id_pracownika = :user_id AND Data >= CURDATE()'
+         WHERE id_pracownika = :user_id AND Data >= :today'
     );
-    $workingDatesQuery->execute(['user_id' => $_SESSION['user_id']]);
+    $workingDatesQuery->execute([
+        'user_id' => $_SESSION['user_id'],
+        'today' => $todayValue,
+    ]);
     $workingDates = array_flip($workingDatesQuery->fetchAll(PDO::FETCH_COLUMN));
     $nearestDayOff = null;
-    $dateToCheck = new DateTimeImmutable('tomorrow');
+    $dateToCheck = $today;
     for ($day = 0; $day < 365; $day++) {
         $date = $dateToCheck->modify("+{$day} days")->format('Y-m-d');
         if (!isset($workingDates[$date])) {
@@ -143,14 +195,24 @@ try {
         'latest_end' => $statistics['latest_end'] ? substr($statistics['latest_end'], 0, 5) : '-',
         'nearest_day_off' => $nearestDayOff ?? '-',
         'most_driven_vehicle' => $mostDrivenVehicle,
+        'vehicle_statistics' => array_map(static fn (array $row): array => [
+            'vehicle' => $row['numer_taborowy'],
+            'service_count' => (int) $row['service_count'],
+        ], $vehicleStatistics),
+        'company_hours' => $formatCompanyHours($companyHours),
         'monthly' => [
             'total_hours' => intdiv($monthlySeconds, 3600) . ' godzin ' . intdiv($monthlySeconds % 3600, 60) . ' minut',
             'working_days' => $monthlyStatistics['working_days'] . ' dni',
             'days_off' => ($daysInMonth - (int) $monthlyStatistics['working_days']) . ' dni',
             'earliest_start' => $monthlyStatistics['earliest_start'] ? substr($monthlyStatistics['earliest_start'], 0, 5) : '-',
             'latest_end' => $monthlyStatistics['latest_end'] ? substr($monthlyStatistics['latest_end'], 0, 5) : '-',
-            'nearest_day_off' => $monthlyDayOff ?? '-',
+            'nearest_day_off' => $nearestDayOff ?? '-',
             'most_driven_vehicle' => $monthlyVehicle,
+            'company_hours' => $formatCompanyHours($monthlyCompanyHours),
+            'vehicle_statistics' => array_map(static fn (array $row): array => [
+                'vehicle' => $row['numer_taborowy'],
+                'service_count' => (int) $row['service_count'],
+            ], $vehicleStatistics),
         ],
     ], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
 } catch (Throwable $exception) {

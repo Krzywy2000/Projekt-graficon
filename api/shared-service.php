@@ -21,12 +21,14 @@ try {
             g.godzina_zakoczenia, g.miejsce_zakonczenia, g.firma,
             u.imie, u.nazwisko,
             CASE
-                WHEN g.Data = CURDATE()
-                 AND ((g.godzina_rozpoczecia <= CURTIME()
-                   AND g.godzina_zakoczenia >= CURTIME())
-                  OR (g.godzina_zakoczenia < g.godzina_rozpoczecia
-                      AND (g.godzina_rozpoczecia <= CURTIME()
-                       OR g.godzina_zakoczenia >= CURTIME())))
+                WHEN TIMESTAMP(g.Data, g.godzina_rozpoczecia) <= NOW()
+                 AND (
+                     CASE
+                         WHEN g.godzina_zakoczenia <= g.godzina_rozpoczecia
+                             THEN TIMESTAMP(g.Data, g.godzina_zakoczenia) + INTERVAL 1 DAY
+                         ELSE TIMESTAMP(g.Data, g.godzina_zakoczenia)
+                     END
+                 ) >= NOW()
                 THEN 1
                 ELSE 0
             END AS is_active
@@ -34,11 +36,13 @@ try {
          INNER JOIN users AS u ON u.id = g.id_pracownika
          WHERE u.share = :share
            AND u.id <> :current_user_id
-           AND (g.Data > CURDATE()
-                                OR (g.Data = CURDATE()
-                                        AND (g.godzina_zakoczenia >= CURTIME()
-                                                 OR (g.godzina_zakoczenia < g.godzina_rozpoczecia
-                                                         AND g.godzina_rozpoczecia <= CURTIME()))))
+           AND (
+               CASE
+                   WHEN g.godzina_zakoczenia <= g.godzina_rozpoczecia
+                       THEN TIMESTAMP(g.Data, g.godzina_zakoczenia) + INTERVAL 1 DAY
+                   ELSE TIMESTAMP(g.Data, g.godzina_zakoczenia)
+               END
+           ) >= NOW()
          ORDER BY g.Data ASC, g.godzina_rozpoczecia ASC
          LIMIT 1'
     );

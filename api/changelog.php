@@ -13,10 +13,105 @@ if (!isset($_SESSION['user_id'])) {
     exit;
 }
 
-const CURRENT_APP_VERSION = '1.01';
+const CURRENT_APP_VERSION = '1.05';
 
 // Historia zmian pokazywana w oknie pop-up po zalogowaniu (najnowsza wersja pierwsza).
 const CHANGELOG_HISTORY = [
+    [
+        'version' => '1.05',
+        'date' => '2026-10-22',
+        'items' => [
+            'Dodano wykresy kołowe w Statystykach przedstawiające podział godzin ze służb według firm — ogółem oraz dla wybranego miesiąca, wraz z tabelami szczegółów.',
+            'Tabela prowadzonych wozów w Statystykach jest teraz przewijana, dzięki czemu strona jest krótsza i czytelniejsza.',
+            'Tabele godzin według firm w Statystykach pokazują teraz sumę godzin na dole.',
+            'Import GAiT zapisuje godzinę ostatniej aktualizacji służb, widoczną w grafiku i szczegółach służby.',
+            'Służby GAiT, które zniknęły z podziałów, są oznaczane na czerwono w grafiku wraz z alertem o nieaktualnej służbie.',
+            'Baza pojazdów ZTM i historia służb Cristalbus są synchronizowane automatycznie przy rozpoczęciu sesji użytkownika, a nie przy wejściu na podstronę Baza pojazdów.',
+            'Podczas logowania wyświetlany jest ekran ładowania z informacją o trwającej synchronizacji danych.',
+            'W Ustawieniach można dodać firmy zatrudnienia wraz z rodzajem umowy (zlecenie / o pracę) i wymiarem etatu.',
+            'Przy umowie o pracę można wybrać własny wymiar etatu spoza standardowych ułamków, wpisując go jako ułamek (np. 1/16).',
+            'W Dodaj służbę pole „Firma" pozwala wybrać firmę z listy zdefiniowanej w Ustawieniach.',
+        ],
+    ],
+    [
+        'version' => '1.04',
+        'date' => '2026-09-23',
+        'items' => [
+            'Dodano filtrowanie zakończonych służb po miesiącu oraz opcję wyświetlania wszystkich danych.',
+            'Dodano spersonalizowane powitanie zalogowanego użytkownika na stronie głównej.',
+            'Przywrócono klasyczny ciemny motyw i ujednolicono kolory interfejsu z paletą logo Graficonu.',
+            'Dodano osobne powiadomienia o synchronizacji służb i komunikatów GAiT.',
+            'Poprawiono import GAiT w środowiskach bez rozszerzenia cURL PHP przez dodanie fallbacku Windows curl.exe.',
+            'Poprawiono rozpoznawanie służb GAiT dla polskich nagłówków, zmiennej struktury tabeli i różnych formatów dat.',
+            'Dodano awaryjne rozpoznawanie tabeli GAiT dla środowisk bez rozszerzenia DOM w PHP.',
+            'Dodano czytelne rozpoznawanie błędów HTTP serwisu GAiT podczas importu.',
+            'Usunięto powielone komunikaty GAiT z listy wyświetlanej użytkownikom.',
+            'Dodano odnośnik do oficjalnej strony ZTM oraz wystylizowano odnośniki do komunikatów GAiT.',
+            'Przeniesiono kalendarz na górę podstrony Grafik i dodano żółte oznaczenia sobót.',
+            'Dodano otwieranie szczegółów wszystkich służb z wybranego dnia w kalendarzu.',
+            'Dodano ekran ładowania oraz dopasowano jego wygląd do stylistyki Graficonu.',
+            'Dodano publiczną podstronę promującą aplikację Graficon z przeglądem jej funkcji.',
+            'Dodano możliwość wpisania i zmiany własnego adresu e-mail w Ustawieniach.',
+            'Dodano bazę autobusów ZTM z filtrowaniem po operatorze i wyszukiwaniem numeru taborowego.',
+            'Dodano synchronizację autobusów wyłącznie dla pojazdów typu „Autobus” oraz ochronę przed duplikatami w bazie.',
+            'Dodano historię ostatnich służb pojazdów z serwisu Cristalbus, zapisywaną lokalnie w bazie danych.',
+            'Dodano szczegółowy modal pojazdu ze zdjęciem, typem fotela, domyślnym użytkownikiem i historią służb.',
+            'Dodano zdjęcia pojazdów z bezpieczną walidacją formatu i rozmiaru pliku.',
+            'Dodano uwagi pojazdów z autorem, datą wpisania oraz możliwością oznaczenia uwagi jako rozwiązanej.',
+            'Rozwiązane uwagi pojazdów wyróżniają się zielonym tłem, a nierozwiązane uwagi domyślnego pojazdu są widoczne na stronie głównej.',
+            'Dodano wybór pojazdu domyślnego w Ustawieniach oraz sekcję jego uwag i dzisiejszych służb na stronie głównej.',
+            'Dodano rozróżnienie fotela starego i nowego typu oraz kolorowy badge w szczegółach pojazdu.',
+            'Dodano uwagi grafikowe importowane z podziałów GAiT, niezależne od uwag użytkownika.',
+            'Uwaga grafikowa jest widoczna w grafiku, na stronie głównej i w szczegółach służby.',
+            'Poprawiono parser podziałów GAiT, aby czas trwania służby nie był zapisywany jako uwaga grafikowa.',
+            'Poprawiono wyznaczanie najbliższego dnia wolnego oraz przeniesiono tę statystykę do statystyk ogólnych.',
+            'Dodano standardowy ekran ładowania bazy pojazdów z informacją o aktualnie wykonywanym etapie synchronizacji.',
+            'Ulepszono układ modala pojazdu, tabelę bazy, przewijanie danych i responsywność interfejsu.',
+        ],
+    ],
+    [
+        'version' => '1.03',
+        'date' => '2026-09-04',
+        'items' => [
+            'Poprawiono synchronizację GAiT, aby pomijała zakończone służby i uwzględniała służby aktualnie trwające.',
+            'Odwrócono kolory różnic minut dla zmienionej godziny rozpoczęcia w zakończonych służbach: wcześniejsze rozpoczęcie jest zielone, a późniejsze czerwone.',
+            'Changelog wyświetla teraz użytkownikowi wyłącznie wersje, których jeszcze nie widział.',
+        ],
+    ],
+    [
+        'version' => '1.02',
+        'date' => '2026-09-03',
+        'items' => [
+            'Dodano statystyki dla bieżącego miesiąca na stronie głównej.',
+            'Dodano nowy panel z liczbą służb na poszczególnych pojazdach dla zalogowanego użytkownika.',
+            'Poprawiono import służb z podziałów GAiT w środowiskach poza localhost poprzez obsługę poprawnych ścieżek certyfikatów SSL.',
+            'Usunięto błąd, który blokował wyświetlanie podstawowych statystyk przy pustych danych pojazdów.',
+            'Dodano na stronie głównej panel z komunikatami ZTM pobieranymi z oficjalnego kanału RSS.',
+            'Dodano przewijanie panelu komunikatów ZTM oraz wyświetlanie pełnej listy dostępnych komunikatów.',
+            'Poprawiono pobieranie komunikatów ZTM w środowisku MAMP bez obsługi cURL i SSL w PHP.',
+            'Poprawiono listę najbliższych służb, aby nie wyświetlała zakończonych służb.',
+            'Zwiększono czytelność kalendarza grafiku na urządzeniach mobilnych.',
+            'Oznaczono niedziele i święta czerwonym obramowaniem kafelków kalendarza oraz dodano nazwy świąt.',
+            'Poprawiono wyświetlanie dzisiejszych służb rozpoczynających się później, także gdy kończą się następnego dnia.',
+            'Poprawiono wyświetlanie najbliższych i aktualnie trwających udostępnionych służb innych użytkowników.',
+            'Zapobiegnięto powielaniu tych samych komunikatów GAiT podczas importu przez różnych użytkowników.',
+            'Dodano ekran ładowania wyświetlany podczas dłuższego ładowania strony.',
+            'Ulepszono wygląd ekranu ładowania, dodając logo Graficon i dopracowaną animację.',
+            'Usunięto powielony napis Graficon z ekranu ładowania i ujednolicono jego czcionkę z resztą strony.',
+            'Powiększono logo na ekranie ładowania, zachowując jego proporcje.',
+            'Dodano publiczną podstronę promującą aplikację Graficon wraz z linkami do logowania.',
+            'Dodano przykładowe ekrany grafiku, statystyk i komunikatów na stronie promocyjnej.',
+            'Dopasowano przykładowe ekrany na stronie promocyjnej do rzeczywistego ciemnego interfejsu Graficonu.',
+            'Przebudowano podglądy promocyjne na wierne fragmenty widoków grafiku, statystyk i strony głównej.',
+               'Podzielono rzeczywisty zrzut aplikacji na trzy czytelne kadry prezentujące służby, statystyki i uwagi grafiku.',
+            'Dodano rzeczywisty zrzut zalogowanej strony głównej Graficonu na podstronie promocyjnej.',
+                'Poprawiono kadrowanie screenów promocyjnych, usuwając paski przewijania i pustą zawartość.',
+                'Przebudowano sekcję promocyjną na zestaw makiet strony głównej, grafiku, dodawania służb, statystyk i ustawień.',
+                'Dodano możliwość wpisania i zmiany własnego adresu e-mail w Ustawieniach.',
+                'Przeniesiono przycisk „O aplikacji” z głównej nawigacji do stopki strony głównej.',
+                'Poprawiono wygląd i umiejscowienie przycisku „O aplikacji” w stopce.',
+        ],
+    ],
     [
         'version' => '1.01',
         'date' => '2026-08-29',
@@ -39,11 +134,18 @@ try {
         $statement = $connection->prepare('SELECT changelog_version_seen FROM users WHERE id = :id LIMIT 1');
         $statement->execute(['id' => $_SESSION['user_id']]);
         $seenVersion = $statement->fetchColumn();
+        $unseenHistory = array_values(array_filter(
+            CHANGELOG_HISTORY,
+            static fn (array $entry): bool => $entry['items'] !== []
+                && ($seenVersion === false
+                    || $seenVersion === null
+                    || version_compare($entry['version'], (string) $seenVersion, '>'))
+        ));
 
         echo json_encode([
             'version' => CURRENT_APP_VERSION,
             'seen' => $seenVersion === CURRENT_APP_VERSION,
-            'history' => CHANGELOG_HISTORY,
+            'history' => $unseenHistory,
         ], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
         exit;
     }

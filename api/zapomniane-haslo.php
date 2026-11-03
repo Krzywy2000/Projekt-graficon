@@ -5,14 +5,14 @@ declare(strict_types=1);
 require_once __DIR__ . '/config.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Location: /Projekt%20graficon/pages/zapomniane-haslo.html', true, 303);
+    header('Location: ' . applicationPath('pages/zapomniane-haslo.html'), true, 303);
     exit;
 }
 
 $email = trim((string) ($_POST['email'] ?? ''));
 
 if ($email === '' || strlen($email) > 255 || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
-    header('Location: /Projekt%20graficon/pages/zapomniane-haslo.html?status=error', true, 303);
+    header('Location: ' . applicationPath('pages/zapomniane-haslo.html?status=error'), true, 303);
     exit;
 }
 
@@ -34,7 +34,7 @@ try {
         $update->execute(['hash' => $tokenHash, 'expires' => $expiresAt, 'id' => $user['id']]);
 
         $resetLink = 'http://' . ($_SERVER['HTTP_HOST'] ?? 'localhost')
-            . '/Projekt%20graficon/pages/reset-hasla.html?token=' . $token;
+            . applicationPath('pages/reset-hasla.html?token=' . urlencode($token));
 
         $subject = 'Reset hasła - Graficon';
         $message = "Aby zresetować hasło, kliknij poniższy link (ważny 1 godzinę):\n\n{$resetLink}\n\n"
@@ -45,9 +45,9 @@ try {
     }
 
     // Zawsze ta sama odpowiedź, aby nie ujawniać czy dany e-mail istnieje w bazie.
-    header('Location: /Projekt%20graficon/pages/zapomniane-haslo.html?status=sent', true, 303);
+    header('Location: ' . applicationPath('pages/zapomniane-haslo.html?status=sent'), true, 303);
     exit;
 } catch (Throwable $exception) {
-    header('Location: /Projekt%20graficon/pages/zapomniane-haslo.html?status=error', true, 303);
+    header('Location: ' . applicationPath('pages/zapomniane-haslo.html?status=error'), true, 303);
     exit;
 }

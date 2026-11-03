@@ -5,7 +5,25 @@
         <title>Graficon - twój pomocnik w tworzeniu grafiku pracy</title>
         <link rel="icon" href="assets/Logo.png" type="image/x-icon">
         <link rel="shortcut icon" href="assets/Logo.png" type="image/x-icon">
+        <link rel="stylesheet" href="assets/loading.css">
+        <script src="assets/loading.js"></script>
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+        <style>
+            .welcome-header {
+                margin-bottom: 1.5rem;
+                padding: 0.9rem 1rem;
+                border-left: 3px solid #0d6efd;
+                border-bottom: 1px solid #495057;
+                background: rgba(33, 37, 41, 0.65);
+            }
+
+            .welcome-header h1 {
+                color: #f8f9fa;
+                font-size: 1.5rem;
+                font-weight: 500;
+            }
+        </style>
+        <link rel="stylesheet" href="assets/theme.css">
     </head>
     <body class="d-flex flex-column min-vh-100 bg-body-tertiary text-light">
         <nav class="navbar navbar-expand-lg navbar-dark bg-dark" aria-label="Główna nawigacja">
@@ -31,6 +49,9 @@
                             <a class="nav-link" href="pages/statystyki.html">Statystyki</a>
                         </li>
                         <li class="nav-item">
+                            <a class="nav-link" href="pages/baza-pojazdow.html">Baza pojazdów</a>
+                        </li>
+                        <li class="nav-item">
                             <a class="nav-link" href="pages/ustawienia.html">Ustawienia</a>
                         </li>
                         <li class="nav-item">
@@ -41,6 +62,9 @@
             </div>
         </nav>
         <main class="container flex-grow-1 py-5">
+            <div class="welcome-header" aria-live="polite">
+                <h1 id="welcome-message" class="mb-0">Witaj</h1>
+            </div>
             <div id="home-alerts" class="mb-4"></div>
             <div class="row g-4">
                 <div class="col-12">
@@ -53,6 +77,7 @@
                                         <tr>
                                             <th scope="col">Data</th>
                                             <th scope="col">Nazwa służby</th>
+                                            <th scope="col">Uwaga grafikowa</th>
                                             <th scope="col">Godzina rozpoczęcia</th>
                                             <th scope="col">Miejsce rozpoczęcia</th>
                                             <th scope="col">Godzina zakończenia</th>
@@ -116,6 +141,36 @@
                         </div>
                     </section>
                 </div>
+                <div class="col-12" id="default-vehicle-section" hidden>
+                    <section class="card bg-body border-secondary shadow-sm" aria-labelledby="default-vehicle-title">
+                        <div class="card-body">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+                                <h2 id="default-vehicle-title" class="h4 card-title mb-0">Mój pojazd domyślny</h2>
+                                <a id="default-vehicle-details-link" class="btn btn-outline-info btn-sm" href="pages/baza-pojazdow.html">Szczegóły pojazdu</a>
+                            </div>
+                            <div class="row g-4">
+                                <div class="col-12 col-lg-5">
+                                    <h3 class="h6">Uwagi dotyczące wozu</h3>
+                                    <div id="default-vehicle-notes" class="list-group"></div>
+                                </div>
+                                <div class="col-12 col-lg-7">
+                                    <h3 class="h6">Dzisiejsze służby</h3>
+                                    <div class="table-responsive">
+                                        <table class="table table-dark table-striped align-middle mb-0">
+                                            <thead>
+                                                <tr>
+                                                    <th scope="col">Służba</th>
+                                                    <th scope="col">Godziny</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="default-vehicle-services"></tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
                 <div class="col-12" id="gait-announcements-section" hidden>
                     <section class="card bg-body border-secondary shadow-sm" aria-labelledby="gait-announcements-title">
                         <div class="card-body">
@@ -139,6 +194,16 @@
                                 <span id="gait-announcements-page-info" class="text-body-secondary small"></span>
                                 <button id="next-gait-announcements-page" type="button" class="btn btn-outline-light btn-sm">Następna</button>
                             </div>
+                        </div>
+                    </section>
+                </div>
+                <div class="col-12">
+                    <section class="card bg-body border-secondary shadow-sm" aria-labelledby="ztm-announcements-title">
+                        <div class="card-body">
+                            <h2 id="ztm-announcements-title" class="h4 card-title">Komunikaty ZTM w Gdańsku</h2>
+                            <div id="ztm-announcements-body" class="list-group list-group-flush overflow-auto" style="max-height: 420px;"></div>
+                            <hr class="border-secondary my-3">
+                            <a class="btn btn-outline-info btn-sm mt-3" href="https://ztm.gda.pl/" target="_blank" rel="noopener noreferrer">Oficjalna strona ZTM &rarr;</a>
                         </div>
                     </section>
                 </div>
@@ -172,6 +237,9 @@
                     <div class="col-12 col-md-6">
                         <h2 class="h5">Graficon</h2>
                         <p class="text-white-50 mb-0">Twój pomocnik w uporządkowaniu twojego grafiku w pracy.</p>
+                        <a class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2 mt-3 px-3" href="pages/o-graficonie.html">
+                            O aplikacji <span aria-hidden="true">&rarr;</span>
+                        </a>
                     </div>
                     <div class="col-12 col-md-6">
                         <h2 class="h6 text-uppercase">Kontakt</h2>
@@ -180,10 +248,10 @@
                     </div>
                 </div>
                 <hr class="border-secondary my-4">
-                <p class="text-white-50 small mb-0 text-center">&copy; 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.01</p>
+                <p class="text-white-50 small mb-0 text-center">&copy; 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.05</p>
             </div>
         </footer>
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-        <script src="assets/index.js?v=1.01"></script>
+        <script src="assets/index.js?v=1.05"></script>
     </body>
 </html>

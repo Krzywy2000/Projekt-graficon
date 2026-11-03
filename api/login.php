@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/gait-sync.php';
+require_once __DIR__ . '/ztm-sync.php';
 
 session_set_cookie_params([
     'httponly' => true,
@@ -12,7 +13,7 @@ session_set_cookie_params([
 session_start();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Location: /Projekt%20graficon/pages/logowanie.html', true, 303);
+    header('Location: ' . applicationPath('pages/logowanie.html'), true, 303);
     exit;
 }
 
@@ -20,7 +21,7 @@ $login = trim((string) ($_POST['login'] ?? ''));
 $password = (string) ($_POST['password'] ?? '');
 
 if ($login === '' || $password === '') {
-    header('Location: /Projekt%20graficon/pages/logowanie.html?error=1', true, 303);
+    header('Location: ' . applicationPath('pages/logowanie.html?error=1'), true, 303);
     exit;
 }
 
@@ -40,7 +41,7 @@ try {
         && hash_equals((string) $user['password'], $password);
 
     if (!$passwordIsValid && !$passwordNeedsMigration) {
-        header('Location: /Projekt%20graficon/pages/logowanie.html?error=1', true, 303);
+        header('Location: ' . applicationPath('pages/logowanie.html?error=1'), true, 303);
         exit;
     }
 
@@ -69,16 +70,33 @@ try {
                 (string) $user['gait_password']
             );
             $status = $syncResult['overlap'] ? 'overlap' : 'success';
-            $redirectQuery = '?gait_sync=' . $status
+            $redirectQuery = '?gait_services=' . $status
                 . '&imported=' . $syncResult['imported']
                 . '&updated=' . $syncResult['updated']
+                . '&gait_outdated=' . $syncResult['outdated']
+                . '&gait_announcements=' . $syncResult['announcements_sync']
                 . '&announcements=' . $syncResult['announcements_added'];
         } catch (Throwable $syncException) {
             $redirectQuery = '?gait_sync=error';
         }
     }
 
-    header('Location: /Projekt%20graficon/index.html' . $redirectQuery, true, 303);
+    // Synchronizacja bazy pojazdów ZTM i historii służb Cristalbus przy starcie sesji.
+    try {
+        $ztmResult = syncZtmVehicles($connection);
+        $redirectQuery .= ($redirectQuery === '' ? '?' : '&') . 'ztm_sync=success&ztm_count=' . $ztmResult['synced'];
+    } catch (Throwable $ztmException) {
+        $redirectQuery .= ($redirectQuery === '' ? '?' : '&') . 'ztm_sync=error';
+    }
+
+    try {
+        $cristalbusResult = syncCristalbusServices($connection);
+        $redirectQuery .= ($redirectQuery === '' ? '?' : '&') . 'cristalbus_sync=success&cristalbus_saved=' . $cristalbusResult['saved_services'];
+    } catch (Throwable $cristalbusException) {
+        $redirectQuery .= ($redirectQuery === '' ? '?' : '&') . 'cristalbus_sync=error';
+    }
+
+    header('Location: ' . applicationPath('index.html' . $redirectQuery), true, 303);
     exit;
 } catch (PDOException $exception) {
     http_response_code(500);

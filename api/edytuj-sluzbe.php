@@ -27,7 +27,8 @@ try {
         $statement = $connection->prepare(
             'SELECT Data, nazwa_sluzby, godzina_rozpoczecia, miejsce_rozpoczecia,
                     godzina_zakoczenia, poprzednia_godzina_rozpoczecia, poprzednia_godzina_zakoczenia,
-                    miejsce_zakonczenia, firma, numer_taborowy, uwagi
+                    miejsce_zakonczenia, firma, numer_taborowy, uwagi, uwagi_grafikowe,
+                    gait_ostatnia_aktualizacja, gait_nieaktualna
              FROM grafik_biezacy
              WHERE id = :id AND id_pracownika = :user_id
              LIMIT 1'
@@ -70,7 +71,7 @@ try {
         || !$validStartTime || $validStartTime->format('H:i') !== $startTime
         || !$validEndTime || $validEndTime->format('H:i') !== $endTime
     ) {
-        header("Location: /Projekt%20graficon/pages/edytuj-sluzbe.html?id={$id}&result=error", true, 303);
+        header('Location: ' . applicationPath("pages/edytuj-sluzbe.html?id={$id}&result=error"), true, 303);
         exit;
     }
 
@@ -88,7 +89,7 @@ try {
     $currentStatement->execute(['id' => $id, 'user_id' => $_SESSION['user_id']]);
     $currentService = $currentStatement->fetch();
     if ($currentService === false) {
-        header("Location: /Projekt%20graficon/pages/edytuj-sluzbe.html?id={$id}&result=error", true, 303);
+        header('Location: ' . applicationPath("pages/edytuj-sluzbe.html?id={$id}&result=error"), true, 303);
         exit;
     }
     $previousStart = $currentService['godzina_rozpoczecia'] !== "{$startTime}:00"
@@ -113,7 +114,7 @@ try {
         }
 
         if ($serviceStart < $existingEnd && $existingStart < $serviceEnd) {
-            header("Location: /Projekt%20graficon/pages/edytuj-sluzbe.html?id={$id}&result=overlap", true, 303);
+            header('Location: ' . applicationPath("pages/edytuj-sluzbe.html?id={$id}&result=overlap"), true, 303);
             exit;
         }
     }
@@ -143,11 +144,11 @@ try {
         'user_id' => $_SESSION['user_id'],
     ]);
 
-    header('Location: /Projekt%20graficon/pages/grafik.html?result=updated', true, 303);
+    header('Location: ' . applicationPath('pages/grafik.html?result=updated'), true, 303);
     exit;
 } catch (Throwable $exception) {
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-        header("Location: /Projekt%20graficon/pages/edytuj-sluzbe.html?id={$id}&result=error", true, 303);
+        header('Location: ' . applicationPath("pages/edytuj-sluzbe.html?id={$id}&result=error"), true, 303);
         exit;
     }
 

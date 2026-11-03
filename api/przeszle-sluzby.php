@@ -19,7 +19,7 @@ try {
     $statement = $connection->prepare(
         'SELECT id, Data, nazwa_sluzby, godzina_rozpoczecia, poprzednia_godzina_rozpoczecia,
             miejsce_rozpoczecia, godzina_zakoczenia, poprzednia_godzina_zakoczenia,
-            miejsce_zakonczenia, firma, numer_taborowy
+            miejsce_zakonczenia, firma, numer_taborowy, uwagi_grafikowe
          FROM grafik_biezacy
          WHERE id_pracownika = :user_id
            AND (

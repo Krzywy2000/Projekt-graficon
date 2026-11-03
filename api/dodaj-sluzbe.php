@@ -12,7 +12,7 @@ session_set_cookie_params([
 session_start();
 
 if (!isset($_SESSION['user_id'])) {
-    header('Location: /Projekt%20graficon/pages/logowanie.html', true, 303);
+    header('Location: ' . applicationPath('pages/logowanie.html'), true, 303);
     exit;
 }
 
@@ -26,7 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['credentials'])) {
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Location: /Projekt%20graficon/pages/dodaj-sluzbe.html', true, 303);
+    header('Location: ' . applicationPath('pages/dodaj-sluzbe.html'), true, 303);
     exit;
 }
 
@@ -78,8 +78,10 @@ try {
         $syncResult = syncGaitServices($connection, (int) $_SESSION['user_id'], $gaitLogin, $gaitPassword);
         $result = $syncResult['overlap'] ? 'overlap-saved' : 'success';
         header(
-            "Location: /Projekt%20graficon/pages/dodaj-sluzbe.html?result={$result}"
+            'Location: ' . applicationPath("pages/dodaj-sluzbe.html?result={$result}")
             . "&imported={$syncResult['imported']}&updated={$syncResult['updated']}"
+            . "&gait_outdated={$syncResult['outdated']}"
+            . "&gait_announcements={$syncResult['announcements_sync']}"
             . "&announcements={$syncResult['announcements_added']}",
             true,
             303
@@ -294,10 +296,10 @@ try {
     $imported = count($servicesToAdd);
     if (isset($_FILES['csv_file']) || $isGaitImport || $isPdfImport) {
         $result = $hasOverlap ? 'overlap-saved' : 'success';
-        header("Location: /Projekt%20graficon/pages/dodaj-sluzbe.html?result={$result}&imported={$imported}&updated={$updated}", true, 303);
+        header('Location: ' . applicationPath("pages/dodaj-sluzbe.html?result={$result}&imported={$imported}&updated={$updated}"), true, 303);
     } else {
         $result = $hasOverlap ? 'overlap-saved' : 'success';
-        header("Location: /Projekt%20graficon/pages/dodaj-sluzbe.html?result={$result}", true, 303);
+        header('Location: ' . applicationPath("pages/dodaj-sluzbe.html?result={$result}"), true, 303);
     }
     exit;
 } catch (Throwable $exception) {
@@ -308,7 +310,9 @@ try {
     if (isset($_POST['gait_login'])) {
         if (str_contains($exception->getMessage(), 'dane logowania')) {
             $result = 'gait-login-error';
-        } elseif (str_contains($exception->getMessage(), 'połączenia') || str_contains($exception->getMessage(), 'odpowiedzi')) {
+        } elseif (str_contains($exception->getMessage(), 'połączenia')
+            || str_contains($exception->getMessage(), 'odpowiedzi')
+            || str_contains($exception->getMessage(), 'błąd HTTP')) {
             $result = 'gait-connection-error';
         } else {
             $result = 'gait-data-error';
@@ -316,6 +320,6 @@ try {
     } elseif ($isPdfImport) {
         $result = 'pdf-error';
     }
-    header("Location: /Projekt%20graficon/pages/dodaj-sluzbe.html?result={$result}", true, 303);
+    header('Location: ' . applicationPath("pages/dodaj-sluzbe.html?result={$result}"), true, 303);
     exit;
 }

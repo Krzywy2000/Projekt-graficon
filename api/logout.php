@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/config.php';
+
 session_set_cookie_params([
     'httponly' => true,
     'samesite' => 'Lax',
@@ -25,5 +27,5 @@ if (ini_get('session.use_cookies')) {
 
 session_destroy();
 
-header('Location: /Projekt%20graficon/pages/logowanie.html', true, 303);
+header('Location: ' . applicationPath('pages/logowanie.html'), true, 303);
 exit;

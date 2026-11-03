@@ -15,17 +15,24 @@ if (!isset($_SESSION['user_id'])) {
 
 $connection = databaseConnection();
 
-$query = $connection->prepare(
-    'SELECT Data, nazwa_sluzby, godzina_rozpoczecia, miejsce_rozpoczecia,
-            godzina_zakoczenia, miejsce_zakonczenia, firma
-     FROM grafik_biezacy
-     WHERE id_pracownika = :user_id AND Data >= CURDATE()
-     ORDER BY Data ASC, godzina_rozpoczecia ASC
-    LIMIT 6'
-);
-$query->execute(['user_id' => $_SESSION['user_id']]);
-
 try {
+    $query = $connection->prepare(
+        'SELECT Data, nazwa_sluzby, godzina_rozpoczecia, miejsce_rozpoczecia,
+                godzina_zakoczenia, miejsce_zakonczenia, firma, uwagi_grafikowe
+         FROM grafik_biezacy
+         WHERE id_pracownika = :user_id
+                     AND (
+                             CASE
+                                     WHEN godzina_zakoczenia <= godzina_rozpoczecia
+                                             THEN TIMESTAMP(Data, godzina_zakoczenia) + INTERVAL 1 DAY
+                                     ELSE TIMESTAMP(Data, godzina_zakoczenia)
+                             END
+                     ) >= NOW()
+         ORDER BY Data ASC, godzina_rozpoczecia ASC
+         LIMIT 6'
+    );
+    $query->execute(['user_id' => $_SESSION['user_id']]);
+
     echo json_encode($query->fetchAll(), JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
 } catch (Throwable $exception) {
     http_response_code(500);

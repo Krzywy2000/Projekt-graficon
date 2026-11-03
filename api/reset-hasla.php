@@ -5,7 +5,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/config.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Location: /Projekt%20graficon/pages/reset-hasla.html', true, 303);
+    header('Location: ' . applicationPath('pages/reset-hasla.html'), true, 303);
     exit;
 }
 
@@ -15,7 +15,7 @@ $passwordConfirmation = (string) ($_POST['password_confirmation'] ?? '');
 
 if ($token === '' || strlen($password) < 8 || $password !== $passwordConfirmation) {
     header(
-        'Location: /Projekt%20graficon/pages/reset-hasla.html?token=' . urlencode($token) . '&error=1',
+        'Location: ' . applicationPath('pages/reset-hasla.html?token=' . urlencode($token) . '&error=1'),
         true,
         303
     );
@@ -34,7 +34,7 @@ try {
     $user = $statement->fetch();
 
     if ($user === false) {
-        header('Location: /Projekt%20graficon/pages/reset-hasla.html?token=' . urlencode($token) . '&error=expired', true, 303);
+        header('Location: ' . applicationPath('pages/reset-hasla.html?token=' . urlencode($token) . '&error=expired'), true, 303);
         exit;
     }
 
@@ -43,9 +43,9 @@ try {
     );
     $update->execute(['password' => password_hash($password, PASSWORD_DEFAULT), 'id' => $user['id']]);
 
-    header('Location: /Projekt%20graficon/pages/logowanie.html?reset=success', true, 303);
+    header('Location: ' . applicationPath('pages/logowanie.html?reset=success'), true, 303);
     exit;
 } catch (Throwable $exception) {
-    header('Location: /Projekt%20graficon/pages/reset-hasla.html?token=' . urlencode($token) . '&error=1', true, 303);
+    header('Location: ' . applicationPath('pages/reset-hasla.html?token=' . urlencode($token) . '&error=1'), true, 303);
     exit;
 }

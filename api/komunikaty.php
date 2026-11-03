@@ -28,12 +28,12 @@ try {
     }
 
     $statement = $connection->prepare(
-        'SELECT data_polecenia AS date, nazwa_polecenia AS name, numer_polecenia AS number, plik_url AS file_url
+        'SELECT MAX(id) AS id, data_polecenia AS date, nazwa_polecenia AS name, numer_polecenia AS number, plik_url AS file_url
          FROM gait_komunikaty
-         WHERE id_pracownika = :user_id
+         GROUP BY data_polecenia, nazwa_polecenia, numer_polecenia, plik_url
          ORDER BY data_polecenia DESC, id DESC'
     );
-    $statement->execute(['user_id' => $_SESSION['user_id']]);
+        $statement->execute();
 
     echo json_encode(
         ['enabled' => true, 'announcements' => $statement->fetchAll()],

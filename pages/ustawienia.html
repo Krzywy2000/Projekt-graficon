@@ -5,8 +5,11 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Ustawienia użytkownika - Graficon</title>
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-        <link rel="shortcut icon" href="assets/Logo.png" type="image/x-icon">
+        <link rel="shortcut icon" href="../assets/Logo.png" type="image/x-icon">
+        <link rel="stylesheet" href="../assets/loading.css">
+        <script src="../assets/loading.js"></script>
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+        <link rel="stylesheet" href="../assets/theme.css">
     </head>
     <body class="d-flex flex-column min-vh-100 bg-body-tertiary text-light">
         <nav class="navbar navbar-expand-lg navbar-dark bg-dark" aria-label="Główna nawigacja">
@@ -19,6 +22,7 @@
                         <li class="nav-item"><a class="nav-link" href="grafik.html">Grafik</a></li>
                         <li class="nav-item"><a class="nav-link" href="dodaj-sluzbe.html">Dodaj służbę</a></li>
                         <li class="nav-item"><a class="nav-link" href="statystyki.html">Statystyki</a></li>
+                        <li class="nav-item"><a class="nav-link" href="baza-pojazdow.html">Baza pojazdów</a></li>
                         <li class="nav-item"><a class="nav-link active" aria-current="page" href="ustawienia.html">Ustawienia</a></li>
                         <li class="nav-item"><a class="nav-link" href="../api/logout.php">Wyloguj</a></li>
                     </ul>
@@ -46,6 +50,11 @@
                                 <input type="text" class="form-control" id="login" name="login" maxlength="255" autocomplete="username" required>
                             </div>
                             <div class="col-12">
+                                <label for="email" class="form-label">Adres e-mail</label>
+                                <input type="email" class="form-control" id="email" name="email" maxlength="255" autocomplete="email">
+                                <div class="form-text">Adres e-mail jest używany między innymi do resetowania hasła.</div>
+                            </div>
+                            <div class="col-12">
                                 <label for="new-password" class="form-label">Nowe hasło <span class="text-body-secondary">(opcjonalnie)</span></label>
                                 <input type="password" class="form-control" id="new-password" name="new_password" maxlength="255" autocomplete="new-password">
                             </div>
@@ -55,6 +64,24 @@
                                     <label class="form-check-label" for="share">Udostępniaj moje najbliższe służby innym użytkownikom</label>
                                 </div>
                                 <div class="form-text">Możesz w każdej chwili udzielić lub odebrać tę zgodę.</div>
+                            </div>
+                            <div class="col-12">
+                                <label for="default-vehicle-code" class="form-label">Pojazd domyślny</label>
+                                <select class="form-select" id="default-vehicle-code" name="default_vehicle_code">
+                                    <option value="">Brak domyślnego pojazdu</option>
+                                </select>
+                                <div class="form-text">Pojazd zostanie oznaczony w jego szczegółach jako przypisany do Ciebie.</div>
+                            </div>
+                            <div class="col-12">
+                                <hr class="border-secondary">
+                                <h2 class="h5">Firmy zatrudniające</h2>
+                                <div class="form-text mb-3">Dodaj firmy, w których pracujesz, wraz z rodzajem umowy.</div>
+                            </div>
+                            <div class="col-12">
+                                <div id="employments-list" class="d-flex flex-column gap-2 mb-3"></div>
+                                <button type="button" id="add-employment" class="btn btn-outline-light btn-sm">
+                                    Dodaj firmę
+                                </button>
                             </div>
                             <div class="col-12">
                                 <hr class="border-secondary">
@@ -83,12 +110,78 @@
                 </div>
             </section>
         </main>
-        <footer class="bg-dark text-white py-3"><div class="container"><p class="text-white-50 small text-center mb-0">&copy; 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.01</p></div></footer>
+        <footer class="bg-dark text-white py-3"><div class="container"><p class="text-white-50 small text-center mb-0">&copy; 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.05</p></div></footer>
         <script>
             const form = document.querySelector('form');
             const message = document.getElementById('settings-message');
             const params = new URLSearchParams(window.location.search);
             const result = params.get('result');
+
+            let employmentRowCounter = 0;
+
+            const addEmploymentRow = (employment = {}) => {
+                const rowIndex = employmentRowCounter++;
+                const row = document.createElement('div');
+                row.className = 'row g-2 align-items-end';
+                const rateValue = employment.employment_rate ?? null;
+                const isCustomRate = rateValue !== null
+                    && ![1, 0.875, 0.75, 0.625, 0.5, 0.375, 0.25, 0.125].includes(Number(rateValue));
+                const customRateDisplay = isCustomRate
+                    ? (() => {
+                        const r = Number(rateValue);
+                        for (let d = 2; d <= 32; d++) {
+                            const n = Math.round(r * d);
+                            if (Math.abs(r - n / d) < 0.005) return `${n}/${d}`;
+                        }
+                        return String(r);
+                    })()
+                    : '';
+                row.innerHTML = `
+                    <div class="col-12 col-md-4">
+                        <label class="form-label small mb-1">Firma</label>
+                        <input type="text" class="form-control form-control-sm" name="employment_company[${rowIndex}]" value="${employment.company ?? ''}" placeholder="Nazwa firmy" required>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label class="form-label small mb-1">Rodzaj umowy</label>
+                        <select class="form-select form-select-sm employment-contract" name="employment_contract_type[${rowIndex}]">
+                            <option value="umowa_zlecenie" ${employment.contract_type === 'umowa_zlecenie' ? 'selected' : ''}>Umowa zlecenie</option>
+                            <option value="umowa_o_prace" ${employment.contract_type === 'umowa_o_prace' ? 'selected' : ''}>Umowa o pracę</option>
+                        </select>
+                    </div>
+                    <div class="col-6 col-md-3 employment-rate-wrapper" ${employment.contract_type !== 'umowa_o_prace' ? 'style="display:none"' : ''}>
+                        <label class="form-label small mb-1">Wymiar etatu</label>
+                        <select class="form-select form-select-sm employment-rate-select" name="employment_rate[${rowIndex}]">
+                            <option value="1" ${rateValue == 1 ? 'selected' : ''}>Pełny etat</option>
+                            <option value="0.875" ${rateValue == 0.875 ? 'selected' : ''}>⅞ etatu</option>
+                            <option value="0.75" ${rateValue == 0.75 ? 'selected' : ''}>¾ etatu</option>
+                            <option value="0.625" ${rateValue == 0.625 ? 'selected' : ''}>⅝ etatu</option>
+                            <option value="0.5" ${rateValue == 0.5 ? 'selected' : ''}>½ etatu</option>
+                            <option value="0.375" ${rateValue == 0.375 ? 'selected' : ''}>⅜ etatu</option>
+                            <option value="0.25" ${rateValue == 0.25 ? 'selected' : ''}>¼ etatu</option>
+                            <option value="0.125" ${rateValue == 0.125 ? 'selected' : ''}>⅛ etatu</option>
+                            <option value="custom" ${isCustomRate ? 'selected' : ''}>Własna wartość</option>
+                        </select>
+                        <input type="text" class="form-control form-control-sm employment-rate-custom mt-1 ${isCustomRate ? '' : 'd-none'}" name="employment_rate_custom[${rowIndex}]" value="${customRateDisplay}" placeholder="np. 1/16" pattern="[0-9]+\/[0-9]+" title="Wpisz ułamek, np. 1/16" ${employment.contract_type !== 'umowa_o_prace' ? 'disabled' : ''}>
+                    </div>
+                    <div class="col-12 col-md-2 d-grid">
+                        <button type="button" class="btn btn-outline-danger btn-sm remove-employment">Usuń</button>
+                    </div>
+                `;
+                row.querySelector('.remove-employment').addEventListener('click', () => row.remove());
+                row.querySelector('.employment-contract').addEventListener('change', (event) => {
+                    const wrapper = row.querySelector('.employment-rate-wrapper');
+                    const customInput = row.querySelector('.employment-rate-custom');
+                    wrapper.style.display = event.target.value === 'umowa_o_prace' ? '' : 'none';
+                    customInput.disabled = event.target.value !== 'umowa_o_prace';
+                });
+                row.querySelector('.employment-rate-select').addEventListener('change', (event) => {
+                    const customInput = row.querySelector('.employment-rate-custom');
+                    customInput.classList.toggle('d-none', event.target.value !== 'custom');
+                });
+                document.getElementById('employments-list').appendChild(row);
+            };
+
+            document.getElementById('add-employment').addEventListener('click', () => addEmploymentRow());
 
             fetch(`../api/ustawienia.php?timestamp=${Date.now()}`)
                 .then((response) => {
@@ -102,12 +195,22 @@
                     document.getElementById('first-name').value = user.imie;
                     document.getElementById('last-name').value = user.nazwisko;
                     document.getElementById('login').value = user.login;
+                    document.getElementById('email').value = user.email || '';
                     document.getElementById('share').checked = user.share === 'yes';
+                    const defaultVehicleSelect = document.getElementById('default-vehicle-code');
+                    (user.vehicles ?? []).forEach((vehicle) => {
+                        const option = document.createElement('option');
+                        option.value = vehicle.vehicle_code;
+                        option.textContent = `${vehicle.vehicle_code} - ${[vehicle.brand, vehicle.model].filter(Boolean).join(' ')}`;
+                        defaultVehicleSelect.appendChild(option);
+                    });
+                    defaultVehicleSelect.value = user.default_vehicle_code || '';
                     document.getElementById('gait-auto-sync').checked = user.gait_auto_sync === 'yes';
                     document.getElementById('gait-remember-credentials').checked = user.gait_remember_credentials === 'yes';
                     document.getElementById('gait-status-text').textContent = user.has_gait_credentials
                         ? 'Dane logowania GAiT są obecnie zapisane.'
                         : 'Brak zapisanych danych logowania GAiT. Zapamiętaj je przy imporcie w zakładce "Dodaj służbę".';
+                    (user.employments ?? []).forEach(addEmploymentRow);
                 })
                 .catch(() => {
                     message.className = 'alert alert-danger';
@@ -120,6 +223,9 @@
             } else if (result === 'duplicate') {
                 message.className = 'alert alert-warning';
                 message.textContent = 'Podany login jest już zajęty.';
+            } else if (result === 'email-duplicate') {
+                message.className = 'alert alert-warning';
+                message.textContent = 'Podany adres e-mail jest już zajęty.';
             } else if (result === 'error') {
                 message.className = 'alert alert-danger';
                 message.textContent = 'Nie udało się zapisać ustawień.';

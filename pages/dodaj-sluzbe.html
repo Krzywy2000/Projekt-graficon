@@ -5,8 +5,11 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Dodaj służbę - Graficon</title>
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-        <link rel="shortcut icon" href="assets/Logo.png" type="image/x-icon">
+        <link rel="shortcut icon" href="../assets/Logo.png" type="image/x-icon">
+        <link rel="stylesheet" href="../assets/loading.css">
+        <script src="../assets/loading.js"></script>
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+        <link rel="stylesheet" href="../assets/theme.css">
     </head>
     <body class="d-flex flex-column min-vh-100 bg-body-tertiary text-light">
         <nav class="navbar navbar-expand-lg navbar-dark bg-dark" aria-label="Główna nawigacja">
@@ -23,6 +26,7 @@
                         <li class="nav-item"><a class="nav-link" href="grafik.html">Grafik</a></li>
                         <li class="nav-item"><a class="nav-link active" aria-current="page" href="dodaj-sluzbe.html">Dodaj służbę</a></li>
                         <li class="nav-item"><a class="nav-link" href="statystyki.html">Statystyki</a></li>
+                        <li class="nav-item"><a class="nav-link" href="baza-pojazdow.html">Baza pojazdów</a></li>
                         <li class="nav-item"><a class="nav-link" href="ustawienia.html">Ustawienia</a></li>
                         <li class="nav-item"><a class="nav-link" href="../api/logout.php">Wyloguj</a></li>
                     </ul>
@@ -65,7 +69,10 @@
                             </div>
                             <div class="col-12">
                                 <label for="company" class="form-label">Firma</label>
-                                <input type="text" class="form-control" id="company" name="company" maxlength="255" required>
+                                <select class="form-select" id="company-select" aria-label="Wybierz firmę">
+                                    <option value="">Wybierz firmę z ustawień lub wpisz własną</option>
+                                </select>
+                                <input type="text" class="form-control mt-2" id="company" name="company" maxlength="255" required>
                             </div>
                             <div class="col-12 d-flex justify-content-end gap-2 pt-3">
                                 <a class="btn btn-outline-light" href="../index.html">Anuluj</a>
@@ -154,7 +161,7 @@
         </main>
         <footer class="bg-dark text-white py-3">
             <div class="container">
-                <p class="text-white-50 small text-center mb-0">&copy; 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.01</p>
+                <p class="text-white-50 small text-center mb-0">&copy; 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.05</p>
             </div>
         </footer>
         <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -163,6 +170,45 @@
             const message = document.getElementById('form-message');
             const params = new URLSearchParams(window.location.search);
             const result = params.get('result');
+            const announcementsSync = params.get('gait_announcements');
+
+            const companySelect = document.getElementById('company-select');
+            const companyInput = document.getElementById('company');
+
+            const syncCompanyFromSelect = () => {
+                companyInput.value = companySelect.value;
+                companyInput.readOnly = companySelect.value !== '';
+                companyInput.classList.toggle('mt-2', true);
+            };
+
+            companySelect.addEventListener('change', syncCompanyFromSelect);
+
+            fetch(`../api/ustawienia.php?timestamp=${Date.now()}`)
+                .then((response) => response.ok ? response.json() : null)
+                .then((user) => {
+                    const employments = user?.employments ?? [];
+                    employments.forEach((employment) => {
+                        const option = document.createElement('option');
+                        option.value = employment.company;
+                        option.textContent = employment.company;
+                        companySelect.appendChild(option);
+                    });
+                    if (employments.length > 0) {
+                        companySelect.value = employments[0].company;
+                        syncCompanyFromSelect();
+                    }
+                })
+                .catch(() => {});
+
+            const showAnnouncementsSyncMessage = () => {
+                if (announcementsSync === null) return;
+                const announcementMessage = document.createElement('div');
+                announcementMessage.className = announcementsSync === 'success' ? 'alert alert-info mt-2' : 'alert alert-warning mt-2';
+                announcementMessage.textContent = announcementsSync === 'success'
+                    ? `Komunikaty GAiT zsynchronizowane. Dodano: ${params.get('announcements') || 0}.`
+                    : 'Służby zostały zsynchronizowane, ale nie udało się zsynchronizować komunikatów GAiT.';
+                message.insertAdjacentElement('afterend', announcementMessage);
+            };
 
             pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
             const setupPdfImport = (formId, fileId, company) => {
@@ -296,13 +342,12 @@
                 message.className = 'alert alert-success';
                 const imported = params.get('imported');
                 const updated = params.get('updated');
-                const announcements = params.get('announcements');
-                const announcementsSuffix = announcements ? ` Nowe komunikaty GAiT: ${announcements}.` : '';
                 if (updated !== null) {
-                    message.textContent = `Import zakończony. Dodano: ${imported || 0}, zaktualizowano: ${updated || 0}. Nie zmieniono istniejących: dane zgodne.${announcementsSuffix}`;
+                    message.textContent = `Służby GAiT zsynchronizowane. Dodano: ${imported || 0}, zaktualizowano: ${updated || 0}. Nie zmieniono istniejących: dane zgodne.`;
                 } else {
                     message.textContent = imported ? `Zaimportowano ${imported} służb.` : 'Służba została zapisana.';
                 }
+                showAnnouncementsSyncMessage();
             } else if (result === 'overlap') {
                 message.className = 'alert alert-warning';
                 message.textContent = 'Import anulowany: co najmniej jedna służba nakłada się czasowo na istniejącą służbę. Usuń konflikt i spróbuj ponownie.';
@@ -310,11 +355,10 @@
                 message.className = 'alert alert-warning';
                 const imported = params.get('imported');
                 const updated = params.get('updated');
-                const announcements = params.get('announcements');
-                const announcementsSuffix = announcements ? ` Nowe komunikaty GAiT: ${announcements}.` : '';
                 message.textContent = imported !== null
-                    ? `Import zapisany z ostrzeżeniem. Dodano: ${imported || 0}, zaktualizowano: ${updated || 0}. Służby nakładają się czasowo.${announcementsSuffix}`
+                    ? `Służby GAiT zapisane z ostrzeżeniem. Dodano: ${imported || 0}, zaktualizowano: ${updated || 0}. Służby nakładają się czasowo.`
                     : 'Służba została zapisana, ale nakłada się czasowo na inną służbę.';
+                showAnnouncementsSyncMessage();
             } else if (result === 'gait-login-error') {
                 message.className = 'alert alert-danger';
                 message.textContent = 'Nieprawidłowy użytkownik lub hasło w serwisie GAiT.';
@@ -323,7 +367,7 @@
                 message.textContent = 'Zalogowano do GAiT, ale nie udało się rozpoznać służb w tabeli.';
             } else if (result === 'gait-connection-error') {
                 message.className = 'alert alert-danger';
-                message.textContent = 'Nie udało się połączyć z serwisem GAiT. Spróbuj ponownie za chwilę.';
+                message.textContent = 'Serwis GAiT jest chwilowo niedostępny. Spróbuj ponownie za chwilę.';
             } else if (result === 'gait-error') {
                 message.className = 'alert alert-danger';
                 message.textContent = 'Nie udało się pobrać służb z podziałów GAiT.';

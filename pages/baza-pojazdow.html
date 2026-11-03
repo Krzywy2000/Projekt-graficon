@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="pl" data-bs-theme="dark">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Baza pojazdów - Graficon</title>
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+        <link rel="shortcut icon" href="../assets/Logo.png" type="image/x-icon">
+        <link rel="stylesheet" href="../assets/loading.css">
+        <style>
+            html:not(.vehicles-ready) body {
+                visibility: hidden;
+            }
+            html:not(.vehicles-ready)::before {
+                content: var(--vehicle-loading-message, 'Przygotowujemy Twój grafik');
+                animation: vehicle-loading-message 1.8s ease-in-out infinite;
+                color: #f8f9fa;
+                font-size: 1.05rem;
+                font-weight: 600;
+                letter-spacing: 0.02em;
+                text-shadow: 0 0 1.5rem rgba(56, 189, 248, 0.32);
+                will-change: opacity, transform;
+            }
+
+            @keyframes vehicle-loading-message {
+                0%,
+                100% {
+                    opacity: 0.58;
+                    transform: translateY(0.2rem);
+                }
+
+                50% {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+        </style>
+        <script src="../assets/loading.js"></script>
+        <script>
+            document.documentElement.style.setProperty('--vehicle-loading-message', '\'Ładowanie listy pojazdów ZTM\'');
+            window.addEventListener('load', () => {
+                if (!document.documentElement.classList.contains('vehicles-ready')) {
+                    document.documentElement.classList.remove('page-ready');
+                }
+            });
+        </script>
+        <link rel="stylesheet" href="../assets/theme.css">
+    </head>
+    <body class="d-flex flex-column min-vh-100 bg-body-tertiary text-light">
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark" aria-label="Główna nawigacja">
+            <div class="container">
+                <a class="navbar-brand" href="../index.html">
+                    <img src="../assets/Logo.png" alt="Graficon" width="64" height="64" class="img-fluid" style="object-fit: contain;">
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavigation" aria-controls="mainNavigation" aria-expanded="false" aria-label="Przełącz nawigację">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="mainNavigation">
+                    <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+                        <li class="nav-item"><a class="nav-link" href="../index.html">Strona główna</a></li>
+                        <li class="nav-item"><a class="nav-link" href="grafik.html">Grafik</a></li>
+                        <li class="nav-item"><a class="nav-link" href="dodaj-sluzbe.html">Dodaj służbę</a></li>
+                        <li class="nav-item"><a class="nav-link" href="statystyki.html">Statystyki</a></li>
+                        <li class="nav-item"><a class="nav-link active" aria-current="page" href="baza-pojazdow.html">Baza pojazdów</a></li>
+                        <li class="nav-item"><a class="nav-link" href="ustawienia.html">Ustawienia</a></li>
+                        <li class="nav-item"><a class="nav-link" href="../api/logout.php">Wyloguj</a></li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+        <main class="container flex-grow-1 py-5">
+            <section class="card bg-body border-secondary shadow-lg mx-auto" style="max-width: 900px;" aria-labelledby="vehicles-title">
+                <div class="card-body p-4 p-md-5">
+                    <h1 id="vehicles-title" class="h3 mb-1">Baza pojazdów</h1>
+                    <p class="text-body-secondary mb-4">Autobusy z oficjalnej bazy pojazdów ZTM w Gdańsku.</p>
+                    <div id="vehicles-message" class="d-none" role="alert"></div>
+                    <div class="row g-3 align-items-end mb-3">
+                        <div class="col-12 col-md-6">
+                            <label for="vehicle-search" class="form-label">Numer taborowy</label>
+                            <input id="vehicle-search" type="search" class="form-control" placeholder="Wpisz numer pojazdu..." autocomplete="off">
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="operator-filter" class="form-label">Operator</label>
+                            <select id="operator-filter" class="form-select">
+                                <option value="">Wszyscy operatorzy</option>
+                            </select>
+                        </div>
+                    </div>
+                    <p id="vehicles-sync-status" class="small text-body-secondary" aria-live="polite">Trwa synchronizacja z ZTM...</p>
+                    <div id="vehicles-table-wrapper" class="table-responsive" style="max-height: min(52vh, 560px); overflow: auto;">
+                        <table class="table table-dark table-striped align-middle mb-0">
+                            <thead class="sticky-top">
+                                <tr>
+                                    <th scope="col">Numer taborowy</th>
+                                    <th scope="col">Operator</th>
+                                    <th scope="col">Charakterystyka</th>
+                                    <th scope="col">Marka i model</th>
+                                    <th scope="col">Rok produkcji</th>
+                                    <th scope="col" class="text-end">Akcja</th>
+                                </tr>
+                            </thead>
+                            <tbody id="vehicles-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+        <footer class="bg-dark text-white py-3">
+            <div class="container">
+                <p class="text-white-50 small text-center mb-0">&copy; 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.05</p>
+            </div>
+        </footer>
+        <div class="modal fade" id="vehicle-details-modal" tabindex="-1" aria-labelledby="vehicle-details-title" aria-hidden="true">
+            <div class="modal-dialog modal-lg modal-dialog-scrollable">
+                <div class="modal-content bg-body text-light">
+                    <div class="modal-header">
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <h2 id="vehicle-details-title" class="modal-title h5 mb-0">Szczegóły pojazdu</h2>
+                            <span id="vehicle-seat-type-badge" class="badge text-white d-none"></span>
+                        </div>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Zamknij"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row g-4">
+                            <div class="col-12 col-lg-6">
+                                <h3 class="h6">Dane szczegółowe</h3>
+                                <dl id="vehicle-details-list" class="row mb-0"></dl>
+                                <div class="mt-3">
+                                    <label for="vehicle-seat-type" class="form-label">Typ fotela</label>
+                                    <select id="vehicle-seat-type" class="form-select">
+                                        <option value="">Nie określono</option>
+                                        <option value="old">Fotel starego typu</option>
+                                        <option value="new">Fotel nowego typu</option>
+                                    </select>
+                                    <p id="vehicle-seat-type-status" class="small text-body-secondary mt-1 mb-0" aria-live="polite"></p>
+                                </div>
+                            </div>
+                            <div class="col-12 col-lg-6">
+                                <div class="mb-4">
+                                    <img id="vehicle-photo" class="img-fluid rounded border border-secondary d-none" alt="Zdjęcie pojazdu">
+                                    <p id="vehicle-photo-status" class="small text-body-secondary mb-0">Brak dodanego zdjęcia.</p>
+                                </div>
+                                <h3 class="h6">Ostatnie wykonywane służby</h3>
+                                <p id="vehicle-history-status" class="small text-body-secondary">Trwa odczyt zapisanej historii...</p>
+                                <div class="table-responsive">
+                                    <table class="table table-dark table-sm align-middle">
+                                        <thead>
+                                            <tr>
+                                                <th scope="col">Data</th>
+                                                <th scope="col">Służba</th>
+                                                <th scope="col">Od</th>
+                                                <th scope="col">Do</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="vehicle-history-body"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-4 pt-4 border-top border-secondary">
+                            <h3 class="h6">Uwagi</h3>
+                            <form id="vehicle-note-form" class="mb-3">
+                                <label for="vehicle-note" class="visually-hidden">Treść uwagi</label>
+                                <textarea id="vehicle-note" class="form-control mb-2" rows="3" maxlength="2000" placeholder="Wpisz uwagę dotyczącą pojazdu..." required></textarea>
+                                <div class="d-flex justify-content-between align-items-center gap-3">
+                                    <p id="vehicle-notes-status" class="small text-body-secondary mb-0" aria-live="polite">Trwa odczyt uwag...</p>
+                                    <button type="submit" class="btn btn-primary btn-sm">Dodaj uwagę</button>
+                                </div>
+                            </form>
+                            <div id="vehicle-notes-list" class="list-group"></div>
+                        </div>
+                        <div class="mt-4 pt-4 border-top border-secondary">
+                            <h3 class="h6">Zdjęcie pojazdu</h3>
+                            <form id="vehicle-photo-form" class="d-flex flex-wrap align-items-end gap-2">
+                                <div class="flex-grow-1">
+                                    <label for="vehicle-photo-file" class="form-label">Dodaj zdjęcie pojazdu</label>
+                                    <input type="file" id="vehicle-photo-file" class="form-control" accept="image/jpeg,image/png,image/gif,image/webp" required>
+                                </div>
+                                <button type="submit" class="btn btn-primary">Zapisz zdjęcie</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <script>
+            const vehiclesBody = document.getElementById('vehicles-body');
+            const vehiclesMessage = document.getElementById('vehicles-message');
+            const vehiclesSyncStatus = document.getElementById('vehicles-sync-status');
+            const operatorFilter = document.getElementById('operator-filter');
+            const vehicleSearch = document.getElementById('vehicle-search');
+            const vehicleDetailsModal = document.getElementById('vehicle-details-modal');
+            const vehicleDetailsTitle = document.getElementById('vehicle-details-title');
+            const vehicleSeatTypeBadge = document.getElementById('vehicle-seat-type-badge');
+            const vehicleDetailsList = document.getElementById('vehicle-details-list');
+            const vehicleHistoryStatus = document.getElementById('vehicle-history-status');
+            const vehicleHistoryBody = document.getElementById('vehicle-history-body');
+            const vehicleNoteForm = document.getElementById('vehicle-note-form');
+            const vehicleNote = document.getElementById('vehicle-note');
+            const vehicleNotesStatus = document.getElementById('vehicle-notes-status');
+            const vehicleNotesList = document.getElementById('vehicle-notes-list');
+            const vehicleSeatType = document.getElementById('vehicle-seat-type');
+            const vehicleSeatTypeStatus = document.getElementById('vehicle-seat-type-status');
+            const vehiclePhoto = document.getElementById('vehicle-photo');
+            const vehiclePhotoStatus = document.getElementById('vehicle-photo-status');
+            const vehiclePhotoForm = document.getElementById('vehicle-photo-form');
+            const vehiclePhotoFile = document.getElementById('vehicle-photo-file');
+            let activeVehicleCode = '';
+            let vehicles = [];
+            const detailLabels = {
+                vehicleCode: 'Numer taborowy',
+                carrirer: 'Operator',
+                transportationType: 'Rodzaj pojazdu',
+                vehicleCharacteristics: 'Charakterystyka',
+                brand: 'Marka',
+                model: 'Model',
+                productionYear: 'Rok produkcji',
+                length: 'Długość [m]',
+                seats: 'Liczba miejsc siedzących',
+                standingPlaces: 'Liczba miejsc stojących',
+                floorHeight: 'Wysokość podłogi',
+                driveType: 'Rodzaj napędu',
+                passengersDoors: 'Liczba drzwi',
+                airConditioning: 'Klimatyzacja',
+                monitoring: 'Monitoring',
+                internalMonitor: 'Monitor wewnętrzny',
+                kneelingMechanism: 'Przyklęk',
+                wheelchairsRamp: 'Rampa dla wózków',
+                usb: 'USB',
+                voiceAnnouncements: 'Zapowiedzi głosowe',
+                aed: 'AED',
+                bikeHolders: 'Mocowanie rowerów',
+                ticketMachine: 'Biletomat',
+                historicVehicle: 'Pojazd zabytkowy',
+                bidirectional: 'Pojazd dwukierunkowy',
+                patron: 'Patron',
+            };
+
+            const formatDetailValue = (value) => {
+                if (typeof value === 'boolean') {
+                    return value ? 'Tak' : 'Nie';
+                }
+                return value === null || value === '' ? '-' : String(value);
+            };
+
+            const updateSeatTypeAppearance = () => {
+                vehicleSeatType.classList.remove('border-danger', 'text-danger');
+                const badgeLabels = {
+                    old: 'Stary fotel',
+                    new: 'Nowy fotel',
+                };
+                const badgeLabel = badgeLabels[vehicleSeatType.value];
+                vehicleSeatTypeBadge.textContent = badgeLabel || '';
+                vehicleSeatTypeBadge.classList.toggle('bg-danger', vehicleSeatType.value === 'old');
+                vehicleSeatTypeBadge.classList.toggle('bg-success', vehicleSeatType.value === 'new');
+                vehicleSeatTypeBadge.classList.toggle('d-none', !badgeLabel);
+            };
+
+            const syncVehicleHistory = () => fetch(`../api/cristalbus-history.php?action=sync&timestamp=${Date.now()}`);
+
+            const loadVehiclePhoto = (vehicleCode) => {
+                vehiclePhoto.classList.add('d-none');
+                vehiclePhotoStatus.textContent = 'Brak dodanego zdjęcia.';
+                vehiclePhoto.onload = () => {
+                    vehiclePhoto.classList.remove('d-none');
+                    vehiclePhotoStatus.textContent = 'Zdjęcie pojazdu';
+                };
+                vehiclePhoto.onerror = () => {
+                    vehiclePhoto.classList.add('d-none');
+                    vehiclePhotoStatus.textContent = 'Brak dodanego zdjęcia.';
+                };
+                vehiclePhoto.src = `../api/ztm-pojazd-zdjecie.php?vehicle=${encodeURIComponent(vehicleCode)}&timestamp=${Date.now()}`;
+            };
+
+            const loadVehicleSeatType = (vehicleCode) => {
+                vehicleSeatType.value = '';
+                vehicleSeatTypeStatus.textContent = 'Trwa odczyt typu fotela...';
+                fetch(`../api/ztm-pojazd-atrybut.php?vehicle=${encodeURIComponent(vehicleCode)}&timestamp=${Date.now()}`)
+                    .then((response) => {
+                        if (!response.ok) {
+                            throw new Error('Nie udało się pobrać typu fotela.');
+                        }
+                        return response.json();
+                    })
+                    .then((data) => {
+                        vehicleSeatType.value = data.seat_type || '';
+                        updateSeatTypeAppearance();
+                        vehicleSeatTypeStatus.textContent = 'Typ fotela zapisuje się automatycznie.';
+                    })
+                    .catch(() => {
+                        vehicleSeatTypeStatus.textContent = 'Nie udało się odczytać typu fotela.';
+                    });
+            };
+
+            const loadVehicleHistory = (vehicleCode) => {
+                vehicleHistoryStatus.textContent = 'Trwa odczyt zapisanej historii...';
+                vehicleHistoryBody.replaceChildren();
+
+                fetch(`../api/cristalbus-history.php?vehicle=${encodeURIComponent(vehicleCode)}&timestamp=${Date.now()}`)
+                    .then((response) => {
+                        if (!response.ok) {
+                            throw new Error('Nie udało się odczytać historii pojazdu.');
+                        }
+                        return response.json();
+                    })
+                    .then((data) => {
+                        const history = data.history ?? [];
+                        vehicleHistoryStatus.textContent = history.length === 0
+                            ? 'Brak służb pojazdu w ostatnich dniach.'
+                            : `Znaleziono ${history.length} ostatnich służb.`;
+
+                        if (history.length === 0) {
+                            const row = document.createElement('tr');
+                            const cell = document.createElement('td');
+                            cell.colSpan = 4;
+                            cell.textContent = 'Brak danych.';
+                            row.appendChild(cell);
+                            vehicleHistoryBody.appendChild(row);
+                            return;
+                        }
+
+                        history.forEach((entry) => {
+                            const row = document.createElement('tr');
+                            [entry.date, entry.service, entry.from, entry.to].forEach((value) => {
+                                const cell = document.createElement('td');
+                                cell.textContent = value || '-';
+                                row.appendChild(cell);
+                            });
+                            vehicleHistoryBody.appendChild(row);
+                        });
+                    })
+                    .catch(() => {
+                        vehicleHistoryStatus.textContent = 'Nie udało się odczytać historii pojazdu.';
+                    });
+            };
+
+            const renderVehicleNotes = (notes) => {
+                vehicleNotesList.replaceChildren();
+                if (notes.length === 0) {
+                    vehicleNotesStatus.textContent = 'Brak zapisanych uwag.';
+                    return;
+                }
+
+                vehicleNotesStatus.textContent = `Liczba uwag: ${notes.length}`;
+                notes.forEach((entry) => {
+                    const item = document.createElement('div');
+                    item.className = entry.resolved_at
+                        ? 'list-group-item bg-success text-white border-success'
+                        : 'list-group-item list-group-item-dark';
+                    const meta = document.createElement('div');
+                    meta.className = 'd-flex justify-content-between gap-3 small text-body-secondary mb-1';
+                    const author = document.createElement('span');
+                    author.textContent = entry.author || 'Nieznany autor';
+                    const date = document.createElement('time');
+                    date.textContent = entry.created_at;
+                    meta.append(author, date);
+                    const content = document.createElement('p');
+                    content.className = 'mb-0 text-break';
+                    if (entry.resolved_at) {
+                        content.classList.add('text-white');
+                    }
+                    content.textContent = entry.note;
+                    item.append(meta, content);
+
+                    if (entry.resolved_at) {
+                        const resolved = document.createElement('p');
+                        resolved.className = 'small text-white mb-0 mt-2';
+                        resolved.textContent = `Rozwiązane: ${entry.resolved_at_formatted} przez ${entry.resolved_by_author || 'Nieznanego użytkownika'}`;
+                        item.appendChild(resolved);
+                    } else {
+                        const resolveButton = document.createElement('button');
+                        resolveButton.type = 'button';
+                        resolveButton.className = 'btn btn-outline-success btn-sm mt-2';
+                        resolveButton.textContent = 'Oznacz jako rozwiązane';
+                        resolveButton.addEventListener('click', () => resolveVehicleNote(entry.id));
+                        item.appendChild(resolveButton);
+                    }
+                    vehicleNotesList.appendChild(item);
+                });
+            };
+
+            const resolveVehicleNote = (noteId) => {
+                vehicleNotesStatus.textContent = 'Oznaczanie uwagi jako rozwiązanej...';
+                fetch(`../api/cristalbus-history.php?action=resolve_note&vehicle=${encodeURIComponent(activeVehicleCode)}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+                    body: new URLSearchParams({ note_id: noteId }),
+                })
+                    .then((response) => {
+                        if (!response.ok) {
+                            throw new Error('Nie udało się oznaczyć uwagi.');
+                        }
+                        return response.json();
+                    })
+                    .then((data) => renderVehicleNotes(data.notes ?? []))
+                    .catch(() => {
+                        vehicleNotesStatus.textContent = 'Nie udało się oznaczyć uwagi jako rozwiązanej.';
+                    });
+            };
+
+            const loadVehicleNotes = (vehicleCode) => {
+                vehicleNotesStatus.textContent = 'Trwa odczyt uwag...';
+                vehicleNotesList.replaceChildren();
+                fetch(`../api/cristalbus-history.php?action=notes&vehicle=${encodeURIComponent(vehicleCode)}&timestamp=${Date.now()}`)
+                    .then((response) => {
+                        if (!response.ok) {
+                            throw new Error('Nie udało się pobrać uwag.');
+                        }
+                        return response.json();
+                    })
+                    .then((data) => renderVehicleNotes(data.notes ?? []))
+                    .catch(() => {
+                        vehicleNotesStatus.textContent = 'Nie udało się odczytać uwag.';
+                    });
+            };
+
+            const showVehicleDetails = (vehicle) => {
+                activeVehicleCode = vehicle.vehicle_code;
+                const details = vehicle.details ?? {};
+                vehicleDetailsTitle.textContent = `Szczegóły pojazdu ${vehicle.vehicle_code}`;
+                vehicleDetailsList.replaceChildren();
+                vehiclePhotoForm.reset();
+                loadVehiclePhoto(vehicle.vehicle_code);
+                loadVehicleSeatType(vehicle.vehicle_code);
+
+                Object.entries(detailLabels).forEach(([key, label]) => {
+                    if (!(key in details)) {
+                        return;
+                    }
+                    const term = document.createElement('dt');
+                    term.className = 'col-sm-5';
+                    term.textContent = label;
+                    const description = document.createElement('dd');
+                    description.className = 'col-sm-7';
+                    description.textContent = formatDetailValue(details[key]);
+                    vehicleDetailsList.append(term, description);
+                });
+
+                if (details.url) {
+                    const term = document.createElement('dt');
+                    term.className = 'col-sm-5';
+                    term.textContent = 'Źródło';
+                    const description = document.createElement('dd');
+                    description.className = 'col-sm-7';
+                    const link = document.createElement('a');
+                    link.href = details.url;
+                    link.target = '_blank';
+                    link.rel = 'noopener noreferrer';
+                    link.textContent = 'Zobacz w bazie ZTM';
+                    description.appendChild(link);
+                    vehicleDetailsList.append(term, description);
+                }
+
+                const defaultUserTerm = document.createElement('dt');
+                defaultUserTerm.className = 'col-sm-5';
+                defaultUserTerm.textContent = 'Domyślny użytkownik';
+                const defaultUserDescription = document.createElement('dd');
+                defaultUserDescription.className = 'col-sm-7';
+                defaultUserDescription.textContent = vehicle.default_user || 'Brak';
+                vehicleDetailsList.append(defaultUserTerm, defaultUserDescription);
+
+                bootstrap.Modal.getOrCreateInstance(vehicleDetailsModal).show();
+                loadVehicleHistory(vehicle.vehicle_code);
+                loadVehicleNotes(vehicle.vehicle_code);
+            };
+
+            vehicleSeatType.addEventListener('change', () => {
+                updateSeatTypeAppearance();
+                if (activeVehicleCode === '') {
+                    return;
+                }
+                vehicleSeatTypeStatus.textContent = 'Zapisywanie typu fotela...';
+                fetch(`../api/ztm-pojazd-atrybut.php?vehicle=${encodeURIComponent(activeVehicleCode)}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+                    body: new URLSearchParams({ seat_type: vehicleSeatType.value }),
+                })
+                    .then((response) => {
+                        if (!response.ok) {
+                            throw new Error('Nie udało się zapisać typu fotela.');
+                        }
+                        return response.json();
+                    })
+                    .then(() => {
+                        vehicleSeatTypeStatus.textContent = 'Typ fotela zapisany.';
+                    })
+                    .catch(() => {
+                        vehicleSeatTypeStatus.textContent = 'Nie udało się zapisać typu fotela.';
+                    });
+            });
+
+            vehiclePhotoForm.addEventListener('submit', (event) => {
+                event.preventDefault();
+                const file = vehiclePhotoFile.files[0];
+                if (activeVehicleCode === '' || !file) {
+                    return;
+                }
+
+                vehiclePhotoStatus.textContent = 'Zapisywanie zdjęcia...';
+                const formData = new FormData();
+                formData.append('vehicle', activeVehicleCode);
+                formData.append('photo', file);
+                fetch('../api/ztm-pojazd-zdjecie.php', { method: 'POST', body: formData })
+                    .then((response) => {
+                        if (!response.ok) {
+                            return response.json().then((data) => Promise.reject(new Error(data.message || 'Nie udało się zapisać zdjęcia.')));
+                        }
+                        return response.json();
+                    })
+                    .then(() => {
+                        vehiclePhotoFile.value = '';
+                        vehiclePhotoStatus.textContent = 'Zdjęcie zapisane.';
+                        loadVehiclePhoto(activeVehicleCode);
+                    })
+                    .catch((error) => {
+                        vehiclePhotoStatus.textContent = error.message || 'Nie udało się zapisać zdjęcia.';
+                    });
+            });
+
+            vehicleNoteForm.addEventListener('submit', (event) => {
+                event.preventDefault();
+                const note = vehicleNote.value.trim();
+                if (activeVehicleCode === '' || note === '') {
+                    return;
+                }
+
+                vehicleNotesStatus.textContent = 'Zapisywanie uwagi...';
+                fetch(`../api/cristalbus-history.php?action=add_note&vehicle=${encodeURIComponent(activeVehicleCode)}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+                    body: new URLSearchParams({ note }),
+                })
+                    .then((response) => {
+                        if (!response.ok) {
+                            throw new Error('Nie udało się zapisać uwagi.');
+                        }
+                        return response.json();
+                    })
+                    .then((data) => {
+                        vehicleNote.value = '';
+                        renderVehicleNotes(data.notes ?? []);
+                    })
+                    .catch(() => {
+                        vehicleNotesStatus.textContent = 'Nie udało się zapisać uwagi.';
+                    });
+            });
+
+            const renderVehicles = () => {
+                const selectedOperator = operatorFilter.value;
+                const searchValue = vehicleSearch.value.trim().toLocaleLowerCase('pl-PL');
+                const filteredVehicles = selectedOperator === ''
+                    ? vehicles
+                    : vehicles.filter((vehicle) => vehicle.carrier === selectedOperator);
+                const searchedVehicles = searchValue === ''
+                    ? filteredVehicles
+                    : filteredVehicles.filter((vehicle) => vehicle.vehicle_code.toLocaleLowerCase('pl-PL').includes(searchValue));
+
+                vehiclesBody.replaceChildren();
+
+                if (searchedVehicles.length === 0) {
+                    const row = document.createElement('tr');
+                    const cell = document.createElement('td');
+                    cell.colSpan = 6;
+                    cell.textContent = 'Brak autobusów dla wybranego operatora.';
+                    row.appendChild(cell);
+                    vehiclesBody.appendChild(row);
+                    return;
+                }
+
+                searchedVehicles.forEach((entry) => {
+                    const row = document.createElement('tr');
+                    const values = [
+                        entry.vehicle_code,
+                        entry.carrier,
+                        entry.vehicle_characteristics,
+                        [entry.brand, entry.model].filter(Boolean).join(' '),
+                        entry.production_year || '-',
+                    ];
+                    values.forEach((value) => {
+                        const cell = document.createElement('td');
+                        cell.textContent = value;
+                        row.appendChild(cell);
+                    });
+                        const actionCell = document.createElement('td');
+                        actionCell.className = 'text-end';
+                        const detailsButton = document.createElement('button');
+                        detailsButton.type = 'button';
+                        detailsButton.className = 'btn btn-outline-light btn-sm';
+                        detailsButton.textContent = 'Szczegóły';
+                        detailsButton.addEventListener('click', () => showVehicleDetails(entry));
+                        actionCell.appendChild(detailsButton);
+                        row.appendChild(actionCell);
+                    vehiclesBody.appendChild(row);
+                });
+            };
+
+            fetch(`../api/ztm-pojazdy.php?timestamp=${Date.now()}`)
+                .then((response) => {
+                    if (response.status === 401) {
+                        window.location.href = 'logowanie.html';
+                        return Promise.reject(new Error('Wymagane logowanie.'));
+                    }
+                    if (!response.ok) {
+                        throw new Error('Nie udało się pobrać bazy pojazdów.');
+                    }
+                    return response.json();
+                })
+                .then((data) => {
+                    vehicles = data.vehicles ?? [];
+                    if (vehicles.length === 0) {
+                        vehiclesSyncStatus.textContent = 'Brak danych w lokalnej bazie. Synchronizuję z ZTM...';
+                        return fetch(`../api/ztm-pojazdy.php`, { method: 'POST' })
+                            .then((syncResponse) => {
+                                if (!syncResponse.ok) {
+                                    throw new Error('Nie udało się zsynchronizować bazy pojazdów.');
+                                }
+                                return syncResponse.json();
+                            })
+                            .then(() => fetch(`../api/ztm-pojazdy.php?timestamp=${Date.now()}`))
+                            .then((response) => response.json());
+                    }
+                    return data;
+                })
+                .then((data) => {
+                    vehicles = data.vehicles ?? [];
+                    vehiclesSyncStatus.textContent = `Wczytano ${vehicles.length} autobusów z lokalnej bazy.`;
+
+                    [...new Set(vehicles.map((vehicle) => vehicle.carrier).filter(Boolean))]
+                        .sort((first, second) => first.localeCompare(second, 'pl'))
+                        .forEach((operator) => {
+                            const option = document.createElement('option');
+                            option.value = operator;
+                            option.textContent = operator;
+                            operatorFilter.appendChild(option);
+                        });
+
+                    renderVehicles();
+                    const requestedVehicleCode = new URLSearchParams(window.location.search).get('vehicle');
+                    if (requestedVehicleCode) {
+                        const requestedVehicle = vehicles.find((vehicle) => vehicle.vehicle_code === requestedVehicleCode);
+                        if (requestedVehicle) {
+                            showVehicleDetails(requestedVehicle);
+                        }
+                    }
+                    document.documentElement.classList.add('vehicles-ready');
+                    document.documentElement.classList.add('page-ready');
+                })
+                .catch(() => {
+                    vehiclesMessage.className = 'alert alert-danger';
+                    vehiclesMessage.textContent = 'Nie udało się pobrać bazy autobusów ZTM.';
+                    vehiclesSyncStatus.textContent = 'Wczytanie nie powiodło się.';
+                    renderVehicles();
+                    document.documentElement.classList.add('vehicles-ready');
+                    document.documentElement.classList.add('page-ready');
+                });
+
+            operatorFilter.addEventListener('change', renderVehicles);
+            vehicleSearch.addEventListener('input', renderVehicles);
+        </script>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    </body>
+</html>

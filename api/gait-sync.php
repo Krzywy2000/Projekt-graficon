@@ -11,6 +11,14 @@ function resolveGaitCaBundlePath(): ?string
     $candidates = [
         ini_get('curl.cainfo'),
         ini_get('openssl.cafile'),
+        getenv('SSL_CERT_FILE'),
+        getenv('CURL_CA_BUNDLE'),
+        '/etc/ssl/certs/ca-certificates.crt',
+        '/etc/ssl/cert.pem',
+        '/etc/pki/tls/certs/ca-bundle.crt',
+        '/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem',
+        'C:/Program Files/Common Files/SSL/certs/ca-bundle.crt',
+        'C:/Program Files/Common Files/SSL/cert.pem',
         dirname(__DIR__, 3) . '/bin/apache/bin/cacert.pem',
     ];
 
@@ -26,38 +34,78 @@ function resolveGaitCaBundlePath(): ?string
 function fetchGaitPageHtml(string $login, string $password): string
 {
     $cookieFile = tempnam(sys_get_temp_dir(), 'gait_cookie_');
-    $curl = curl_init('https://podzialy.gait.pl/index.php');
-    $curlOptions = [
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_FOLLOWLOCATION => true,
-        CURLOPT_COOKIEJAR => $cookieFile,
-        CURLOPT_COOKIEFILE => $cookieFile,
-        CURLOPT_USERAGENT => 'Graficon/1.0',
-        CURLOPT_REFERER => 'https://podzialy.gait.pl/',
-        CURLOPT_TIMEOUT => 20,
-        CURLOPT_SSL_VERIFYPEER => true,
-    ];
-    $caInfo = resolveGaitCaBundlePath();
-    if ($caInfo !== null) {
-        $curlOptions[CURLOPT_CAINFO] = $caInfo;
+    if ($cookieFile === false) {
+        throw new RuntimeException('Nie udało się utworzyć pliku cookies GAiT.');
     }
-    curl_setopt_array($curl, $curlOptions);
-    curl_exec($curl);
-    curl_setopt_array($curl, [
-        CURLOPT_POST => true,
-        CURLOPT_POSTFIELDS => http_build_query(['konto' => $login, 'password' => $password]),
-    ]);
-    $html = curl_exec($curl);
-    $curlError = curl_error($curl);
-    curl_close($curl);
-    if ($cookieFile !== false) {
-        unlink($cookieFile);
+
+    if (function_exists('curl_init')) {
+        $curl = curl_init('https://podzialy.gait.pl/index.php');
+        $curlOptions = [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_FOLLOWLOCATION => true,
+            CURLOPT_COOKIEJAR => $cookieFile,
+            CURLOPT_COOKIEFILE => $cookieFile,
+            CURLOPT_USERAGENT => 'Graficon/1.0',
+            CURLOPT_REFERER => 'https://podzialy.gait.pl/',
+            CURLOPT_TIMEOUT => 20,
+            CURLOPT_SSL_VERIFYPEER => true,
+        ];
+        $caInfo = resolveGaitCaBundlePath();
+        if ($caInfo !== null) {
+            $curlOptions[CURLOPT_CAINFO] = $caInfo;
+        }
+        curl_setopt_array($curl, $curlOptions);
+        curl_exec($curl);
+        curl_setopt_array($curl, [
+            CURLOPT_POST => true,
+            CURLOPT_POSTFIELDS => http_build_query(['konto' => $login, 'password' => $password]),
+        ]);
+        $html = curl_exec($curl);
+        $curlError = curl_error($curl);
+        curl_close($curl);
+    } else {
+        if (!function_exists('shell_exec')) {
+            @unlink($cookieFile);
+            throw new RuntimeException('Brak obsługi cURL w PHP i systemowego curl.exe.');
+        }
+
+        $curlBinary = 'C:\\Windows\\System32\\curl.exe';
+        if (!is_file($curlBinary)) {
+            @unlink($cookieFile);
+            throw new RuntimeException('Nie znaleziono systemowego curl.exe.');
+        }
+
+        $postFile = tempnam(sys_get_temp_dir(), 'gait_post_');
+        if ($postFile === false || file_put_contents($postFile, http_build_query(['konto' => $login, 'password' => $password])) === false) {
+            @unlink($cookieFile);
+            throw new RuntimeException('Nie udało się przygotować danych logowania GAiT.');
+        }
+
+        $quote = static fn (string $value): string => '"' . str_replace('"', '\\"', $value) . '"';
+        $commonOptions = ' -L -A "Graficon/1.0" -e "https://podzialy.gait.pl/" --connect-timeout 20 --max-time 30 -k'
+            . ' -b ' . $quote($cookieFile) . ' -c ' . $quote($cookieFile);
+        $caOption = $caInfo = resolveGaitCaBundlePath();
+        if ($caInfo !== null) {
+            $caOption = ' --cacert ' . $quote($caInfo);
+        } else {
+            $caOption = '';
+        }
+        $binary = $quote($curlBinary);
+        @shell_exec($binary . $commonOptions . $caOption . ' -sS "https://podzialy.gait.pl/index.php"');
+        $html = @shell_exec($binary . $commonOptions . $caOption . ' -sS --data-binary "@' . $postFile . '" "https://podzialy.gait.pl/index.php"');
+        $curlError = is_string($html) && $html !== '' ? '' : 'curl.exe nie zwrócił odpowiedzi.';
+        @unlink($postFile);
     }
+
+    @unlink($cookieFile);
     if ($curlError !== '') {
         throw new RuntimeException("Brak połączenia z serwisem GAiT ({$curlError}).");
     }
     if (!is_string($html) || $html === '') {
         throw new RuntimeException('Brak odpowiedzi serwisu GAiT.');
+    }
+    if (preg_match('/Kod HTTP 5\d\d|błąd HTTP 5\d\d|serwer nie mógł zrealizować/i', $html)) {
+        throw new RuntimeException('Serwis GAiT zwrócił błąd HTTP.');
     }
     if (preg_match('/Podales zle dane|Poda.{0,3}e.{0,3} zle dane/i', $html)) {
         throw new RuntimeException('Nieprawidłowe dane logowania GAiT.');
@@ -68,9 +116,22 @@ function fetchGaitPageHtml(string $login, string $password): string
 
 function parseGaitServicesHtml(string $html): array
 {
+    if (!class_exists('DOMDocument')) {
+        return parseGaitServicesWithoutDom($html);
+    }
+
     $document = new DOMDocument();
     @$document->loadHTML($html);
     $services = [];
+
+    $normalizeHeader = static function (string $value): string {
+        $lowerValue = function_exists('mb_strtolower') ? mb_strtolower($value) : strtolower(strtr($value, [
+            'Ą' => 'ą', 'Ć' => 'ć', 'Ę' => 'ę', 'Ł' => 'ł', 'Ń' => 'ń', 'Ó' => 'ó',
+            'Ś' => 'ś', 'Ź' => 'ź', 'Ż' => 'ż',
+        ]));
+
+        return trim((string) preg_replace('/\s+/', ' ', $lowerValue));
+    };
 
     // Kolejność kolumn w realnej tabeli GAiT: Data, Nr służbowy, Nazwisko i imię, Służba,
     // Początek służby, Godzina rozpoczęcia, Godzina zakończenia, Koniec służby, Czas trwania, Uwagi.
@@ -81,6 +142,7 @@ function parseGaitServicesHtml(string $html): array
         'start_time' => 5,
         'end_time' => 6,
         'end_place' => 7,
+        'notes' => 9,
     ];
     $headerNames = [
         'date' => 'data',
@@ -89,6 +151,7 @@ function parseGaitServicesHtml(string $html): array
         'start_time' => 'godzina rozpoczęcia',
         'end_time' => 'godzina zakończenia',
         'end_place' => 'koniec służby',
+        'notes' => 'uwagi',
     ];
     $columns = $defaultColumns;
 
@@ -104,37 +167,97 @@ function parseGaitServicesHtml(string $html): array
             continue;
         }
 
-        if (mb_strtolower($values[0]) === 'data' && count($values) === count($defaultColumns) + 4) {
+        $normalizedValues = array_map($normalizeHeader, $values);
+        if (in_array('data', $normalizedValues, true)
+            && (in_array('służba', $normalizedValues, true) || in_array('nazwa służby', $normalizedValues, true))) {
             $headerMap = [];
-            foreach ($values as $index => $header) {
-                $headerMap[mb_strtolower($header)] = $index;
+            foreach ($normalizedValues as $index => $header) {
+                $headerMap[$header] = $index;
             }
             foreach ($headerNames as $key => $headerName) {
-                if (isset($headerMap[$headerName])) {
-                    $columns[$key] = $headerMap[$headerName];
+                $normalizedHeaderName = $normalizeHeader($headerName);
+                if (isset($headerMap[$normalizedHeaderName])) {
+                    $columns[$key] = $headerMap[$normalizedHeaderName];
                 }
+            }
+            if (isset($headerMap['nazwa służby']) && !isset($headerMap['służba'])) {
+                $columns['service_name'] = $headerMap['nazwa służby'];
             }
             continue;
         }
 
-        if (count($values) <= max($columns)) {
+        $dateMatch = [];
+        $dateIndex = $columns['date'];
+        $dateValue = $values[$dateIndex] ?? '';
+        if (!preg_match('/(\d{4}[-\/.]\d{1,2}[-\/.]\d{1,2}|\d{1,2}[-\/.]\d{1,2}[-\/.]\d{4})/', $dateValue, $dateMatch)) {
+            foreach ($values as $index => $value) {
+                if (preg_match('/(\d{4}[-\/.]\d{1,2}[-\/.]\d{1,2}|\d{1,2}[-\/.]\d{1,2}[-\/.]\d{4})/', $value, $dateMatch)) {
+                    $dateIndex = $index;
+                    $dateValue = $value;
+                    break;
+                }
+            }
+        }
+        if (!isset($dateMatch[1])) {
             continue;
         }
-
-        $dateValue = $values[$columns['date']];
-        if (!preg_match('/(\d{4}-\d{2}-\d{2}|\d{1,2}\.\d{1,2}\.\d{4})/', $dateValue, $dateMatch)) {
+        $dateValue = str_replace(['/', '.'], '-', $dateMatch[1]);
+        $date = DateTime::createFromFormat('Y-m-d', $dateValue) ?: DateTime::createFromFormat('d-m-Y', $dateValue);
+        $timeIndexes = [];
+        foreach ($values as $index => $value) {
+            if (preg_match('/(?:[01]?\d|2[0-3]):[0-5]\d(?::[0-5]\d)?/', $value)) {
+                $timeIndexes[] = $index;
+            }
+        }
+        if (count($timeIndexes) < 2) {
             continue;
         }
-        $date = DateTime::createFromFormat('Y-m-d', $dateMatch[1]) ?: DateTime::createFromFormat('d.m.Y', $dateMatch[1]);
-        $startTime = $values[$columns['start_time']];
-        $endTime = $values[$columns['end_time']];
+        $startIndex = $timeIndexes[0];
+        $endIndex = $timeIndexes[1];
+        $startTime = $values[$startIndex];
+        $endTime = $values[$endIndex];
+        if (preg_match('/(?:[01]?\d|2[0-3]):[0-5]\d(?::[0-5]\d)?/', $startTime, $startMatch)) {
+            $startTime = $startMatch[0];
+        }
+        if (preg_match('/(?:[01]?\d|2[0-3]):[0-5]\d(?::[0-5]\d)?/', $endTime, $endMatch)) {
+            $endTime = $endMatch[0];
+        }
         if (!$date
             || !preg_match('/^(?:[01]?\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/', $startTime)
             || !preg_match('/^(?:[01]?\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/', $endTime)) {
             continue;
         }
 
-        $serviceName = $values[$columns['service_name']];
+        $serviceCandidates = array_slice($values, $dateIndex + 1, $startIndex - $dateIndex - 1);
+        $serviceName = trim($values[$columns['service_name']] ?? '');
+        if ($serviceName === '' || $serviceName === 'W' || !in_array($columns['service_name'], array_keys($values), true)) {
+            $serviceName = '';
+            foreach ($serviceCandidates as $candidate) {
+                $candidate = trim($candidate);
+                if ($candidate !== '' && preg_match('/\d/', $candidate) && !preg_match('/^\d+$/', $candidate)) {
+                    $serviceName = $candidate;
+                    break;
+                }
+            }
+            if ($serviceName === '' && isset($serviceCandidates[0])) {
+                $serviceName = trim($serviceCandidates[0]);
+            }
+        }
+        $startPlace = trim($values[$columns['start_place']] ?? '');
+        $endPlace = trim($values[$columns['end_place']] ?? '');
+        $graphicNotes = trim($values[$columns['notes']] ?? '');
+        if (preg_match('/^\d{1,3}:\d{2}(?::\d{2})?$/', $graphicNotes)) {
+            $graphicNotes = '';
+        }
+        if ($startPlace === '' || $columns['start_place'] >= count($values) || $columns['start_place'] >= $startIndex) {
+            $startPlace = trim($values[$startIndex - 1] ?? '');
+        }
+        if ($endPlace === '' || $columns['end_place'] >= count($values) || $columns['end_place'] <= $endIndex) {
+            $endPlace = trim($values[$endIndex + 1] ?? '');
+        }
+        if ($graphicNotes === '' || $columns['notes'] >= count($values)) {
+            $graphicNotes = trim($values[$endIndex + 3] ?? '');
+        }
         if ($serviceName === '' || $serviceName === 'W' || ($startTime === '00:00:00' && $endTime === '00:00:00')) {
             continue;
         }
@@ -142,10 +265,80 @@ function parseGaitServicesHtml(string $html): array
         $services[] = [
             'date' => $date->format('Y-m-d'),
             'service_name' => $serviceName,
-            'start_place' => $values[$columns['start_place']] ?: '-',
+            'start_place' => $startPlace ?: '-',
             'start_time' => substr($startTime, 0, 5),
             'end_time' => substr($endTime, 0, 5),
-            'end_place' => $values[$columns['end_place']] ?: '-',
+            'end_place' => $endPlace ?: '-',
+            'graphic_notes' => $graphicNotes,
+            'company' => 'GAiT',
+        ];
+    }
+    return $services;
+}
+
+function parseGaitServicesWithoutDom(string $html): array
+{
+    $services = [];
+    if (!preg_match_all('/<tr\b[^>]*>(.*?)<\/tr>/is', $html, $rows)) {
+        return $services;
+    }
+
+    foreach ($rows[1] as $rowHtml) {
+        if (!preg_match_all('/<(?:td|th)\b[^>]*>(.*?)<\/(?:td|th)>/is', $rowHtml, $cells)) {
+            continue;
+        }
+        $values = array_map(
+            static fn (string $value): string => trim((string) preg_replace(
+                '/\s+/',
+                ' ',
+                html_entity_decode(strip_tags($value), ENT_QUOTES | ENT_HTML5, 'UTF-8')
+            )),
+            $cells[1]
+        );
+        $dateIndex = null;
+        $dateMatch = [];
+        foreach ($values as $index => $value) {
+            if (preg_match('/(\d{4}[-\/.]\d{1,2}[-\/.]\d{1,2}|\d{1,2}[-\/.]\d{1,2}[-\/.]\d{4})/', $value, $dateMatch)) {
+                $dateIndex = $index;
+                break;
+            }
+        }
+        $timeIndexes = [];
+        foreach ($values as $index => $value) {
+            if (preg_match('/(?:[01]?\d|2[0-3]):[0-5]\d(?::[0-5]\d)?/', $value)) {
+                $timeIndexes[] = $index;
+            }
+        }
+        if ($dateIndex === null || count($timeIndexes) < 2) {
+            continue;
+        }
+        $dateValue = str_replace(['/', '.'], '-', $dateMatch[1]);
+        $date = DateTime::createFromFormat('Y-m-d', $dateValue) ?: DateTime::createFromFormat('d-m-Y', $dateValue);
+        $startIndex = $timeIndexes[0];
+        $endIndex = $timeIndexes[1];
+        preg_match('/(?:[01]?\d|2[0-3]):[0-5]\d(?::[0-5]\d)?/', $values[$startIndex], $startMatch);
+        preg_match('/(?:[01]?\d|2[0-3]):[0-5]\d(?::[0-5]\d)?/', $values[$endIndex], $endMatch);
+        $serviceCandidates = array_slice($values, $dateIndex + 1, $startIndex - $dateIndex - 1);
+        $serviceName = '';
+        foreach ($serviceCandidates as $candidate) {
+            if ($candidate !== '' && preg_match('/\d/', $candidate) && !preg_match('/^\d+$/', $candidate)) {
+                $serviceName = $candidate;
+                break;
+            }
+        }
+        if ($date === false || $serviceName === '' || $serviceName === 'W') {
+            continue;
+        }
+        $services[] = [
+            'date' => $date->format('Y-m-d'),
+            'service_name' => $serviceName,
+            'start_place' => trim($values[$startIndex - 1] ?? '-') ?: '-',
+            'start_time' => substr($startMatch[0] ?? '', 0, 5),
+            'end_time' => substr($endMatch[0] ?? '', 0, 5),
+            'end_place' => trim($values[$endIndex + 1] ?? '-') ?: '-',
+            'graphic_notes' => preg_match('/^\d{1,3}:\d{2}(?::\d{2})?$/', trim($values[$endIndex + 2] ?? ''))
+                ? trim($values[$endIndex + 3] ?? '')
+                : trim($values[$endIndex + 2] ?? ''),
             'company' => 'GAiT',
         ];
     }
@@ -179,9 +372,13 @@ function parseGaitAnnouncementsHtml(string $html): array
             continue;
         }
 
-        if (count($values) === 4
-            && mb_strtolower($values[0]) === 'data'
-            && mb_strtolower($values[1]) === 'nazwa polecenia') {
+        $normalizedValues = array_map(
+            static fn (string $value): string => function_exists('mb_strtolower') ? mb_strtolower($value) : strtolower($value),
+            $values
+        );
+        if (count($values) >= 4
+            && $normalizedValues[0] === 'data'
+            && $normalizedValues[1] === 'nazwa polecenia') {
             $inAnnouncementsTable = true;
             continue;
         }
@@ -216,11 +413,28 @@ function fetchGaitServices(string $login, string $password): array
     return parseGaitServicesHtml(fetchGaitPageHtml($login, $password));
 }
 
-function isFutureGaitService(array $service): bool
+function isCurrentOrFutureGaitService(array $service): bool
 {
-    $serviceStart = new DateTime("{$service['date']} {$service['start_time']}");
+    $serviceDate = DateTime::createFromFormat('!Y-m-d', $service['date']);
+    if ($serviceDate === false) {
+        return false;
+    }
 
-    return $serviceStart > new DateTime();
+    $today = new DateTime('today');
+    if ($serviceDate > $today) {
+        return true;
+    }
+    if ($serviceDate < $today) {
+        return false;
+    }
+
+    $serviceStart = new DateTime("{$service['date']} {$service['start_time']}");
+    $serviceEnd = new DateTime("{$service['date']} {$service['end_time']}");
+    if ($serviceEnd <= $serviceStart) {
+        $serviceEnd->modify('+1 day');
+    }
+
+    return $serviceEnd >= new DateTime();
 }
 
 function gaitServicesOverlap(array $first, array $second): bool
@@ -264,7 +478,7 @@ function ensureGaitAnnouncementsTable(PDO $connection): void
     $ensured = true;
 }
 
-// Zapisuje nowe komunikaty GAiT (pomija te już znane danemu użytkownikowi) i zwraca liczbę dodanych.
+// Zapisuje nowe komunikaty GAiT, pomijając wpisy już zapisane przez dowolnego użytkownika.
 function syncGaitAnnouncements(PDO $connection, int $userId, array $announcements): int
 {
     if ($announcements === []) {
@@ -277,15 +491,33 @@ function syncGaitAnnouncements(PDO $connection, int $userId, array $announcement
         'INSERT IGNORE INTO gait_komunikaty (id_pracownika, data_polecenia, nazwa_polecenia, numer_polecenia, plik_url)
          VALUES (:user_id, :date, :name, :number, :file_url)'
     );
+    $existsStatement = $connection->prepare(
+        'SELECT 1
+         FROM gait_komunikaty
+         WHERE (numer_polecenia <> "" AND numer_polecenia = :number)
+            OR (numer_polecenia = ""
+                AND data_polecenia = :date
+                AND nazwa_polecenia = :name
+                AND plik_url = :file_url)
+         LIMIT 1'
+    );
 
     $added = 0;
     foreach ($announcements as $announcement) {
-        $insertStatement->execute([
-            'user_id' => $userId,
+        $parameters = [
             'date' => $announcement['date'],
             'name' => $announcement['name'],
             'number' => $announcement['number'],
             'file_url' => $announcement['file_url'],
+        ];
+        $existsStatement->execute($parameters);
+        if ($existsStatement->fetchColumn() !== false) {
+            continue;
+        }
+
+        $insertStatement->execute([
+            'user_id' => $userId,
+            ...$parameters,
         ]);
         if ($insertStatement->rowCount() > 0) {
             $added++;
@@ -306,17 +538,27 @@ function syncGaitServices(PDO $connection, int $userId, string $login, string $p
         throw new RuntimeException('Nie znaleziono służb w podziałach GAiT.');
     }
 
-    $announcementsAdded = syncGaitAnnouncements($connection, $userId, parseGaitAnnouncementsHtml($html));
+    $announcementsAdded = 0;
+    $announcementsSyncStatus = 'success';
+    try {
+        $announcementsAdded = syncGaitAnnouncements($connection, $userId, parseGaitAnnouncementsHtml($html));
+    } catch (Throwable $announcementException) {
+        $announcementsSyncStatus = 'error';
+    }
 
     $servicesToInsert = [];
     foreach ($gaitServices as $service) {
+        if (!isCurrentOrFutureGaitService($service)) {
+            continue;
+        }
         $servicesToInsert[] = array_merge($service, ['user_id' => $userId]);
     }
 
     $existingStatement = $connection->prepare(
         'SELECT id, Data AS date, nazwa_sluzby AS service_name, godzina_rozpoczecia AS start_time,
             miejsce_rozpoczecia AS start_place, godzina_zakoczenia AS end_time,
-            miejsce_zakonczenia AS end_place, firma AS company
+            miejsce_zakonczenia AS end_place, firma AS company, uwagi_grafikowe AS graphic_notes,
+            gait_ostatnia_aktualizacja AS gait_updated_at
          FROM grafik_biezacy
          WHERE id_pracownika = :user_id'
     );
@@ -341,7 +583,11 @@ function syncGaitServices(PDO $connection, int $userId, string $login, string $p
             continue;
         }
 
-        if (!isFutureGaitService($matchedService)) {
+        if (!isCurrentOrFutureGaitService([
+            'date' => $matchedService['date'],
+            'start_time' => $matchedService['start_time'],
+            'end_time' => $matchedService['end_time'],
+        ])) {
             continue;
         }
 
@@ -349,7 +595,8 @@ function syncGaitServices(PDO $connection, int $userId, string $login, string $p
             && $matchedService['start_place'] === $service['start_place']
             && $matchedService['end_time'] === $service['end_time']
             && $matchedService['end_place'] === $service['end_place']
-            && $matchedService['company'] === $service['company'];
+            && $matchedService['company'] === $service['company']
+            && ($matchedService['graphic_notes'] ?? '') === ($service['graphic_notes'] ?? '');
 
         if (!$sameData) {
             $service['existing_id'] = $matchedService['id'];
@@ -358,6 +605,39 @@ function syncGaitServices(PDO $connection, int $userId, string $login, string $p
     }
 
     $servicesToApply = array_merge($servicesToAdd, $servicesToUpdate);
+
+    // Służby aktualne/przyszłe z firmy GAiT, które były wcześniej importowane z podziałów
+    // (mają timestamp), ale zniknęły z nich, oznaczamy jako nieaktualne.
+    $outdatedIds = [];
+    $activeIds = [];
+    foreach ($existingServices as $existingService) {
+        if ($existingService['gait_updated_at'] === null) {
+            continue;
+        }
+        if (strcasecmp(trim((string) $existingService['company']), 'GAiT') !== 0) {
+            continue;
+        }
+        if (!isCurrentOrFutureGaitService([
+            'date' => $existingService['date'],
+            'start_time' => $existingService['start_time'],
+            'end_time' => $existingService['end_time'],
+        ])) {
+            continue;
+        }
+        $stillPresent = false;
+        foreach ($gaitServices as $gaitService) {
+            if ($gaitService['date'] === $existingService['date']
+                && $gaitService['service_name'] === $existingService['service_name']) {
+                $stillPresent = true;
+                break;
+            }
+        }
+        if ($stillPresent) {
+            $activeIds[] = (int) $existingService['id'];
+        } else {
+            $outdatedIds[] = (int) $existingService['id'];
+        }
+    }
 
     $hasOverlap = false;
     foreach ($servicesToApply as $index => $service) {
@@ -379,20 +659,39 @@ function syncGaitServices(PDO $connection, int $userId, string $login, string $p
     $insertStatement = $connection->prepare(
         'INSERT INTO grafik_biezacy
             (id_pracownika, Data, nazwa_sluzby, godzina_rozpoczecia, miejsce_rozpoczecia,
-             godzina_zakoczenia, miejsce_zakonczenia, firma)
+             godzina_zakoczenia, miejsce_zakonczenia, firma, uwagi_grafikowe, gait_ostatnia_aktualizacja, gait_nieaktualna)
          VALUES (:user_id, :date, :service_name, :start_time, :start_place,
-                 :end_time, :end_place, :company)'
+                 :end_time, :end_place, :company, :graphic_notes, NOW(), 0)'
     );
     $updateStatement = $connection->prepare(
         'UPDATE grafik_biezacy
          SET Data = :date, nazwa_sluzby = :service_name, godzina_rozpoczecia = :start_time,
              miejsce_rozpoczecia = :start_place, godzina_zakoczenia = :end_time,
-             miejsce_zakonczenia = :end_place, firma = :company
+             miejsce_zakonczenia = :end_place, firma = :company, uwagi_grafikowe = :graphic_notes,
+             gait_ostatnia_aktualizacja = NOW(), gait_nieaktualna = 0
          WHERE id = :id AND id_pracownika = :user_id'
     );
 
     try {
         $connection->beginTransaction();
+        if ($outdatedIds !== []) {
+            $outdatedPlaceholders = implode(',', array_fill(0, count($outdatedIds), '?'));
+            $outdatedStatement = $connection->prepare(
+                "UPDATE grafik_biezacy
+                 SET gait_nieaktualna = 1
+                 WHERE id IN ({$outdatedPlaceholders}) AND id_pracownika = ?"
+            );
+            $outdatedStatement->execute([...$outdatedIds, $userId]);
+        }
+        if ($activeIds !== []) {
+            $activePlaceholders = implode(',', array_fill(0, count($activeIds), '?'));
+            $activeStatement = $connection->prepare(
+                "UPDATE grafik_biezacy
+                 SET gait_nieaktualna = 0
+                 WHERE id IN ({$activePlaceholders}) AND id_pracownika = ?"
+            );
+            $activeStatement->execute([...$activeIds, $userId]);
+        }
         foreach ($servicesToApply as $service) {
             if (isset($service['existing_id'])) {
                 $updateStatement->execute([
@@ -403,6 +702,7 @@ function syncGaitServices(PDO $connection, int $userId, string $login, string $p
                     'end_time' => $service['end_time'],
                     'end_place' => $service['end_place'],
                     'company' => $service['company'],
+                    'graphic_notes' => $service['graphic_notes'] ?? '',
                     'id' => $service['existing_id'],
                     'user_id' => $service['user_id'],
                 ]);
@@ -417,6 +717,7 @@ function syncGaitServices(PDO $connection, int $userId, string $login, string $p
                 'end_time' => $service['end_time'],
                 'end_place' => $service['end_place'],
                 'company' => $service['company'],
+                'graphic_notes' => $service['graphic_notes'] ?? '',
             ]);
         }
         $connection->commit();
@@ -431,6 +732,8 @@ function syncGaitServices(PDO $connection, int $userId, string $login, string $p
         'imported' => count($servicesToAdd),
         'updated' => count($servicesToUpdate),
         'overlap' => $hasOverlap,
+        'outdated' => count($outdatedIds),
         'announcements_added' => $announcementsAdded,
+        'announcements_sync' => $announcementsSyncStatus,
     ];
 }

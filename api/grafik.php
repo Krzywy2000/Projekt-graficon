@@ -36,7 +36,7 @@ try {
     $statement = $connection->prepare(
         'SELECT id, Data, nazwa_sluzby, godzina_rozpoczecia, poprzednia_godzina_rozpoczecia,
             miejsce_rozpoczecia, godzina_zakoczenia, poprzednia_godzina_zakoczenia,
-            miejsce_zakonczenia, firma, numer_taborowy
+            miejsce_zakonczenia, firma, numer_taborowy, uwagi_grafikowe, gait_ostatnia_aktualizacja, gait_nieaktualna
          FROM grafik_biezacy
                  WHERE id_pracownika = :user_id
                      AND (
@@ -52,6 +52,14 @@ try {
 
     $services = $statement->fetchAll();
     $overlapIds = [];
+    $gaitLastSync = null;
+
+    foreach ($services as $service) {
+        $syncedAt = $service['gait_ostatnia_aktualizacja'] ?? null;
+        if ($syncedAt !== null && ($gaitLastSync === null || $syncedAt > $gaitLastSync)) {
+            $gaitLastSync = $syncedAt;
+        }
+    }
 
     foreach ($services as $index => $service) {
         foreach (array_slice($services, $index + 1) as $otherService) {
@@ -65,6 +73,7 @@ try {
     echo json_encode([
         'services' => $services,
         'overlap_ids' => array_values(array_unique($overlapIds)),
+        'gait_last_sync' => $gaitLastSync,
     ], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
 } catch (Throwable $exception) {
     http_response_code(500);

@@ -5,8 +5,11 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Statystyki - Graficon</title>
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-        <link rel="shortcut icon" href="assets/Logo.png" type="image/x-icon">
+        <link rel="shortcut icon" href="../assets/Logo.png" type="image/x-icon">
+        <link rel="stylesheet" href="../assets/loading.css">
+        <script src="../assets/loading.js"></script>
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+        <link rel="stylesheet" href="../assets/theme.css">
     </head>
     <body class="d-flex flex-column min-vh-100 bg-body-tertiary text-light">
         <nav class="navbar navbar-expand-lg navbar-dark bg-dark" aria-label="Główna nawigacja">
@@ -23,6 +26,7 @@
                         <li class="nav-item"><a class="nav-link" href="grafik.html">Grafik</a></li>
                         <li class="nav-item"><a class="nav-link" href="dodaj-sluzbe.html">Dodaj służbę</a></li>
                         <li class="nav-item"><a class="nav-link active" aria-current="page" href="statystyki.html">Statystyki</a></li>
+                        <li class="nav-item"><a class="nav-link" href="baza-pojazdow.html">Baza pojazdów</a></li>
                         <li class="nav-item"><a class="nav-link" href="ustawienia.html">Ustawienia</a></li>
                         <li class="nav-item"><a class="nav-link" href="../api/logout.php">Wyloguj</a></li>
                     </ul>
@@ -60,13 +64,96 @@
                         </div>
                     </section>
                 </div>
+                <div class="col-12 col-lg-6">
+                    <section class="card h-100 bg-body border-secondary shadow-lg" aria-labelledby="company-monthly-title">
+                        <div class="card-body p-4">
+                            <h2 id="company-monthly-title" class="h3 mb-4">Godziny według firm — miesiąc</h2>
+                            <p id="company-monthly-empty" class="text-white-50 mb-0 d-none"></p>
+                            <div class="company-chart-content d-none">
+                                <div class="company-chart-wrapper mx-auto mb-4" style="position: relative; height: 260px; max-width: 420px;">
+                                    <canvas id="company-chart-monthly"></canvas>
+                                </div>
+                                <div class="table-responsive">
+                                    <table class="table table-dark table-striped table-hover align-middle mb-0">
+                                        <thead>
+                                            <tr>
+                                                <th scope="col">Firma</th>
+                                                <th scope="col" class="text-end">Godziny</th>
+                                                <th scope="col" class="text-end">Udział</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="company-monthly-body"></tbody>
+                                        <tfoot>
+                                            <tr class="fw-semibold border-top border-secondary">
+                                                <th scope="row">Suma</th>
+                                                <td id="company-monthly-total" class="text-end"></td>
+                                                <td class="text-end">100%</td>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+                <div class="col-12 col-lg-6">
+                    <section class="card h-100 bg-body border-secondary shadow-lg" aria-labelledby="company-general-title">
+                        <div class="card-body p-4">
+                            <h2 id="company-general-title" class="h3 mb-4">Godziny według firm — ogółem</h2>
+                            <p id="company-general-empty" class="text-white-50 mb-0 d-none"></p>
+                            <div class="company-chart-content d-none">
+                                <div class="company-chart-wrapper mx-auto mb-4" style="position: relative; height: 260px; max-width: 420px;">
+                                    <canvas id="company-chart-general"></canvas>
+                                </div>
+                                <div class="table-responsive">
+                                    <table class="table table-dark table-striped table-hover align-middle mb-0">
+                                        <thead>
+                                            <tr>
+                                                <th scope="col">Firma</th>
+                                                <th scope="col" class="text-end">Godziny</th>
+                                                <th scope="col" class="text-end">Udział</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="company-general-body"></tbody>
+                                        <tfoot>
+                                            <tr class="fw-semibold border-top border-secondary">
+                                                <th scope="row">Suma</th>
+                                                <td id="company-general-total" class="text-end"></td>
+                                                <td class="text-end">100%</td>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+                <div class="col-12">
+                    <section class="card h-100 bg-body border-secondary shadow-lg" aria-labelledby="vehicle-statistics-title">
+                        <div class="card-body p-4 p-md-5">
+                            <h2 id="vehicle-statistics-title" class="h3 mb-4">Prowadzone wozy</h2>
+                            <div class="table-responsive" style="max-height: 420px; overflow-y: auto;">
+                                <table class="table table-dark table-striped table-hover align-middle mb-0">
+                                    <thead class="sticky-top">
+                                        <tr>
+                                            <th scope="col">Numer pojazdu</th>
+                                            <th scope="col">Liczba służb</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="vehicle-statistics-body"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </section>
+                </div>
             </div>
         </main>
         <footer class="bg-dark text-white py-3">
             <div class="container">
-                <p class="text-white-50 small text-center mb-0">&copy; 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.01</p>
+                <p class="text-white-50 small text-center mb-0">&copy; 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.05</p>
             </div>
         </footer>
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
         <script>
             const statisticsMessage = document.getElementById('statistics-message');
             const monthInput = document.getElementById('statistics-month');
@@ -90,6 +177,124 @@
                 'most_driven_vehicle',
             ];
             monthInput.value = `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, '0')}`;
+
+            const companyChartColors = ['#3b82f6', '#7c4dff', '#38bdf8', '#2dd4a8', '#ffab3d', '#f472b6', '#a3e635', '#facc15', '#f87171'];
+            const companyCharts = {};
+
+            const formatCompanyHours = (seconds) => {
+                const hours = Math.floor(seconds / 3600);
+                const minutes = Math.round((seconds % 3600) / 60);
+                return `${hours} godz. ${minutes} min`;
+            };
+
+            const companyColorMap = (companyHours) => {
+                const map = new Map();
+                let colorIndex = 0;
+                companyHours.forEach((entry) => {
+                    if (map.has(entry.company)) {
+                        return;
+                    }
+                    if (entry.company === 'Nieznana firma') {
+                        map.set(entry.company, '#6c757d');
+                    } else {
+                        map.set(entry.company, companyChartColors[colorIndex % companyChartColors.length]);
+                        colorIndex += 1;
+                    }
+                });
+                return map;
+            };
+
+            const renderCompanySection = (key, canvasId, emptyId, bodyId, totalId, companyHours) => {
+                const emptyMessage = document.getElementById(emptyId);
+                const content = emptyMessage.nextElementSibling;
+                if (companyCharts[key]) {
+                    companyCharts[key].destroy();
+                    companyCharts[key] = null;
+                }
+
+                if (typeof Chart === 'undefined') {
+                    emptyMessage.textContent = 'Nie udało się załadować biblioteki wykresu.';
+                    emptyMessage.classList.remove('d-none');
+                    content.classList.add('d-none');
+                    return;
+                }
+                if (companyHours.length === 0) {
+                    emptyMessage.textContent = 'Brak danych o firmach.';
+                    emptyMessage.classList.remove('d-none');
+                    content.classList.add('d-none');
+                    return;
+                }
+                emptyMessage.classList.add('d-none');
+                content.classList.remove('d-none');
+
+                const totalSeconds = companyHours.reduce((sum, entry) => sum + entry.seconds, 0);
+                const labels = companyHours.map((entry) => entry.company);
+                const colorMap = companyColorMap(companyHours);
+
+                const tableBody = document.getElementById(bodyId);
+                tableBody.replaceChildren();
+                companyHours.forEach((entry) => {
+                    const percentage = totalSeconds > 0
+                        ? ((entry.seconds / totalSeconds) * 100).toFixed(1).replace('.', ',')
+                        : '0,0';
+                    const row = document.createElement('tr');
+
+                    const companyCell = document.createElement('th');
+                    companyCell.scope = 'row';
+                    companyCell.className = 'fw-normal';
+                    const dot = document.createElement('span');
+                    dot.className = 'd-inline-block rounded-circle me-2';
+                    dot.style.cssText = `width: 0.65rem; height: 0.65rem; background-color: ${colorMap.get(entry.company)};`;
+                    companyCell.append(dot, document.createTextNode(entry.company));
+
+                    const hoursCell = document.createElement('td');
+                    hoursCell.className = 'text-end';
+                    hoursCell.textContent = formatCompanyHours(entry.seconds);
+
+                    const shareCell = document.createElement('td');
+                    shareCell.className = 'text-end';
+                    shareCell.textContent = `${percentage}%`;
+
+                    row.append(companyCell, hoursCell, shareCell);
+                    tableBody.appendChild(row);
+                });
+
+                document.getElementById(totalId).textContent = formatCompanyHours(totalSeconds);
+
+                companyCharts[key] = new Chart(document.getElementById(canvasId), {
+                    type: 'doughnut',
+                    data: {
+                        labels,
+                        datasets: [{
+                            data: companyHours.map((entry) => Math.round((entry.seconds / 3600) * 100) / 100),
+                            backgroundColor: labels.map((label) => colorMap.get(label)),
+                            borderColor: '#212529',
+                            borderWidth: 2,
+                        }],
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '55%',
+                        plugins: {
+                            legend: {
+                                display: false,
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: (context) => {
+                                        const seconds = companyHours[context.dataIndex].seconds;
+                                        const percentage = totalSeconds > 0
+                                            ? ((seconds / totalSeconds) * 100).toFixed(1).replace('.', ',')
+                                            : '0,0';
+                                        return ` ${formatCompanyHours(seconds)} (${percentage}%)`;
+                                    },
+                                },
+                            },
+                        },
+                    },
+                });
+            };
 
             const renderStatistics = (container, statistics, visibleIndexes) => {
                 container.replaceChildren();
@@ -117,8 +322,33 @@
                     return response.json();
                 })
                 .then((statistics) => {
-                    renderStatistics(document.getElementById('monthly-statistics-body'), statistics.monthly, [0, 1, 2, 3, 4, 5, 6]);
-                    renderStatistics(document.getElementById('general-statistics-body'), statistics, [0, 1, 2, 3, 4, 6]);
+                    const vehicleRows = statistics.vehicle_statistics ?? [];
+                    const vehicleBody = document.getElementById('vehicle-statistics-body');
+                    vehicleBody.replaceChildren();
+
+                    if (vehicleRows.length === 0) {
+                        const row = document.createElement('tr');
+                        const cell = document.createElement('td');
+                        cell.colSpan = 2;
+                        cell.textContent = 'Brak danych dla zalogowanego użytkownika.';
+                        row.appendChild(cell);
+                        vehicleBody.appendChild(row);
+                    } else {
+                        vehicleRows.forEach((entry) => {
+                            const row = document.createElement('tr');
+                            const vehicleCell = document.createElement('td');
+                            const countCell = document.createElement('td');
+                            vehicleCell.textContent = entry.vehicle;
+                            countCell.textContent = entry.service_count;
+                            row.append(vehicleCell, countCell);
+                            vehicleBody.appendChild(row);
+                        });
+                    }
+
+                    renderStatistics(document.getElementById('monthly-statistics-body'), statistics.monthly, [0, 1, 2, 3, 4, 6]);
+                    renderStatistics(document.getElementById('general-statistics-body'), statistics, [0, 1, 2, 3, 4, 5, 6]);
+                    renderCompanySection('monthly', 'company-chart-monthly', 'company-monthly-empty', 'company-monthly-body', 'company-monthly-total', statistics.monthly.company_hours ?? []);
+                    renderCompanySection('general', 'company-chart-general', 'company-general-empty', 'company-general-body', 'company-general-total', statistics.company_hours ?? []);
                 })
                 .catch(() => {
                     statisticsMessage.className = 'alert alert-danger';

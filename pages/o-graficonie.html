@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="pl" data-bs-theme="dark">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="description" content="Graficon pomaga porządkować grafik pracy, importować służby i szybko sprawdzać najważniejsze informacje.">
+        <title>O Graficonie - Twój grafik pod kontrolą</title>
+        <link rel="icon" href="../assets/Logo.png" type="image/png">
+        <link rel="stylesheet" href="../assets/loading.css">
+        <script src="../assets/loading.js"></script>
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+        <style>
+            :root {
+                --promo-ink: #101820;
+                --promo-blue: #0d6efd;
+                --promo-cyan: #58c4dd;
+                --promo-line: rgba(255, 255, 255, 0.12);
+            }
+
+            body {
+                background: var(--promo-ink);
+                overflow-x: hidden;
+            }
+
+            .promo-nav {
+                background: rgba(16, 24, 32, 0.9);
+                border-bottom: 1px solid var(--promo-line);
+                backdrop-filter: blur(14px);
+            }
+
+            .promo-brand img {
+                width: 3.6rem;
+                height: 3.6rem;
+                object-fit: contain;
+            }
+
+            .promo-hero {
+                min-height: min(720px, calc(100vh - 4.6rem));
+                display: flex;
+                align-items: center;
+                position: relative;
+                overflow: hidden;
+                background: radial-gradient(circle at 82% 30%, rgba(13, 110, 253, 0.28), transparent 24rem), linear-gradient(135deg, #101820 0%, #162d3a 58%, #123d52 100%);
+            }
+
+            .promo-hero::after {
+                content: '';
+                position: absolute;
+                width: 34rem;
+                height: 34rem;
+                right: -12rem;
+                bottom: -16rem;
+                border: 1px solid rgba(88, 196, 221, 0.25);
+                border-radius: 50%;
+                box-shadow: 0 0 0 3rem rgba(88, 196, 221, 0.05), 0 0 0 7rem rgba(88, 196, 221, 0.04);
+            }
+
+            .promo-hero-content {
+                position: relative;
+                z-index: 1;
+            }
+
+            .promo-kicker {
+                color: var(--promo-cyan);
+                letter-spacing: 0.14em;
+                text-transform: uppercase;
+                font-size: 0.76rem;
+                font-weight: 700;
+            }
+
+            .promo-title {
+                max-width: 760px;
+                font-size: clamp(2.8rem, 7vw, 6.5rem);
+                line-height: 0.98;
+                letter-spacing: 0;
+            }
+
+            .promo-lead {
+                max-width: 620px;
+                color: rgba(255, 255, 255, 0.72);
+                font-size: 1.18rem;
+            }
+
+            .promo-stat {
+                border-left: 2px solid var(--promo-blue);
+                padding-left: 1rem;
+            }
+
+            .promo-section {
+                padding: 6rem 0;
+            }
+
+            .promo-section-alt {
+                background: #f4f7f9;
+                color: #17212b;
+            }
+
+            .promo-feature {
+                height: 100%;
+                border-top: 3px solid var(--promo-blue);
+                background: rgba(255, 255, 255, 0.04);
+                padding: 1.5rem;
+            }
+
+            .promo-feature-number {
+                color: var(--promo-cyan);
+                font-size: 0.78rem;
+                font-weight: 700;
+                letter-spacing: 0.12em;
+            }
+
+            .promo-step {
+                border-top: 1px solid #cbd5dc;
+                padding-top: 1.25rem;
+            }
+
+            .promo-cta {
+                background: linear-gradient(110deg, #0d6efd, #168ca9);
+            }
+
+            .promo-screens {
+                background: #101820;
+                color: #f8f9fa;
+            }
+
+            .promo-screen {
+                overflow: hidden;
+                border: 1px solid #495057;
+                border-radius: 0.375rem;
+                background: #212529;
+                box-shadow: 0 1.5rem 3rem rgba(0, 0, 0, 0.26);
+            }
+
+            .promo-screen-bar {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 0.75rem 1rem;
+                border-bottom: 1px solid #495057;
+                background: #343a40;
+                color: #adb5bd;
+                font-size: 0.72rem;
+                font-weight: 700;
+            }
+
+            .promo-app-nav {
+                padding: 0.55rem 0.8rem;
+                background: #212529;
+                color: #f8f9fa;
+            }
+
+            .promo-app-nav strong {
+                color: #f8f9fa;
+                font-size: 0.8rem;
+            }
+
+            .promo-app-links {
+                display: flex;
+                gap: 0.7rem;
+                color: #adb5bd;
+                font-size: 0.58rem;
+            }
+
+            .promo-app-links .active {
+                color: #ffffff;
+            }
+
+            .promo-screen-dots {
+                display: flex;
+                gap: 0.3rem;
+            }
+
+            .promo-screen-dots span {
+                width: 0.45rem;
+                height: 0.45rem;
+                border-radius: 50%;
+                background: #6c757d;
+            }
+
+            .promo-screen-content {
+                padding: 1.25rem;
+                background: #2b3035;
+            }
+
+            .promo-screen-title {
+                color: #f8f9fa;
+                font-size: 1.05rem;
+                font-weight: 700;
+            }
+
+            .promo-calendar {
+                display: grid;
+                grid-template-columns: repeat(7, minmax(0, 1fr));
+                gap: 0.3rem;
+            }
+
+            .promo-calendar span {
+                min-height: 2.6rem;
+                display: grid;
+                place-items: center;
+                border: 1px solid #495057;
+                background: #2b3035;
+                color: #ced4da;
+                font-size: 0.7rem;
+            }
+
+            .promo-calendar .is-service {
+                border-color: #0dcaf0;
+                background: rgba(13, 202, 240, 0.25);
+                color: #9eeaf9;
+                font-weight: 700;
+            }
+
+            .promo-calendar .is-holiday {
+                border-color: #dc3545;
+                background: #2b3035;
+                color: #ea868f;
+                font-weight: 700;
+            }
+
+            .promo-mini-table {
+                width: 100%;
+                margin-bottom: 0;
+                color: #adb5bd;
+                font-size: 0.75rem;
+            }
+
+            .promo-mini-table th,
+            .promo-mini-table td {
+                padding: 0.65rem 0.45rem;
+                border-bottom: 1px solid #495057;
+                text-align: left;
+            }
+
+            .promo-mini-table th {
+                color: #f8f9fa;
+                font-size: 0.68rem;
+                text-transform: uppercase;
+            }
+
+            .promo-screen .table-striped > tbody > tr:nth-of-type(odd) > * {
+                background: rgba(255, 255, 255, 0.04);
+            }
+
+            .promo-mini-badge {
+                display: inline-block;
+                padding: 0.2rem 0.45rem;
+                background: rgba(13, 202, 240, 0.25);
+                color: #9eeaf9;
+                font-size: 0.66rem;
+                font-weight: 700;
+            }
+
+            .promo-screen-caption {
+                display: block;
+                margin-top: 1.25rem;
+                color: #adb5bd;
+                font-size: 0.78rem;
+                font-weight: 600;
+            }
+
+            .promo-real-screen {
+                overflow: hidden;
+                border: 1px solid #495057;
+                border-radius: 0.375rem;
+                background: #212529;
+                box-shadow: 0 1.5rem 3rem rgba(0, 0, 0, 0.3);
+            }
+
+            .promo-real-screenshot {
+                display: block;
+                width: 100%;
+                height: auto;
+            }
+
+            .promo-real-nav {
+                display: flex;
+                align-items: center;
+                gap: 1rem;
+                min-height: 3.7rem;
+                padding: 0.5rem 1.25rem;
+                background: #212529;
+                border-bottom: 1px solid #343a40;
+            }
+
+            .promo-real-nav img {
+                width: 2.3rem;
+                height: 2.3rem;
+                object-fit: contain;
+            }
+
+            .promo-real-nav strong {
+                color: #f8f9fa;
+                font-size: 0.85rem;
+            }
+
+            .promo-real-nav-links {
+                display: flex;
+                gap: 1rem;
+                margin-left: auto;
+                color: #adb5bd;
+                font-size: 0.65rem;
+            }
+
+            .promo-real-nav-links .active {
+                color: #ffffff;
+            }
+
+            .promo-real-body {
+                padding: 1.4rem;
+                background: #212529;
+            }
+
+            .promo-real-card {
+                height: 100%;
+                padding: 1.1rem;
+                border: 1px solid #495057;
+                border-radius: 0.375rem;
+                background: #2b3035;
+            }
+
+            .promo-real-heading {
+                margin-bottom: 1rem;
+                color: #f8f9fa;
+                font-size: 1rem;
+                font-weight: 600;
+            }
+
+            .promo-real-table {
+                width: 100%;
+                margin: 0;
+                color: #dee2e6;
+                font-size: 0.68rem;
+            }
+
+            .promo-real-table th,
+            .promo-real-table td {
+                padding: 0.65rem 0.5rem;
+                border-bottom: 1px solid #495057;
+                text-align: left;
+                white-space: nowrap;
+            }
+
+            .promo-real-table th {
+                color: #adb5bd;
+                font-weight: 600;
+            }
+
+            .promo-real-table tbody tr:nth-child(odd) {
+                background: rgba(255, 255, 255, 0.035);
+            }
+
+            .promo-calendar-real {
+                display: grid;
+                grid-template-columns: repeat(7, minmax(0, 1fr));
+                gap: 0.3rem;
+            }
+
+            .promo-calendar-real span {
+                min-height: 2.2rem;
+                display: grid;
+                place-items: center;
+                border: 1px solid #495057;
+                border-radius: 0.25rem;
+                background: #343a40;
+                color: #ced4da;
+                font-size: 0.65rem;
+            }
+
+            .promo-calendar-real .service {
+                border-color: #0dcaf0;
+                background: rgba(13, 202, 240, 0.25);
+                color: #9eeaf9;
+                font-weight: 700;
+            }
+
+            .promo-calendar-real .holiday {
+                border-color: #dc3545;
+                color: #ea868f;
+            }
+
+            .promo-tour {
+                background: #101820;
+            }
+
+            .promo-tour-grid {
+                display: grid;
+                grid-template-columns: repeat(12, minmax(0, 1fr));
+                gap: 1rem;
+            }
+
+            .promo-tour-item {
+                grid-column: span 6;
+            }
+
+            .promo-tour-item-wide {
+                grid-column: span 12;
+            }
+
+            .promo-app-window {
+                overflow: hidden;
+                height: 100%;
+                border: 1px solid #495057;
+                border-radius: 0.375rem;
+                background: #212529;
+                box-shadow: 0 1.25rem 2.5rem rgba(0, 0, 0, 0.22);
+            }
+
+            .promo-app-window-bar {
+                display: flex;
+                align-items: center;
+                gap: 0.65rem;
+                padding: 0.65rem 0.9rem;
+                border-bottom: 1px solid #343a40;
+                background: #212529;
+            }
+
+            .promo-app-window-bar img {
+                width: 1.65rem;
+                height: 1.65rem;
+                object-fit: contain;
+            }
+
+            .promo-app-window-bar strong {
+                color: #f8f9fa;
+                font-size: 0.72rem;
+            }
+
+            .promo-app-window-links {
+                display: flex;
+                gap: 0.65rem;
+                margin-left: auto;
+                color: #adb5bd;
+                font-size: 0.5rem;
+            }
+
+            .promo-app-window-links .active {
+                color: #ffffff;
+            }
+
+            .promo-app-window-body {
+                min-height: 13rem;
+                padding: 1rem;
+                background: #2b3035;
+            }
+
+            .promo-window-title {
+                margin-bottom: 0.8rem;
+                color: #f8f9fa;
+                font-size: 0.95rem;
+                font-weight: 600;
+            }
+
+            .promo-window-card {
+                padding: 0.85rem;
+                border: 1px solid #495057;
+                border-radius: 0.375rem;
+                background: #212529;
+            }
+
+            .promo-window-label {
+                display: block;
+                margin-bottom: 0.3rem;
+                color: #adb5bd;
+                font-size: 0.57rem;
+            }
+
+            .promo-window-input {
+                width: 100%;
+                height: 1.65rem;
+                border: 1px solid #6c757d;
+                border-radius: 0.2rem;
+                background: #343a40;
+            }
+
+            .promo-window-button {
+                display: inline-block;
+                padding: 0.35rem 0.65rem;
+                border-radius: 0.2rem;
+                background: #0d6efd;
+                color: #ffffff;
+                font-size: 0.58rem;
+                font-weight: 600;
+            }
+
+            .promo-window-table {
+                width: 100%;
+                color: #dee2e6;
+                font-size: 0.58rem;
+            }
+
+            .promo-window-table th,
+            .promo-window-table td {
+                padding: 0.45rem 0.35rem;
+                border-bottom: 1px solid #495057;
+                text-align: left;
+                white-space: nowrap;
+            }
+
+            .promo-window-table th {
+                color: #adb5bd;
+                font-weight: 600;
+            }
+
+            .promo-window-calendar {
+                display: grid;
+                grid-template-columns: repeat(7, minmax(0, 1fr));
+                gap: 0.2rem;
+            }
+
+            .promo-window-calendar span {
+                min-height: 1.65rem;
+                display: grid;
+                place-items: center;
+                border: 1px solid #495057;
+                border-radius: 0.2rem;
+                color: #ced4da;
+                font-size: 0.52rem;
+            }
+
+            .promo-window-calendar .service {
+                border-color: #0dcaf0;
+                background: rgba(13, 202, 240, 0.25);
+                color: #9eeaf9;
+                font-weight: 700;
+            }
+
+            .promo-window-calendar .holiday {
+                border-color: #dc3545;
+                color: #ea868f;
+            }
+
+            .promo-tour-caption {
+                display: block;
+                margin-top: 0.7rem;
+                color: #adb5bd;
+                font-size: 0.72rem;
+                font-weight: 600;
+            }
+
+            @media (max-width: 575.98px) {
+                .promo-tour-item,
+                .promo-tour-item-wide {
+                    grid-column: span 12;
+                }
+
+                .promo-real-nav-links {
+                    gap: 0.45rem;
+                    font-size: 0.5rem;
+                }
+
+                .promo-real-body {
+                    padding: 0.75rem;
+                }
+
+                .promo-real-table {
+                    font-size: 0.58rem;
+                }
+
+                .promo-real-table th,
+                .promo-real-table td {
+                    padding: 0.5rem 0.35rem;
+                }
+            }
+
+            @media (max-width: 575.98px) {
+                .promo-hero .row,
+                .promo-section .row {
+                    margin-left: 0;
+                    margin-right: 0;
+                }
+
+                .promo-section {
+                    padding: 4rem 0;
+                }
+
+                .promo-hero {
+                    min-height: 680px;
+                }
+            }
+        </style>
+    </head>
+    <body class="d-flex flex-column min-vh-100 text-light">
+        <nav class="navbar navbar-expand-lg navbar-dark promo-nav sticky-top" aria-label="Główna nawigacja">
+            <div class="container py-2">
+                <a class="navbar-brand promo-brand d-flex align-items-center gap-2" href="../index.html">
+                    <img src="../assets/Logo.png" alt="Graficon">
+                    <span>Graficon</span>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#promoNavigation" aria-controls="promoNavigation" aria-expanded="false" aria-label="Przełącz nawigację">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="promoNavigation">
+                    <div class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+                        <a class="nav-link active" aria-current="page" href="o-graficonie.html">O aplikacji</a>
+                        <a class="btn btn-primary px-4" href="logowanie.html">Zaloguj się</a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <main class="flex-grow-1">
+            <section class="promo-hero">
+                <div class="container promo-hero-content py-5">
+                    <div class="row align-items-end g-5">
+                        <div class="col-12 col-lg-9">
+                            <p class="promo-kicker mb-4">Twój grafik. Jeden spokojniejszy dzień.</p>
+                            <h1 class="promo-title fw-bold mb-4">Mniej szukania. Więcej kontroli.</h1>
+                            <p class="promo-lead mb-4">Graficon porządkuje służby, godziny i najważniejsze komunikaty w jednym miejscu, żeby Twój grafik był zawsze pod ręką.</p>
+                            <div class="d-flex flex-wrap gap-3">
+                                <a class="btn btn-primary btn-lg px-4" href="logowanie.html">Zacznij korzystać</a>
+                                <a class="btn btn-outline-light btn-lg px-4" href="#funkcje">Poznaj funkcje</a>
+                            </div>
+                        </div>
+                        <div class="col-12 col-lg-3">
+                            <div class="row g-4">
+                                <div class="col-6 col-lg-12 promo-stat">
+                                    <strong class="d-block fs-3">24/7</strong>
+                                    <span class="text-white-50">dostęp do grafiku</span>
+                                </div>
+                                <div class="col-6 col-lg-12 promo-stat">
+                                    <strong class="d-block fs-3">1 miejsce</strong>
+                                    <span class="text-white-50">na służby i komunikaty</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="promo-section promo-tour">
+                <div class="container">
+                    <div class="row justify-content-between align-items-end g-4 mb-5">
+                        <div class="col-12 col-lg-7">
+                            <p class="promo-kicker mb-3">Poznaj aplikację od środka</p>
+                            <h2 class="display-6 fw-bold mb-0">Wszystkie najważniejsze funkcje w jednym miejscu.</h2>
+                        </div>
+                        <div class="col-12 col-lg-4">
+                            <p class="text-white-50 mb-0">Tak wyglądają kluczowe ekrany Graficonu. Dane na podglądach są przykładowe.</p>
+                        </div>
+                    </div>
+                    <div class="promo-tour-grid">
+                        <div class="promo-tour-item-wide">
+                            <div class="promo-app-window">
+                                <div class="promo-app-window-bar"><img src="../assets/Logo.png" alt=""><strong>Graficon</strong><span class="promo-app-window-links"><span class="active">Strona główna</span><span>Grafik</span><span>Dodaj służbę</span><span>Statystyki</span><span>Ustawienia</span><span>Wyloguj</span></span></div>
+                                <div class="promo-app-window-body"><div class="promo-window-title">Najbliższe służby</div><div class="table-responsive"><table class="promo-window-table"><thead><tr><th>Data</th><th>Nazwa służby</th><th>Godzina rozpoczęcia</th><th>Miejsce rozpoczęcia</th><th>Godzina zakończenia</th><th>Miejsce zakończenia</th><th>Firma</th></tr></thead><tbody><tr><td>04.09.2026</td><td>112/05/B</td><td>14:10</td><td>Jana z Kolna</td><td>00:03</td><td>Baza Hallera</td><td>GAiT</td></tr><tr><td>06.09.2026</td><td>RB/C</td><td>17:00</td><td>-</td><td>01:00</td><td>-</td><td>GAiT</td></tr></tbody></table></div></div>
+                            </div>
+                            <span class="promo-tour-caption">Strona główna: najbliższe służby i szybki dostęp do całej aplikacji.</span>
+                        </div>
+                        <div class="promo-tour-item">
+                            <div class="promo-app-window"><div class="promo-app-window-bar"><img src="../assets/Logo.png" alt=""><strong>Graficon</strong><span class="promo-app-window-links"><span>Strona główna</span><span class="active">Grafik</span><span>Dodaj służbę</span><span>Statystyki</span><span>Ustawienia</span></span></div><div class="promo-app-window-body"><div class="d-flex justify-content-between"><div class="promo-window-title">Wrzesień 2026</div><span class="promo-window-button">Dodaj służbę</span></div><div class="promo-window-calendar mb-3"><span>Pn</span><span>Wt</span><span>Śr</span><span>Czw</span><span>Pt</span><span>Sob</span><span>Nd</span><span>31</span><span>1</span><span class="service">2</span><span>3</span><span class="service">4</span><span>5</span><span class="holiday">6</span><span>7</span><span class="service">8</span><span>9</span><span>10</span><span class="service">11</span><span>12</span><span class="holiday">13</span></div><div class="promo-window-title">Grafik</div><table class="promo-window-table"><thead><tr><th>Data</th><th>Nazwa służby</th><th>Godzina rozpoczęcia</th></tr></thead><tbody><tr><td>02.09.2026</td><td>Dzienna 204</td><td>05:12</td></tr><tr><td>04.09.2026</td><td>Popołudniowa 118</td><td>13:50</td></tr></tbody></table></div></div>
+                            <span class="promo-tour-caption">Grafik: kalendarz, dni świąteczne, filtrowanie i lista służb.</span>
+                        </div>
+                        <div class="promo-tour-item">
+                            <div class="promo-app-window"><div class="promo-app-window-bar"><img src="../assets/Logo.png" alt=""><strong>Graficon</strong><span class="promo-app-window-links"><span>Strona główna</span><span>Grafik</span><span class="active">Dodaj służbę</span><span>Statystyki</span><span>Ustawienia</span></span></div><div class="promo-app-window-body"><div class="promo-window-card"><div class="promo-window-title">Dodaj służbę</div><div class="row g-2"><div class="col-4"><span class="promo-window-label">Data</span><div class="promo-window-input"></div></div><div class="col-8"><span class="promo-window-label">Nazwa służby</span><div class="promo-window-input"></div></div><div class="col-6"><span class="promo-window-label">Godzina rozpoczęcia</span><div class="promo-window-input"></div></div><div class="col-6"><span class="promo-window-label">Godzina zakończenia</span><div class="promo-window-input"></div></div><div class="col-12"><span class="promo-window-label">Firma</span><div class="promo-window-input"></div></div></div><span class="promo-window-button mt-3">Zapisz służbę</span></div><div class="mt-3 text-secondary" style="font-size: 0.6rem;">Import z podziałów GAiT · Import grafiku Relobus · Import grafiku PKS · Import z pliku CSV</div></div></div>
+                            <span class="promo-tour-caption">Dodaj służbę: ręczne wpisywanie i import z GAiT, PDF oraz CSV.</span>
+                        </div>
+                        <div class="promo-tour-item">
+                            <div class="promo-app-window"><div class="promo-app-window-bar"><img src="../assets/Logo.png" alt=""><strong>Graficon</strong><span class="promo-app-window-links"><span>Strona główna</span><span>Grafik</span><span>Dodaj służbę</span><span class="active">Statystyki</span><span>Ustawienia</span></span></div><div class="promo-app-window-body"><div class="d-flex justify-content-between"><div class="promo-window-title">Statystyki miesiąca</div><span class="promo-window-button">09.2026</span></div><table class="promo-window-table"><tbody><tr><th>Liczba godzin łącznie</th><td>61 godzin 24 minut</td></tr><tr><th>Liczba dni pracujących</th><td>6 dni</td></tr><tr><th>Liczba dni wolnych</th><td>24 dni</td></tr><tr><th>Najwcześniejsza godzina rozpoczęcia</th><td>03:55</td></tr><tr><th>Najpóźniejsza godzina zakończenia</th><td>22:44</td></tr></tbody></table></div></div>
+                            <span class="promo-tour-caption">Statystyki: podsumowanie miesiąca, dane ogólne i prowadzone wozy.</span>
+                        </div>
+                        <div class="promo-tour-item">
+                            <div class="promo-app-window"><div class="promo-app-window-bar"><img src="../assets/Logo.png" alt=""><strong>Graficon</strong><span class="promo-app-window-links"><span>Strona główna</span><span>Grafik</span><span>Dodaj służbę</span><span>Statystyki</span><span class="active">Ustawienia</span></span></div><div class="promo-app-window-body"><div class="promo-window-card"><div class="promo-window-title">Ustawienia użytkownika</div><span class="promo-window-label">Imię</span><div class="promo-window-input"></div><span class="promo-window-label mt-2">Nazwisko</span><div class="promo-window-input"></div><div class="d-flex justify-content-between align-items-center mt-3"><span class="text-secondary" style="font-size: 0.6rem;">Synchronizacja z GAiT</span><span class="promo-window-button">Zapisz ustawienia</span></div></div></div></div>
+                            <span class="promo-tour-caption">Ustawienia: dane konta, udostępnianie służb i automatyczna synchronizacja.</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="funkcje" class="promo-section">
+                <div class="container">
+                    <div class="row justify-content-between align-items-end g-4 mb-5">
+                        <div class="col-12 col-lg-7">
+                            <p class="promo-kicker mb-3">Po prostu działa</p>
+                            <h2 class="display-5 fw-bold mb-0">Narzędzia, które pilnują szczegółów.</h2>
+                        </div>
+                        <div class="col-12 col-lg-4">
+                            <p class="text-white-50 mb-0">Od pierwszego importu po codzienne sprawdzanie godzin. Graficon daje Ci szybki obraz tego, co ważne.</p>
+                        </div>
+                    </div>
+                    <div class="row g-4">
+                        <div class="col-12 col-md-6 col-lg-3">
+                            <article class="promo-feature"><span class="promo-feature-number">01</span><h3 class="h4 mt-4">Czytelny grafik</h3><p class="text-white-50 mb-0">Kalendarz i listy służb pokazują plan dnia bez przekopywania się przez pliki.</p></article>
+                        </div>
+                        <div class="col-12 col-md-6 col-lg-3">
+                            <article class="promo-feature"><span class="promo-feature-number">02</span><h3 class="h4 mt-4">Import danych</h3><p class="text-white-50 mb-0">Dodawaj służby ręcznie albo importuj je z GAiT, PDF i CSV.</p></article>
+                        </div>
+                        <div class="col-12 col-md-6 col-lg-3">
+                            <article class="promo-feature"><span class="promo-feature-number">03</span><h3 class="h4 mt-4">Statystyki</h3><p class="text-white-50 mb-0">Sprawdzaj godziny, dni pracy i pojazdy na podstawie własnego grafiku.</p></article>
+                        </div>
+                        <div class="col-12 col-md-6 col-lg-3">
+                            <article class="promo-feature"><span class="promo-feature-number">04</span><h3 class="h4 mt-4">Ważne komunikaty</h3><p class="text-white-50 mb-0">Miej komunikaty GAiT i ZTM obok swojego planu, kiedy ich potrzebujesz.</p></article>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="promo-section promo-section-alt">
+                <div class="container">
+                    <div class="row g-5 align-items-start">
+                        <div class="col-12 col-lg-5">
+                            <p class="text-primary fw-bold text-uppercase small mb-3">Twój rytm pracy</p>
+                            <h2 class="display-6 fw-bold">Od danych do gotowego planu w kilku krokach.</h2>
+                        </div>
+                        <div class="col-12 col-lg-7">
+                            <div class="row g-4">
+                                <div class="col-12 col-md-4"><div class="promo-step"><strong class="d-block text-primary mb-3">01 / Dodaj</strong><h3 class="h5">Wprowadź służby</h3><p class="text-secondary mb-0">Ręcznie lub przez import z używanego źródła.</p></div></div>
+                                <div class="col-12 col-md-4"><div class="promo-step"><strong class="d-block text-primary mb-3">02 / Porządkuj</strong><h3 class="h5">Przeglądaj grafik</h3><p class="text-secondary mb-0">Kalendarz, szczegóły i filtry pomagają znaleźć właściwy dzień.</p></div></div>
+                                <div class="col-12 col-md-4"><div class="promo-step"><strong class="d-block text-primary mb-3">03 / Sprawdzaj</strong><h3 class="h5">Miej pewność</h3><p class="text-secondary mb-0">Statystyki i komunikaty są dostępne wtedy, gdy ich potrzebujesz.</p></div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="promo-section">
+                <div class="container">
+                    <div class="promo-cta text-white p-4 p-md-5">
+                        <div class="row align-items-center g-4">
+                            <div class="col-12 col-lg-8"><p class="promo-kicker mb-3 text-white">Zacznij od swojego grafiku</p><h2 class="display-6 fw-bold mb-0">Wszystko, co ważne, w jednym spokojnym widoku.</h2></div>
+                            <div class="col-12 col-lg-4 text-lg-end"><a class="btn btn-light btn-lg px-4" href="logowanie.html">Przejdź do aplikacji</a></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="border-top border-secondary py-4">
+            <div class="container d-flex flex-wrap justify-content-between gap-3 text-white-50 small">
+                <span>Graficon · Twój pomocnik w tworzeniu grafiku pracy.</span>
+                <span>Wersja 1.05</span>
+            </div>
+        </footer>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    </body>
+</html>
