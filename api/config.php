@@ -101,6 +101,10 @@ function ensureUserAuthColumns(PDO $connection): void
         $connection->exec("ALTER TABLE grafik_biezacy ADD COLUMN gait_nieaktualna TINYINT(1) NOT NULL DEFAULT 0 AFTER gait_ostatnia_aktualizacja");
     }
 
+    if (!in_array('liczba_pojazdow', $serviceColumns, true)) {
+        $connection->exec('ALTER TABLE grafik_biezacy ADD COLUMN liczba_pojazdow SMALLINT UNSIGNED NULL AFTER firma');
+    }
+
     $ensured = true;
 }
 
@@ -198,11 +202,16 @@ function ensureApplicationDataTables(PDO $connection): void
             company VARCHAR(255) NOT NULL,
             contract_type ENUM(\'umowa_zlecenie\', \'umowa_o_prace\') NOT NULL,
             employment_rate DECIMAL(3,2) NULL,
+            employment_pay_rate DECIMAL(10,2) NULL,
             created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
             PRIMARY KEY (id),
             KEY idx_user_employments (user_id)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
     );
+    $employmentColumns = $connection->query('SHOW COLUMNS FROM user_employments')->fetchAll(PDO::FETCH_COLUMN);
+    if (!in_array('employment_pay_rate', $employmentColumns, true)) {
+        $connection->exec('ALTER TABLE user_employments ADD COLUMN employment_pay_rate DECIMAL(10,2) NULL AFTER employment_rate');
+    }
 
     $ensured = true;
 }

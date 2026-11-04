@@ -18,12 +18,14 @@ try {
 
     $statement = $connection->prepare(
         'SELECT g.Data, g.nazwa_sluzby, g.godzina_rozpoczecia, g.miejsce_rozpoczecia,
-            g.godzina_zakoczenia, g.miejsce_zakonczenia, g.firma,
+            g.godzina_zakoczenia, g.miejsce_zakonczenia, g.firma, g.liczba_pojazdow,
             u.imie, u.nazwisko,
             CASE
                 WHEN TIMESTAMP(g.Data, g.godzina_rozpoczecia) <= NOW()
                  AND (
                      CASE
+                         WHEN g.liczba_pojazdow IS NOT NULL
+                             THEN TIMESTAMP(g.Data, g.godzina_zakoczenia) + INTERVAL 1 MINUTE
                          WHEN g.godzina_zakoczenia <= g.godzina_rozpoczecia
                              THEN TIMESTAMP(g.Data, g.godzina_zakoczenia) + INTERVAL 1 DAY
                          ELSE TIMESTAMP(g.Data, g.godzina_zakoczenia)
@@ -38,6 +40,8 @@ try {
            AND u.id <> :current_user_id
            AND (
                CASE
+                   WHEN g.liczba_pojazdow IS NOT NULL
+                       THEN TIMESTAMP(g.Data, g.godzina_zakoczenia) + INTERVAL 1 MINUTE
                    WHEN g.godzina_zakoczenia <= g.godzina_rozpoczecia
                        THEN TIMESTAMP(g.Data, g.godzina_zakoczenia) + INTERVAL 1 DAY
                    ELSE TIMESTAMP(g.Data, g.godzina_zakoczenia)

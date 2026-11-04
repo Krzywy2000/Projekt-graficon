@@ -74,12 +74,43 @@
                                 </select>
                                 <input type="text" class="form-control mt-2" id="company" name="company" maxlength="255" required>
                             </div>
+                            <div class="col-12">
+                                <label for="notes" class="form-label">Uwagi</label>
+                                <textarea class="form-control" id="notes" name="notes" rows="3" maxlength="2000" aria-describedby="notes-help"></textarea>
+                                <div id="notes-help" class="form-text">Aby uwzględnić pojazd w statystykach, wpisz jego numer z prefiksem „#”, np. #1234. Możesz wskazać kilka pojazdów.</div>
+                            </div>
                             <div class="col-12 d-flex justify-content-end gap-2 pt-3">
                                 <a class="btn btn-outline-light" href="../index.html">Anuluj</a>
                                 <button type="submit" class="btn btn-primary">Zapisz służbę</button>
                             </div>
                         </div>
                     </form>
+                    <section id="wodory-service-section" class="card bg-body-tertiary border-info mt-4 d-none" aria-labelledby="wodory-service-title">
+                        <div class="card-body">
+                            <h2 id="wodory-service-title" class="h5">Służba serwisowa autobusów wodorowych</h2>
+                            <p class="text-body-secondary">Dodaj służbę „Wodory” dla firmy Wróbel.</p>
+                            <form action="../api/dodaj-sluzbe.php" method="post">
+                                <input type="hidden" name="service_type" value="wodory">
+                                <div class="row g-3 align-items-end">
+                                    <div class="col-12 col-md-4">
+                                        <label for="wodory-date" class="form-label">Data</label>
+                                        <input type="date" class="form-control" id="wodory-date" name="date" required>
+                                    </div>
+                                    <div class="col-12 col-md-4">
+                                        <label for="wodory-start-time" class="form-label">Godzina rozpoczęcia</label>
+                                        <input type="time" class="form-control" id="wodory-start-time" name="start_time" required>
+                                    </div>
+                                    <div class="col-12 col-md-4">
+                                        <label for="wodory-vehicle-count" class="form-label">Liczba pojazdów</label>
+                                        <input type="number" class="form-control" id="wodory-vehicle-count" name="vehicle_count" min="1" max="9999" step="1" required>
+                                    </div>
+                                    <div class="col-12 d-flex justify-content-end">
+                                        <button type="submit" class="btn btn-outline-info">Dodaj służbę „Wodory”</button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </section>
                     <hr class="border-secondary my-5">
                     <div class="mb-3">
                         <h2 class="h5">Import z podziałów GAiT</h2>
@@ -161,7 +192,7 @@
         </main>
         <footer class="bg-dark text-white py-3">
             <div class="container">
-                <p class="text-white-50 small text-center mb-0">&copy; 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.05</p>
+                <p class="text-white-50 small text-center mb-0">&copy; 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.06</p>
             </div>
         </footer>
         <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -187,6 +218,15 @@
                 .then((response) => response.ok ? response.json() : null)
                 .then((user) => {
                     const employments = user?.employments ?? [];
+                    const hasWrobelEmployment = employments.some(
+                        (employment) => employment.company.trim().toLocaleLowerCase('pl-PL') === 'wróbel'
+                    );
+                    if (hasWrobelEmployment) {
+                        document.getElementById('wodory-service-section').classList.remove('d-none');
+                        const today = new Date();
+                        document.getElementById('wodory-date').value =
+                            `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+                    }
                     employments.forEach((employment) => {
                         const option = document.createElement('option');
                         option.value = employment.company;
@@ -348,6 +388,9 @@
                     message.textContent = imported ? `Zaimportowano ${imported} służb.` : 'Służba została zapisana.';
                 }
                 showAnnouncementsSyncMessage();
+            } else if (result === 'wodory-saved') {
+                message.className = 'alert alert-success';
+                message.textContent = 'Służba „Wodory” została zapisana.';
             } else if (result === 'overlap') {
                 message.className = 'alert alert-warning';
                 message.textContent = 'Import anulowany: co najmniej jedna służba nakłada się czasowo na istniejącą służbę. Usuń konflikt i spróbuj ponownie.';
@@ -379,6 +422,7 @@
                 message.textContent = 'Nie udało się zapisać służby. Sprawdź dane i spróbuj ponownie.';
             }
         </script>
+        <script src="../assets/navigation.js"></script>
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     </body>
 </html>

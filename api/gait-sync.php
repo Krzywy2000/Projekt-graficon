@@ -444,10 +444,14 @@ function gaitServicesOverlap(array $first, array $second): bool
     $secondStart = new DateTime("{$second['date']} {$second['start_time']}");
     $secondEnd = new DateTime("{$second['date']} {$second['end_time']}");
 
-    if ($firstEnd <= $firstStart) {
+    if (isset($first['vehicle_count']) && $first['vehicle_count'] !== null) {
+        $firstEnd->modify('+1 minute');
+    } elseif ($firstEnd <= $firstStart) {
         $firstEnd->modify('+1 day');
     }
-    if ($secondEnd <= $secondStart) {
+    if (isset($second['vehicle_count']) && $second['vehicle_count'] !== null) {
+        $secondEnd->modify('+1 minute');
+    } elseif ($secondEnd <= $secondStart) {
         $secondEnd->modify('+1 day');
     }
 
@@ -557,7 +561,8 @@ function syncGaitServices(PDO $connection, int $userId, string $login, string $p
     $existingStatement = $connection->prepare(
         'SELECT id, Data AS date, nazwa_sluzby AS service_name, godzina_rozpoczecia AS start_time,
             miejsce_rozpoczecia AS start_place, godzina_zakoczenia AS end_time,
-            miejsce_zakonczenia AS end_place, firma AS company, uwagi_grafikowe AS graphic_notes,
+            miejsce_zakonczenia AS end_place, firma AS company, liczba_pojazdow AS vehicle_count,
+            uwagi_grafikowe AS graphic_notes,
             gait_ostatnia_aktualizacja AS gait_updated_at
          FROM grafik_biezacy
          WHERE id_pracownika = :user_id'

@@ -56,8 +56,8 @@
 
             @media (max-width: 576px) {
                 .calendar-day {
-                    min-height: 82px;
-                    padding: 0.35rem 0.2rem;
+                    min-height: 66px;
+                    padding: 0.3rem 0.1rem;
                 }
 
                 .calendar-day-label {
@@ -70,6 +70,176 @@
 
                 .calendar-day-service {
                     font-size: 0.6rem;
+                }
+
+                .calendar-day-holiday {
+                    height: 6px;
+                    margin: 0.2rem auto 0;
+                    overflow: hidden;
+                    width: 6px;
+                    font-size: 0;
+                    line-height: 0;
+                }
+
+                .calendar-day-holiday::after {
+                    background: currentColor;
+                    border-radius: 50%;
+                    content: "";
+                    display: block;
+                    height: 6px;
+                    width: 6px;
+                }
+            }
+
+            @media (max-width: 767.98px) {
+                .schedule-table-responsive {
+                    overflow: visible;
+                }
+
+                .schedule-table-responsive table,
+                .schedule-table-responsive tbody {
+                    display: block;
+                    width: 100%;
+                }
+
+                .schedule-table-responsive thead {
+                    position: absolute;
+                    width: 1px;
+                    height: 1px;
+                    padding: 0;
+                    margin: -1px;
+                    overflow: hidden;
+                    clip: rect(0, 0, 0, 0);
+                    white-space: nowrap;
+                    border: 0;
+                }
+
+                #schedule-body tr,
+                #completed-services-body tr {
+                    position: relative;
+                    display: flex;
+                    flex-direction: column;
+                    box-sizing: border-box;
+                    width: 100%;
+                    margin-bottom: 0.75rem;
+                    padding: 0.75rem;
+                    border: 1px solid var(--graficon-line);
+                    border-radius: 0.5rem;
+                    background: var(--graficon-surface);
+                }
+
+                #schedule-body tr.table-warning,
+                #completed-services-body tr.table-warning {
+                    box-shadow: inset 3px 0 #ffab3d;
+                }
+
+                #schedule-body tr.table-danger,
+                #completed-services-body tr.table-danger {
+                    box-shadow: inset 3px 0 #ff6b7a;
+                }
+
+                #schedule-body td,
+                #completed-services-body td {
+                    display: grid;
+                    box-sizing: border-box;
+                    grid-template-columns: minmax(7.5rem, 42%) minmax(0, 1fr);
+                    gap: 0.5rem;
+                    min-width: 0;
+                    width: 100%;
+                    padding: 0.4rem 0;
+                    border: 0;
+                    background: transparent !important;
+                    text-align: left;
+                    overflow-wrap: anywhere;
+                }
+
+                #schedule-body td.mobile-hide,
+                #completed-services-body td.mobile-hide {
+                    display: none;
+                }
+
+                #schedule-body td::before,
+                #completed-services-body td::before {
+                    content: attr(data-label);
+                    color: var(--graficon-muted);
+                    font-size: 0.8rem;
+                }
+
+                #schedule-body td:nth-child(1),
+                #completed-services-body td:nth-child(1) {
+                    position: absolute;
+                    top: 0.55rem;
+                    right: 0.65rem;
+                    display: block;
+                    padding: 0;
+                }
+
+                #schedule-body td:nth-child(1)::before,
+                #completed-services-body td:nth-child(1)::before {
+                    content: none;
+                }
+
+                #schedule-body td:nth-child(2),
+                #completed-services-body td:nth-child(2) {
+                    order: 1;
+                    display: block;
+                    padding: 0 2.5rem 0.25rem 0;
+                    color: var(--graficon-muted);
+                    font-size: 0.85rem;
+                }
+
+                #schedule-body td:nth-child(2)::before,
+                #completed-services-body td:nth-child(2)::before {
+                    content: none;
+                }
+
+                #schedule-body td:nth-child(3),
+                #completed-services-body td:nth-child(3) {
+                    order: 0;
+                    display: block;
+                    padding: 0 2.5rem 0.15rem 0;
+                    color: var(--graficon-text);
+                    font-size: 1.05rem;
+                    font-weight: 700;
+                }
+
+                #schedule-body td:nth-child(3)::before,
+                #completed-services-body td:nth-child(3)::before {
+                    content: none;
+                }
+
+                #schedule-body td:nth-child(n + 4):nth-child(-n + 10),
+                #completed-services-body td:nth-child(n + 4):nth-child(-n + 10) {
+                    order: 2;
+                }
+
+                #schedule-body td:last-child,
+                #completed-services-body td:last-child {
+                    order: 3;
+                    display: flex;
+                    flex-wrap: wrap;
+                    gap: 0.5rem;
+                    margin-top: 0.35rem;
+                    padding-top: 0.65rem;
+                    border-top: 1px solid var(--graficon-line);
+                }
+
+                #schedule-body td:last-child::before,
+                #completed-services-body td:last-child::before {
+                    display: none;
+                }
+
+                #schedule-body td:last-child .btn,
+                #completed-services-body td:last-child .btn {
+                    flex: 1 1 30%;
+                    margin: 0 !important;
+                }
+
+                #schedule-body td[colspan],
+                #completed-services-body td[colspan] {
+                    display: block;
+                    padding: 0.5rem;
+                    text-align: center;
                 }
             }
         </style>
@@ -101,11 +271,27 @@
             <section class="card bg-body border-secondary shadow-lg mb-4" aria-labelledby="calendar-title">
                 <div class="card-body p-4 p-md-5">
                     <div class="d-flex justify-content-between align-items-center mb-3">
-                        <button id="previous-month" type="button" class="btn btn-outline-light btn-sm" aria-label="Poprzedni miesiąc">&larr;</button>
+                        <button id="previous-period" type="button" class="btn btn-outline-light btn-sm" aria-label="Poprzedni okres">&larr;</button>
                         <h2 id="calendar-title" class="h4 mb-0"></h2>
-                        <button id="next-month" type="button" class="btn btn-outline-light btn-sm" aria-label="Następny miesiąc">&rarr;</button>
+                        <button id="next-period" type="button" class="btn btn-outline-light btn-sm" aria-label="Następny okres">&rarr;</button>
                     </div>
-                    <div class="d-grid gap-1" style="grid-template-columns: repeat(7, minmax(0, 1fr));">
+                    <div class="d-flex justify-content-end mb-3">
+                        <div class="btn-group" role="group" aria-label="Widok kalendarza">
+                            <button type="button" class="btn btn-outline-light active" data-calendar-view="month" aria-label="Widok miesiąca" aria-pressed="true" title="Miesiąc">
+                                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3" y="5" width="18" height="16" rx="2"></rect>
+                                    <path d="M16 3v4M8 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"></path>
+                                </svg>
+                            </button>
+                            <button type="button" class="btn btn-outline-light" data-calendar-view="week" aria-label="Widok tygodnia" aria-pressed="false" title="Tydzień">
+                                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3" y="5" width="18" height="16" rx="2"></rect>
+                                    <path d="M16 3v4M8 3v4M3 10h18M8 14h2M14 14h2M8 18h2M14 18h2"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="calendar-weekdays" class="d-grid gap-1" style="grid-template-columns: repeat(7, minmax(0, 1fr));">
                         <div class="text-center text-body-secondary small py-2">Pon</div>
                         <div class="text-center text-body-secondary small py-2">Wt</div>
                         <div class="text-center text-body-secondary small py-2">Śr</div>
@@ -117,7 +303,7 @@
                     <div id="calendar-grid" class="d-grid gap-1" style="grid-template-columns: repeat(7, minmax(0, 1fr));"></div>
                 </div>
             </section>
-            <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
+            <div id="schedule-toolbar" class="d-flex flex-wrap align-items-center gap-2 mb-4">
                 <a class="btn btn-success" href="dodaj-sluzbe.html">Dodaj służbę</a>
                 <button id="generate-pdf" type="button" class="btn btn-outline-info">Generuj PDF</button>
                 <label class="visually-hidden" for="pdf-month">Miesiąc grafiku do eksportu</label>
@@ -139,7 +325,7 @@
                         </div>
                     </div>
                     <div id="schedule-message" class="d-none" role="alert"></div>
-                    <div class="table-responsive">
+                    <div class="table-responsive schedule-table-responsive">
                         <table class="table table-dark table-striped table-hover align-middle mb-0">
                             <thead>
                                 <tr>
@@ -148,6 +334,7 @@
                                     </th>
                                     <th scope="col">Data</th>
                                     <th scope="col">Nazwa służby</th>
+                                    <th scope="col">Liczba pojazdów</th>
                                     <th scope="col">Uwaga grafikowa</th>
                                     <th scope="col">Godzina rozpoczęcia</th>
                                     <th scope="col">Miejsce rozpoczęcia</th>
@@ -181,7 +368,7 @@
                         </div>
                     </div>
                     <p class="text-body-secondary mb-4">Służby, które już się odbyły.</p>
-                    <div class="table-responsive">
+                    <div class="table-responsive schedule-table-responsive">
                         <table class="table table-dark table-striped table-hover align-middle mb-0">
                             <thead>
                                 <tr>
@@ -190,6 +377,7 @@
                                     </th>
                                     <th scope="col">Data</th>
                                     <th scope="col">Nazwa służby</th>
+                                    <th scope="col">Liczba pojazdów</th>
                                     <th scope="col">Uwaga grafikowa</th>
                                     <th scope="col">Godzina rozpoczęcia</th>
                                     <th scope="col">Miejsce rozpoczęcia</th>
@@ -230,9 +418,10 @@
         </div>
         <footer class="bg-dark text-white py-3">
             <div class="container">
-                <p class="text-white-50 small text-center mb-0">&copy; 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.05</p>
+                <p class="text-white-50 small text-center mb-0">&copy; 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.06</p>
             </div>
         </footer>
+        <script src="../assets/navigation.js"></script>
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
         <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
         <script>
@@ -288,7 +477,10 @@
             const companies = new Set();
             const calendarGrid = document.getElementById('calendar-grid');
             const calendarTitle = document.getElementById('calendar-title');
-            let calendarMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+            const calendarWeekdays = document.getElementById('calendar-weekdays');
+            const calendarViewButtons = document.querySelectorAll('[data-calendar-view]');
+            let calendarView = 'month';
+            let calendarDate = new Date();
             let allServices = [];
             let completedServices = [];
             let completedPage = 1;
@@ -309,42 +501,114 @@
 
             generatePdfButton.addEventListener('click', async () => {
                 const selectedMonth = pdfMonth.value;
-                const monthServices = allServices
-                    .filter((service) => service.Data.startsWith(selectedMonth))
-                    .sort((first, second) => {
-                        const dateComparison = first.Data.localeCompare(second.Data);
-                        return dateComparison || first.godzina_rozpoczecia.localeCompare(second.godzina_rozpoczecia);
-                    });
-                if (!selectedMonth || monthServices.length === 0) {
+                if (!selectedMonth) {
                     scheduleMessage.className = 'alert alert-warning';
-                    scheduleMessage.textContent = 'Brak służb w wybranym miesiącu do wyeksportowania.';
+                    scheduleMessage.textContent = 'Wybierz miesiąc do wyeksportowania.';
                     return;
                 }
 
                 generatePdfButton.disabled = true;
                 let exportContainer;
                 try {
-                    const monthName = new Date(`${selectedMonth}-01T00:00:00`).toLocaleDateString('pl-PL', { month: 'long' });
+                    const [upcomingResponse, completedResponse] = await Promise.all([
+                        fetch(`../api/grafik.php?timestamp=${Date.now()}`),
+                        fetch(`../api/przeszle-sluzby.php?timestamp=${Date.now()}`),
+                    ]);
+                    if (!upcomingResponse.ok || !completedResponse.ok) {
+                        throw new Error('Nie udało się pobrać wszystkich służb do eksportu.');
+                    }
+                    const [upcomingData, completedServices] = await Promise.all([
+                        upcomingResponse.json(),
+                        completedResponse.json(),
+                    ]);
+                    if (!Array.isArray(upcomingData.services) || !Array.isArray(completedServices)) {
+                        throw new Error('Otrzymano nieprawidłowe dane służb do eksportu.');
+                    }
+                    const servicesById = new Map(
+                        [...upcomingData.services, ...completedServices]
+                            .map((service) => [String(service.id), service])
+                    );
+                    const monthServices = [...servicesById.values()]
+                        .filter((service) => String(service.Data ?? '').slice(0, 7) === selectedMonth)
+                        .sort((first, second) => {
+                            const dateComparison = String(first.Data).localeCompare(String(second.Data));
+                            return dateComparison || String(first.godzina_rozpoczecia).localeCompare(String(second.godzina_rozpoczecia));
+                        });
+                    if (monthServices.length === 0) {
+                        scheduleMessage.className = 'alert alert-warning';
+                        scheduleMessage.textContent = 'Brak służb w wybranym miesiącu do wyeksportowania.';
+                        return;
+                    }
+
+                    const monthDate = new Date(`${selectedMonth}-01T00:00:00`);
+                    const monthName = monthDate.toLocaleDateString('pl-PL', { month: 'long', year: 'numeric' });
                     const userResponse = await fetch(`../api/ustawienia.php?timestamp=${Date.now()}`);
                     if (!userResponse.ok) throw new Error('Nie udało się pobrać danych użytkownika.');
                     const user = await userResponse.json();
                     const userName = `${user.imie} ${user.nazwisko}`.trim();
-                    const fileMonth = monthName.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-                    const fileUser = userName.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_|_$/g, '');
+                    const fileMonth = monthName.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_|_$/g, '');
+                    const fileUser = userName.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_|_$/g, '') || 'graficon';
                     exportContainer = document.createElement('div');
-                    exportContainer.style.cssText = 'width: 760px; padding: 28px; background: #ffffff; color: #111111; font-family: Arial, sans-serif;';
-                    exportContainer.innerHTML = '<div style="display:flex; align-items:flex-start; gap:16px; margin-bottom:24px;"><img src="../assets/Logo.png" style="width:64px; height:64px; object-fit:contain;"><div><h1 style="margin:0 0 8px; font-size:20px;">Grafik na miesiąc ' + monthName + ' - dane użytkownika ' + userName + '</h1><p style="margin:0; font-size:11px;">Wygenerowano: ' + new Date().toLocaleDateString('pl-PL') + '</p></div></div>';
+                    exportContainer.style.cssText = 'box-sizing:border-box; width:1024px; padding:24px; background:#ffffff; color:#111111; font-family:Arial,sans-serif;';
+                    const header = document.createElement('div');
+                    header.style.cssText = 'display:flex; align-items:center; gap:16px; margin-bottom:20px;';
+                    const logo = document.createElement('img');
+                    logo.src = '../assets/Logo.png';
+                    logo.alt = 'Graficon';
+                    logo.style.cssText = 'width:56px; height:56px; object-fit:contain; flex:none;';
+                    const heading = document.createElement('div');
+                    const title = document.createElement('h1');
+                    title.textContent = `Grafik na miesiąc ${monthName}`;
+                    title.style.cssText = 'margin:0 0 6px; font-size:20px;';
+                    const subtitle = document.createElement('p');
+                    subtitle.textContent = `Dane użytkownika: ${userName || 'Użytkownik'} · Wygenerowano: ${new Date().toLocaleDateString('pl-PL')}`;
+                    subtitle.style.cssText = 'margin:0; font-size:11px;';
+                    heading.append(title, subtitle);
+                    header.append(logo, heading);
+                    exportContainer.appendChild(header);
                     const table = document.createElement('table');
-                    table.style.cssText = 'width:100%; border-collapse:collapse; font-size:9px;';
-                    table.innerHTML = '<thead><tr style="background:#212529; color:#ffffff;"><th>Data</th><th>Firma</th><th>Nazwa służby</th><th>Godzina rozpoczęcia</th><th>Miejsce rozpoczęcia</th><th>Godzina zakończenia</th><th>Miejsce zakończenia</th></tr></thead>';
+                    table.style.cssText = 'width:100%; table-layout:fixed; border-collapse:collapse; font-size:10px;';
+                    const pdfHasVehicleCounts = monthServices.some(hasVehicleCount);
+                    const pdfColumns = [
+                        { label: 'Data', width: '8%', getValue: (service) => String(service.Data) },
+                        { label: 'Firma', width: '9%', getValue: (service) => service.firma || '-' },
+                        { label: 'Nazwa służby', width: '16%', getValue: (service) => service.nazwa_sluzby || '-' },
+                        ...(pdfHasVehicleCounts
+                            ? [{ label: 'Liczba pojazdów', width: '10%', getValue: (service) => hasVehicleCount(service) ? service.liczba_pojazdow : '' }]
+                            : []),
+                        { label: 'Godzina rozpoczęcia', width: '9%', getValue: (service) => formatTime(service.godzina_rozpoczecia) },
+                        { label: 'Miejsce rozpoczęcia', width: '18%', getValue: (service) => service.miejsce_rozpoczecia || '-' },
+                        { label: 'Godzina zakończenia', width: '9%', getValue: (service) => formatTime(service.godzina_zakoczenia) },
+                        { label: 'Miejsce zakończenia', width: pdfHasVehicleCounts ? '21%' : '31%', getValue: (service) => service.miejsce_zakonczenia || '-' },
+                    ];
+                    const columnGroup = document.createElement('colgroup');
+                    pdfColumns.forEach(({ width }) => {
+                        const column = document.createElement('col');
+                        column.style.width = width;
+                        columnGroup.appendChild(column);
+                    });
+                    table.appendChild(columnGroup);
+                    const tableHead = document.createElement('thead');
+                    tableHead.style.display = 'table-header-group';
+                    const headerRow = document.createElement('tr');
+                    pdfColumns.forEach(({ label }) => {
+                        const cell = document.createElement('th');
+                        cell.textContent = label;
+                        cell.style.cssText = 'border:1px solid #6c757d; padding:8px 6px; background:#212529; color:#ffffff; text-align:left; vertical-align:top; overflow-wrap:anywhere;';
+                        headerRow.appendChild(cell);
+                    });
+                    tableHead.appendChild(headerRow);
+                    table.appendChild(tableHead);
                     const body = document.createElement('tbody');
                     monthServices.forEach((service) => {
                         const row = document.createElement('tr');
                         row.style.background = body.children.length % 2 ? '#f1f3f5' : '#ffffff';
-                        [service.Data, service.firma || '-', service.nazwa_sluzby || '-', formatTime(service.godzina_rozpoczecia), service.miejsce_rozpoczecia || '-', formatTime(service.godzina_zakoczenia), service.miejsce_zakonczenia || '-'].forEach((value) => {
+                        const dateParts = String(service.Data).split('-');
+                        const formattedDate = dateParts.length === 3 ? `${dateParts[2]}.${dateParts[1]}.${dateParts[0]}` : service.Data;
+                        pdfColumns.forEach(({ label, getValue }) => {
                             const cell = document.createElement('td');
-                            cell.textContent = value;
-                            cell.style.cssText = 'border:1px solid #adb5bd; padding:6px; vertical-align:top;';
+                            cell.textContent = label === 'Data' ? formattedDate : getValue(service);
+                            cell.style.cssText = 'border:1px solid #adb5bd; padding:7px 6px; vertical-align:top; overflow-wrap:anywhere;';
                             row.appendChild(cell);
                         });
                         body.appendChild(row);
@@ -357,8 +621,8 @@
                         filename: `${fileUser}_${fileMonth}.pdf`,
                         image: { type: 'jpeg', quality: 0.98 },
                         html2canvas: { scale: 2, useCORS: true },
-                        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-                        pagebreak: { mode: ['avoid-all', 'css', 'legacy'] },
+                        jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' },
+                        pagebreak: { mode: ['css', 'legacy'] },
                     }).from(exportContainer).save();
                 } catch (error) {
                     scheduleMessage.className = 'alert alert-danger';
@@ -421,96 +685,138 @@
                 return holidays;
             };
 
+            const formatCalendarDate = (date) => {
+                const year = date.getFullYear();
+                const month = String(date.getMonth() + 1).padStart(2, '0');
+                const day = String(date.getDate()).padStart(2, '0');
+                return `${year}-${month}-${day}`;
+            };
+            const getServicesByDate = () => allServices.reduce((dates, service) => {
+                dates[service.Data] = dates[service.Data] || [];
+                dates[service.Data].push(service);
+                return dates;
+            }, {});
+            const appendDayContents = (cell, date, services, holidayName) => {
+                const dayLabel = document.createElement('div');
+                dayLabel.className = 'calendar-day-label';
+                const dayNumber = document.createElement('span');
+                dayNumber.textContent = date.getDate();
+                dayLabel.appendChild(dayNumber);
+                if (holidayName) {
+                    const holidayBadge = document.createElement('small');
+                    holidayBadge.className = 'calendar-day-holiday text-danger d-block';
+                    holidayBadge.textContent = holidayName;
+                    holidayBadge.setAttribute('aria-label', `Święto: ${holidayName}`);
+                    dayLabel.appendChild(holidayBadge);
+                }
+                cell.appendChild(dayLabel);
+
+                if (services.length) {
+                    const count = document.createElement('small');
+                    count.className = 'calendar-day-meta d-block text-info';
+                    count.textContent = `${services.length} ${serviceLabel(services.length)}`;
+                    cell.appendChild(count);
+                    services.slice(0, 2).forEach((service) => {
+                        const name = document.createElement('small');
+                        name.className = 'calendar-day-service text-body-secondary';
+                        name.title = service.nazwa_sluzby;
+                        name.textContent = service.nazwa_sluzby;
+                        cell.appendChild(name);
+                    });
+                    if (services.length > 2) {
+                        const more = document.createElement('small');
+                        more.className = 'calendar-day-meta text-body-secondary';
+                        more.textContent = `+${services.length - 2} więcej`;
+                        cell.appendChild(more);
+                    }
+                }
+            };
+            const createCalendarDay = (date, servicesByDate, holidayDates) => {
+                const dateKey = formatCalendarDate(date);
+                const services = servicesByDate[dateKey] || [];
+                const holidayName = holidayDates.get(dateKey);
+                const isSaturday = date.getDay() === 6;
+                const isRedDay = date.getDay() === 0 || Boolean(holidayName);
+                const dayBorderClass = isRedDay ? 'border-danger' : isSaturday ? 'border-warning' : 'border-secondary';
+                const cell = document.createElement('div');
+                cell.className = services.length
+                    ? `calendar-day border ${dayBorderClass} bg-info bg-opacity-25`
+                    : `calendar-day border ${dayBorderClass}`;
+
+                if (services.length > 0) {
+                    cell.setAttribute('role', 'button');
+                    cell.setAttribute('tabindex', '0');
+                    cell.setAttribute('aria-label', `Pokaż szczegóły służby z dnia ${dateKey}`);
+                    cell.addEventListener('click', () => showServiceDetails(services.map((service) => service.id)));
+                    cell.addEventListener('keydown', (event) => {
+                        if (event.key === 'Enter' || event.key === ' ') {
+                            event.preventDefault();
+                            showServiceDetails(services.map((service) => service.id));
+                        }
+                    });
+                }
+                appendDayContents(cell, date, services, holidayName);
+                return cell;
+            };
             const renderCalendar = () => {
-                const year = calendarMonth.getFullYear();
-                const month = calendarMonth.getMonth();
-                const monthName = calendarMonth.toLocaleDateString('pl-PL', { month: 'long', year: 'numeric' });
-                calendarTitle.textContent = monthName.charAt(0).toUpperCase() + monthName.slice(1);
-                calendarGrid.replaceChildren();
-
-                const firstDay = (new Date(year, month, 1).getDay() + 6) % 7;
-                const daysInMonth = new Date(year, month + 1, 0).getDate();
-                const servicesByDate = allServices.reduce((dates, service) => {
-                    dates[service.Data] = dates[service.Data] || [];
-                    dates[service.Data].push(service);
-                    return dates;
-                }, {});
+                const year = calendarDate.getFullYear();
+                const month = calendarDate.getMonth();
+                const monthName = calendarDate.toLocaleDateString('pl-PL', { month: 'long', year: 'numeric' });
+                const monthTitle = monthName.charAt(0).toUpperCase() + monthName.slice(1);
+                const servicesByDate = getServicesByDate();
                 const holidayDates = getHolidayDates(year);
-
-                for (let index = 0; index < firstDay; index++) {
-                    calendarGrid.appendChild(document.createElement('div'));
+                const view = calendarView;
+                calendarGrid.replaceChildren();
+                let startDate;
+                let daysToRender;
+                if (view === 'week') {
+                    startDate = new Date(calendarDate);
+                    startDate.setDate(startDate.getDate() - ((startDate.getDay() + 6) % 7));
+                    daysToRender = 7;
+                    const endDate = new Date(startDate);
+                    endDate.setDate(startDate.getDate() + 6);
+                    calendarTitle.textContent = `${startDate.toLocaleDateString('pl-PL', { day: 'numeric', month: 'short' })} – ${endDate.toLocaleDateString('pl-PL', { day: 'numeric', month: 'short', year: 'numeric' })}`;
+                    calendarGrid.style.gridTemplateColumns = 'repeat(7, minmax(0, 1fr))';
+                    getHolidayDates(startDate.getFullYear()).forEach((name, date) => holidayDates.set(date, name));
+                    getHolidayDates(endDate.getFullYear()).forEach((name, date) => holidayDates.set(date, name));
+                } else {
+                    startDate = new Date(year, month, 1);
+                    const firstDay = (startDate.getDay() + 6) % 7;
+                    const daysInMonth = new Date(year, month + 1, 0).getDate();
+                    daysToRender = daysInMonth;
+                    for (let index = 0; index < firstDay; index++) {
+                        calendarGrid.appendChild(document.createElement('div'));
+                    }
+                    calendarTitle.textContent = monthTitle;
                 }
 
-                for (let day = 1; day <= daysInMonth; day++) {
-                    const date = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-                    const cell = document.createElement('div');
-                    const services = servicesByDate[date] || [];
-                    const dayDate = new Date(year, month, day);
-                    const isSunday = dayDate.getDay() === 0;
-                    const isSaturday = dayDate.getDay() === 6;
-                    const holidayName = holidayDates.get(date);
-                    const isHoliday = Boolean(holidayName);
-                    const isRedDay = isSunday || isHoliday;
-                    const dayBorderClass = isRedDay ? 'border-danger' : isSaturday ? 'border-warning' : 'border-secondary';
-
-                    cell.className = services.length
-                        ? `calendar-day border ${dayBorderClass} bg-info bg-opacity-25`
-                        : `calendar-day border ${dayBorderClass}`;
-                    if (services.length > 0) {
-                        cell.setAttribute('role', 'button');
-                        cell.setAttribute('tabindex', '0');
-                        cell.setAttribute('aria-label', `Pokaż szczegóły służby z dnia ${date}`);
-                        cell.addEventListener('click', () => showServiceDetails(services.map((service) => service.id)));
-                        cell.addEventListener('keydown', (event) => {
-                            if (event.key === 'Enter' || event.key === ' ') {
-                                event.preventDefault();
-                                showServiceDetails(services.map((service) => service.id));
-                            }
-                        });
-                    }
-
-                    const dayLabel = document.createElement('div');
-                    dayLabel.className = 'calendar-day-label';
-                    const dayNumber = document.createElement('span');
-                    dayNumber.textContent = day;
-                    dayLabel.appendChild(dayNumber);
-                    if (holidayName) {
-                        const holidayBadge = document.createElement('small');
-                        holidayBadge.className = 'calendar-day-holiday text-danger d-block';
-                        holidayBadge.textContent = holidayName;
-                        dayLabel.appendChild(holidayBadge);
-                    }
-                    cell.appendChild(dayLabel);
-                    if (services.length) {
-                        const count = document.createElement('small');
-                        count.className = 'calendar-day-meta d-block text-info';
-                        count.textContent = `${services.length} ${serviceLabel(services.length)}`;
-                        cell.appendChild(count);
-                        services.slice(0, 2).forEach((service) => {
-                            const name = document.createElement('small');
-                            name.className = 'calendar-day-service text-body-secondary';
-                            name.title = service.nazwa_sluzby;
-                            name.textContent = service.nazwa_sluzby;
-                            cell.appendChild(name);
-                        });
-                        if (services.length > 2) {
-                            const more = document.createElement('small');
-                            more.className = 'calendar-day-meta text-body-secondary';
-                            more.textContent = `+${services.length - 2} więcej`;
-                            cell.appendChild(more);
-                        }
-                    }
-                    calendarGrid.appendChild(cell);
+                for (let index = 0; index < daysToRender; index++) {
+                    const date = new Date(startDate);
+                    date.setDate(startDate.getDate() + index);
+                    calendarGrid.appendChild(createCalendarDay(date, servicesByDate, holidayDates));
                 }
             };
 
-            document.getElementById('previous-month').addEventListener('click', () => {
-                calendarMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() - 1, 1);
+            const navigateCalendar = (direction) => {
+                if (calendarView === 'week') {
+                    calendarDate.setDate(calendarDate.getDate() + direction * 7);
+                } else {
+                    calendarDate = new Date(calendarDate.getFullYear(), calendarDate.getMonth() + direction, 1);
+                }
                 renderCalendar();
-            });
-            document.getElementById('next-month').addEventListener('click', () => {
-                calendarMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + 1, 1);
-                renderCalendar();
+            };
+            document.getElementById('previous-period').addEventListener('click', () => navigateCalendar(-1));
+            document.getElementById('next-period').addEventListener('click', () => navigateCalendar(1));
+            calendarViewButtons.forEach((button) => {
+                button.addEventListener('click', () => {
+                    calendarView = button.dataset.calendarView;
+                    calendarViewButtons.forEach((viewButton) => {
+                        const isActive = viewButton === button;
+                        viewButton.classList.toggle('active', isActive);
+                        viewButton.setAttribute('aria-pressed', String(isActive));
+                    });
+                    renderCalendar();
+                });
             });
             renderCalendar();
 
@@ -561,6 +867,7 @@
 
             const addSelectionCheckbox = (row, service) => {
                 const cell = document.createElement('td');
+                cell.dataset.label = 'Zaznacz';
                 const checkbox = document.createElement('input');
                 checkbox.type = 'checkbox';
                 checkbox.className = 'form-check-input service-checkbox';
@@ -578,6 +885,21 @@
                 cell.appendChild(checkbox);
                 row.appendChild(cell);
             };
+            const serviceColumnLabels = [
+                'Data',
+                'Nazwa służby',
+                'Liczba pojazdów',
+                'Uwaga grafikowa',
+                'Godzina rozpoczęcia',
+                'Miejsce rozpoczęcia',
+                'Godzina zakończenia',
+                'Miejsce zakończenia',
+                'Firma',
+            ];
+            const hasVehicleCount = (service) =>
+                service.liczba_pojazdow !== null &&
+                service.liczba_pojazdow !== undefined &&
+                service.liczba_pojazdow !== '';
 
             const selectAllRows = (container, selectAllCheckbox) => {
                 const shouldSelect = selectAllCheckbox.checked;
@@ -718,6 +1040,9 @@
                             ['Uwagi', service.uwagi || '-'],
                             ['Uwaga grafikowa', service.uwagi_grafikowe || '-'],
                         ];
+                        if (hasVehicleCount(service)) {
+                            detailRows.splice(2, 0, ['Liczba pojazdów', service.liczba_pojazdow]);
+                        }
                         if (service.gait_ostatnia_aktualizacja) {
                             detailRows.push(['Ostatnia aktualizacja z GAiT', new Date(service.gait_ostatnia_aktualizacja.replace(' ', 'T')).toLocaleString('pl-PL')]);
                         }
@@ -749,7 +1074,7 @@
                 scheduleBody.replaceChildren();
 
                 if (filteredServices.length === 0) {
-                    scheduleBody.innerHTML = '<tr><td colspan="10">Brak najbliższych służb.</td></tr>';
+                    scheduleBody.innerHTML = '<tr><td colspan="11">Brak najbliższych służb.</td></tr>';
                 } else {
                         filteredServices.slice((schedulePage - 1) * schedulePageSize, schedulePage * schedulePageSize).forEach((service) => {
                         const row = document.createElement('tr');
@@ -758,14 +1083,17 @@
                         addSelectionCheckbox(row, service);
                         if (scheduleOutdatedIds.has(service.id)) row.classList.add('table-danger');
                         else if (scheduleOverlapIds.has(service.id)) row.classList.add('table-warning');
-                        [service.Data, service.nazwa_sluzby, service.uwagi_grafikowe || '-', formatTime(service.godzina_rozpoczecia), service.miejsce_rozpoczecia || '-', formatTime(service.godzina_zakoczenia), service.miejsce_zakonczenia || '-', service.firma || '-'].forEach((value, index) => {
+                        [service.Data, service.nazwa_sluzby, hasVehicleCount(service) ? service.liczba_pojazdow : '', service.uwagi_grafikowe || '-', formatTime(service.godzina_rozpoczecia), service.miejsce_rozpoczecia || '-', formatTime(service.godzina_zakoczenia), service.miejsce_zakonczenia || '-', service.firma || '-'].forEach((value, index) => {
                             const cell = document.createElement('td');
+                            cell.dataset.label = serviceColumnLabels[index];
+                            if (index === 2 && !hasVehicleCount(service)) cell.classList.add('mobile-hide');
                             cell.textContent = value;
-                            if (index === 3) addPreviousTime(cell, value, service.poprzednia_godzina_rozpoczecia);
-                            if (index === 5) addPreviousTime(cell, value, service.poprzednia_godzina_zakoczenia);
+                            if (index === 4) addPreviousTime(cell, value, service.poprzednia_godzina_rozpoczecia);
+                            if (index === 6) addPreviousTime(cell, value, service.poprzednia_godzina_zakoczenia);
                             row.appendChild(cell);
                         });
                         const actionCell = document.createElement('td');
+                        actionCell.dataset.label = 'Akcje';
                         const editLink = document.createElement('a');
                         editLink.className = scheduleOverlapIds.has(service.id) ? 'btn btn-sm btn-warning text-dark' : 'btn btn-sm btn-outline-light';
                         editLink.href = `edytuj-sluzbe.html?id=${encodeURIComponent(service.id)}`;
@@ -861,7 +1189,7 @@
                 completedPage = Math.min(completedPage, totalPages);
                 completedServicesBody.replaceChildren();
                 if (filteredCompletedServices.length === 0) {
-                    completedServicesBody.innerHTML = '<tr><td colspan="10">Brak zakończonych służb.</td></tr>';
+                    completedServicesBody.innerHTML = '<tr><td colspan="11">Brak zakończonych służb.</td></tr>';
                 } else {
                     const pageServices = filteredCompletedServices.slice((completedPage - 1) * completedPageSize, completedPage * completedPageSize);
                     pageServices.forEach((service) => {
@@ -869,14 +1197,17 @@
                         row.dataset.company = service.firma || '';
                         addCompany(service.firma);
                         addSelectionCheckbox(row, service);
-                        [service.Data, service.nazwa_sluzby, service.uwagi_grafikowe || '-', formatTime(service.godzina_rozpoczecia), service.miejsce_rozpoczecia || '-', formatTime(service.godzina_zakoczenia), service.miejsce_zakonczenia || '-', service.firma || '-'].forEach((value, index) => {
+                        [service.Data, service.nazwa_sluzby, hasVehicleCount(service) ? service.liczba_pojazdow : '', service.uwagi_grafikowe || '-', formatTime(service.godzina_rozpoczecia), service.miejsce_rozpoczecia || '-', formatTime(service.godzina_zakoczenia), service.miejsce_zakonczenia || '-', service.firma || '-'].forEach((value, index) => {
                             const cell = document.createElement('td');
+                            cell.dataset.label = serviceColumnLabels[index];
+                            if (index === 2 && !hasVehicleCount(service)) cell.classList.add('mobile-hide');
                             cell.textContent = value;
-                            if (index === 3) addPreviousTime(cell, value, service.poprzednia_godzina_rozpoczecia, true);
-                            if (index === 5) addPreviousTime(cell, value, service.poprzednia_godzina_zakoczenia);
+                            if (index === 4) addPreviousTime(cell, value, service.poprzednia_godzina_rozpoczecia, true);
+                            if (index === 6) addPreviousTime(cell, value, service.poprzednia_godzina_zakonczenia);
                             row.appendChild(cell);
                         });
                         const actionCell = document.createElement('td');
+                        actionCell.dataset.label = 'Akcje';
                         const detailsLink = document.createElement('a');
                         detailsLink.className = 'btn btn-sm btn-outline-info me-2';
                         detailsLink.href = '#';
@@ -950,7 +1281,7 @@
                     renderCompletedPage();
                 })
                 .catch(() => {
-                    completedServicesBody.innerHTML = '<tr><td colspan="9">Nie udało się pobrać zakończonych służb.</td></tr>';
+                    completedServicesBody.innerHTML = '<tr><td colspan="11">Nie udało się pobrać zakończonych służb.</td></tr>';
                 });
         </script>
     </body>

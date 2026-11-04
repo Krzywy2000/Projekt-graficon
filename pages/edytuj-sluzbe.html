@@ -29,7 +29,8 @@
                             <div class="col-12 col-md-6"><label for="end-place" class="form-label">Miejsce zakończenia</label><input type="text" class="form-control" id="end-place" name="end_place" maxlength="255" required></div>
                             <div class="col-12"><label for="company" class="form-label">Firma</label><input type="text" class="form-control" id="company" name="company" maxlength="255" required></div>
                             <div class="col-12 col-md-6"><label for="fleet-number" class="form-label">Numer taborowy pojazdu</label><input type="text" class="form-control" id="fleet-number" name="fleet_number" maxlength="50"></div>
-                            <div class="col-12"><label for="notes" class="form-label">Uwagi</label><textarea class="form-control" id="notes" name="notes" rows="3" maxlength="2000"></textarea></div>
+                            <div id="vehicle-count-field" class="col-12 col-md-6 d-none"><label for="vehicle-count" class="form-label">Liczba pojazdów</label><input type="number" class="form-control" id="vehicle-count" name="vehicle_count" min="1" max="9999" step="1"></div>
+                            <div class="col-12"><label for="notes" class="form-label">Uwagi</label><textarea class="form-control" id="notes" name="notes" rows="3" maxlength="2000" aria-describedby="notes-help"></textarea><div id="notes-help" class="form-text">Aby uwzględnić pojazd w statystykach, wpisz jego numer z prefiksem „#”, np. #1234. Możesz wskazać kilka pojazdów.</div></div>
                             <div class="col-12 d-flex justify-content-end gap-2 pt-3"><a class="btn btn-outline-light" href="grafik.html">Anuluj</a><button type="submit" class="btn btn-primary">Zapisz zmiany</button></div>
                         </div>
                     </form>
@@ -69,6 +70,13 @@
                         document.getElementById('end-place').value = service.miejsce_zakonczenia;
                         document.getElementById('company').value = service.firma;
                         document.getElementById('fleet-number').value = service.numer_taborowy || '';
+                        if (service.liczba_pojazdow !== null) {
+                            document.getElementById('vehicle-count-field').classList.remove('d-none');
+                            document.getElementById('vehicle-count').value = service.liczba_pojazdow;
+                            ['service-name', 'end-time', 'start-place', 'end-place', 'company'].forEach((fieldId) => {
+                                document.getElementById(fieldId).readOnly = true;
+                            });
+                        }
                         document.getElementById('notes').value = service.uwagi || '';
                     })
                     .catch(() => showMessage('alert-danger', 'Nie udało się pobrać służby.'));

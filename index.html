@@ -71,12 +71,13 @@
                     <section class="card h-100 bg-body border-secondary shadow-sm" aria-labelledby="upcoming-services-title">
                         <div class="card-body">
                             <h1 id="upcoming-services-title" class="h4 card-title">Najbliższe służby</h1>
-                            <div class="table-responsive">
+                            <div class="table-responsive home-services-table-responsive">
                                 <table class="table table-dark table-striped table-hover align-middle mb-0">
                                     <thead>
                                         <tr>
                                             <th scope="col">Data</th>
                                             <th scope="col">Nazwa służby</th>
+                                            <th scope="col">Liczba pojazdów</th>
                                             <th scope="col">Uwaga grafikowa</th>
                                             <th scope="col">Godzina rozpoczęcia</th>
                                             <th scope="col">Miejsce rozpoczęcia</th>
@@ -146,7 +147,7 @@
                         <div class="card-body">
                             <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
                                 <h2 id="default-vehicle-title" class="h4 card-title mb-0">Mój pojazd domyślny</h2>
-                                <a id="default-vehicle-details-link" class="btn btn-outline-info btn-sm" href="pages/baza-pojazdow.html">Szczegóły pojazdu</a>
+                                <button id="default-vehicle-details-button" type="button" class="btn btn-outline-info btn-sm" data-bs-toggle="modal" data-bs-target="#default-vehicle-details-modal">Szczegóły pojazdu</button>
                             </div>
                             <div class="row g-4">
                                 <div class="col-12 col-lg-5">
@@ -231,6 +232,51 @@
                 </div>
             </div>
         </div>
+        <div class="modal fade" id="default-vehicle-details-modal" tabindex="-1" aria-labelledby="default-vehicle-details-title" aria-hidden="true">
+            <div class="modal-dialog modal-lg modal-dialog-scrollable">
+                <div class="modal-content bg-body text-light">
+                    <div class="modal-header">
+                        <div>
+                            <h2 class="modal-title h5" id="default-vehicle-details-title">Szczegóły pojazdu</h2>
+                            <span id="default-vehicle-seat-type" class="badge d-none"></span>
+                        </div>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Zamknij"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row g-4">
+                            <div class="col-12 col-lg-6">
+                                <h3 class="h6">Dane szczegółowe</h3>
+                                <dl id="default-vehicle-details-list" class="row mb-0"></dl>
+                            </div>
+                            <div class="col-12 col-lg-6">
+                                <img id="default-vehicle-photo" class="img-fluid rounded border border-secondary d-none mb-3" alt="Zdjęcie pojazdu">
+                                <p id="default-vehicle-photo-status" class="small text-body-secondary mb-3">Sprawdzanie zdjęcia pojazdu...</p>
+                                <h3 class="h6">Ostatnie wykonywane służby</h3>
+                                <p id="default-vehicle-history-status" class="small text-body-secondary">Trwa odczyt historii...</p>
+                                <div class="table-responsive">
+                                    <table class="table table-dark table-sm align-middle">
+                                        <thead>
+                                            <tr>
+                                                <th scope="col">Data</th>
+                                                <th scope="col">Służba</th>
+                                                <th scope="col">Od</th>
+                                                <th scope="col">Do</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="default-vehicle-history-body"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-4 pt-4 border-top border-secondary">
+                            <h3 class="h6">Uwagi</h3>
+                            <p id="default-vehicle-notes-status" class="small text-body-secondary">Trwa odczyt uwag...</p>
+                            <div id="default-vehicle-notes-list" class="list-group"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
         <footer class="bg-dark text-white mt-5 py-4">
             <div class="container">
                 <div class="row g-4">
@@ -248,10 +294,11 @@
                     </div>
                 </div>
                 <hr class="border-secondary my-4">
-                <p class="text-white-50 small mb-0 text-center">&copy; 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.05</p>
+                <p class="text-white-50 small mb-0 text-center">&copy; 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.06</p>
             </div>
         </footer>
+        <script src="assets/navigation.js"></script>
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-        <script src="assets/index.js?v=1.05"></script>
+        <script src="assets/index.js?v=1.06"></script>
     </body>
 </html>

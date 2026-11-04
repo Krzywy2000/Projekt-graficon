@@ -128,6 +128,64 @@
                         </div>
                     </section>
                 </div>
+                <div class="col-12 col-lg-6">
+                    <section class="card h-100 bg-body border-secondary shadow-lg" aria-labelledby="company-amount-monthly-title">
+                        <div class="card-body p-4">
+                            <h2 id="company-amount-monthly-title" class="h3 mb-2">Przewidywane kwoty — miesiąc</h2>
+                            <p class="form-text mb-4">Szacunek na podstawie zapisanych stawek.</p>
+                            <div class="table-responsive">
+                                <table class="table table-dark table-striped table-hover align-middle mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Firma</th>
+                                            <th scope="col" class="text-end">Podstawa</th>
+                                            <th scope="col" class="text-end">Stawka</th>
+                                            <th scope="col" class="text-end">Kwota</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="company-amount-monthly-body"></tbody>
+                                    <tfoot>
+                                        <tr class="fw-semibold border-top border-secondary">
+                                            <th scope="row">Suma stawek podanych</th>
+                                            <td></td>
+                                            <td></td>
+                                            <td id="company-amount-monthly-total" class="text-end"></td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+                <div class="col-12 col-lg-6">
+                    <section class="card h-100 bg-body border-secondary shadow-lg" aria-labelledby="company-amount-general-title">
+                        <div class="card-body p-4">
+                            <h2 id="company-amount-general-title" class="h3 mb-2">Przewidywane kwoty — ogółem</h2>
+                            <p class="form-text mb-4">Szacunek na podstawie zapisanych stawek.</p>
+                            <div class="table-responsive">
+                                <table class="table table-dark table-striped table-hover align-middle mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Firma</th>
+                                            <th scope="col" class="text-end">Podstawa</th>
+                                            <th scope="col" class="text-end">Stawka</th>
+                                            <th scope="col" class="text-end">Kwota</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="company-amount-general-body"></tbody>
+                                    <tfoot>
+                                        <tr class="fw-semibold border-top border-secondary">
+                                            <th scope="row">Suma stawek podanych</th>
+                                            <td></td>
+                                            <td></td>
+                                            <td id="company-amount-general-total" class="text-end"></td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+                    </section>
+                </div>
                 <div class="col-12">
                     <section class="card h-100 bg-body border-secondary shadow-lg" aria-labelledby="vehicle-statistics-title">
                         <div class="card-body p-4 p-md-5">
@@ -150,7 +208,7 @@
         </main>
         <footer class="bg-dark text-white py-3">
             <div class="container">
-                <p class="text-white-50 small text-center mb-0">&copy; 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.05</p>
+                <p class="text-white-50 small text-center mb-0">&copy; 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.06</p>
             </div>
         </footer>
         <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
@@ -185,6 +243,50 @@
                 const hours = Math.floor(seconds / 3600);
                 const minutes = Math.round((seconds % 3600) / 60);
                 return `${hours} godz. ${minutes} min`;
+            };
+            const formatCurrency = (amount) => amount === null
+                ? '—'
+                : new Intl.NumberFormat('pl-PL', { style: 'currency', currency: 'PLN' }).format(amount);
+            const renderCompanyAmounts = (bodyId, totalId, companies) => {
+                const body = document.getElementById(bodyId);
+                body.replaceChildren();
+                let totalAmount = 0;
+                let hasRatedCompanies = false;
+                companies.forEach((entry) => {
+                    const row = document.createElement('tr');
+                    const companyCell = document.createElement('th');
+                    companyCell.scope = 'row';
+                    companyCell.className = 'fw-normal';
+                    companyCell.textContent = entry.company;
+                    const quantityCell = document.createElement('td');
+                    quantityCell.className = 'text-end';
+                    quantityCell.textContent = entry.rate_unit === 'wóz'
+                        ? `${entry.vehicle_count.toLocaleString('pl-PL')} wozów`
+                        : `${(entry.seconds / 3600).toLocaleString('pl-PL', { maximumFractionDigits: 2 })} godz.`;
+                    const rateCell = document.createElement('td');
+                    rateCell.className = 'text-end';
+                    rateCell.textContent = entry.rate === null
+                        ? '—'
+                        : `${formatCurrency(entry.rate)} / ${entry.rate_unit}`;
+                    const amountCell = document.createElement('td');
+                    amountCell.className = 'text-end';
+                    amountCell.textContent = formatCurrency(entry.amount);
+                    if (entry.amount !== null) {
+                        totalAmount += entry.amount;
+                        hasRatedCompanies = true;
+                    }
+                    row.append(companyCell, quantityCell, rateCell, amountCell);
+                    body.appendChild(row);
+                });
+                if (companies.length === 0) {
+                    const row = document.createElement('tr');
+                    const cell = document.createElement('td');
+                    cell.colSpan = 4;
+                    cell.textContent = 'Brak danych o firmach.';
+                    row.appendChild(cell);
+                    body.appendChild(row);
+                }
+                document.getElementById(totalId).textContent = hasRatedCompanies ? formatCurrency(totalAmount) : '—';
             };
 
             const companyColorMap = (companyHours) => {
@@ -349,6 +451,8 @@
                     renderStatistics(document.getElementById('general-statistics-body'), statistics, [0, 1, 2, 3, 4, 5, 6]);
                     renderCompanySection('monthly', 'company-chart-monthly', 'company-monthly-empty', 'company-monthly-body', 'company-monthly-total', statistics.monthly.company_hours ?? []);
                     renderCompanySection('general', 'company-chart-general', 'company-general-empty', 'company-general-body', 'company-general-total', statistics.company_hours ?? []);
+                    renderCompanyAmounts('company-amount-monthly-body', 'company-amount-monthly-total', statistics.monthly.company_hours ?? []);
+                    renderCompanyAmounts('company-amount-general-body', 'company-amount-general-total', statistics.company_hours ?? []);
                 })
                 .catch(() => {
                     statisticsMessage.className = 'alert alert-danger';
@@ -358,6 +462,7 @@
             loadStatistics();
             monthInput.addEventListener('change', loadStatistics);
         </script>
+        <script src="../assets/navigation.js"></script>
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     </body>
 </html>

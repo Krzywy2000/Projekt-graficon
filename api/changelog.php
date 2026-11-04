@@ -13,10 +13,28 @@ if (!isset($_SESSION['user_id'])) {
     exit;
 }
 
-const CURRENT_APP_VERSION = '1.05';
+const CURRENT_APP_VERSION = '1.06';
 
 // Historia zmian pokazywana w oknie pop-up po zalogowaniu (najnowsza wersja pierwsza).
 const CHANGELOG_HISTORY = [
+    [
+        'version' => '1.06',
+        'date' => '2026-11-03',
+        'items' => [
+            'Poprawiono eksport miesięcznego grafiku do PDF, aby uwzględniał wszystkie służby i poprawnie rozmieszczał je na stronach.',
+            'Dodano możliwość rejestrowania służb serwisowych autobusów wodorowych dla osób zatrudnionych w firmie Wróbel.',
+            'W Ustawieniach można podać stawki wynagrodzenia dla firm; dla Wróbla stawka jest liczona za wóz, a dla pozostałych firm za godzinę.',
+            'Statystyki pokazują przewidywane kwoty miesięczne i ogólne w osobnych tabelach, zachowując wykresy godzin według firm.',
+            'Dopracowano obsługę mobilną: większe pola i przyciski dotykowe, wygodniejsze przewijanie tabel oraz zwarty kalendarz z oznaczeniem świąt.',
+            'Na telefonach nadchodzące i zakończone służby w Grafiku oraz najbliższe służby na stronie głównej wyświetlają się jako czytelne karty.',
+            'Kalendarz w Grafiku można przełączać przyciskami między widokiem miesiąca i tygodnia.',
+            'Informacja o liczbie pojazdów jest pokazywana tylko przy służbach, które ją mają — zwykłe służby są dzięki temu czytelniejsze.',
+            'Numer pojazdu wpisany w uwagach do służby z przedrostkiem „#” (np. #1234) jest uwzględniany w statystykach prowadzonych pojazdów.',
+            'Formularz dodawania służby zawiera pole uwag, a przy polach uwag pojawiła się podpowiedź o zapisie numeru pojazdu z „#”.',
+            'Powiadomienia o udanych synchronizacjach na stronie głównej są zwinięte do jednego podsumowania; błędy i ostrzeżenia pozostają widoczne od razu.',
+            'Podstrona „O Graficonie” zawiera makiety interfejsu odwzorowujące rzeczywiste widoki i funkcje aplikacji.',
+        ],
+    ],
     [
         'version' => '1.05',
         'date' => '2026-10-22',

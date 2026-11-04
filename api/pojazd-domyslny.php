@@ -29,7 +29,8 @@ try {
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
     );
     $userQuery = $connection->prepare(
-        'SELECT u.default_vehicle_code, z.brand, z.model, z.carrier
+        'SELECT u.default_vehicle_code, u.imie, u.nazwisko,
+                z.brand, z.model, z.carrier, z.seat_type, z.payload
          FROM users AS u
          LEFT JOIN ztm_pojazdy AS z ON z.vehicle_code = u.default_vehicle_code
          WHERE u.id = :user_id LIMIT 1'
@@ -80,6 +81,9 @@ try {
             'brand' => $vehicle['brand'] ?? '',
             'model' => $vehicle['model'] ?? '',
             'carrier' => $vehicle['carrier'] ?? '',
+            'seat_type' => $vehicle['seat_type'] ?? '',
+            'details' => json_decode((string) ($vehicle['payload'] ?? '{}'), true, 512, JSON_THROW_ON_ERROR),
+            'default_user' => trim((string) ($vehicle['imie'] ?? '') . ' ' . (string) ($vehicle['nazwisko'] ?? '')),
         ],
         'notes' => $notesQuery->fetchAll(),
         'services' => $servicesQuery->fetchAll(),

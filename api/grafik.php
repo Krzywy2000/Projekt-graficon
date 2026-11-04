@@ -20,10 +20,14 @@ function servicesOverlap(array $first, array $second): bool
     $secondStart = new DateTime("{$second['Data']} {$second['godzina_rozpoczecia']}");
     $secondEnd = new DateTime("{$second['Data']} {$second['godzina_zakoczenia']}");
 
-    if ($firstEnd <= $firstStart) {
+    if ($first['liczba_pojazdow'] !== null) {
+        $firstEnd->modify('+1 minute');
+    } elseif ($firstEnd <= $firstStart) {
         $firstEnd->modify('+1 day');
     }
-    if ($secondEnd <= $secondStart) {
+    if ($second['liczba_pojazdow'] !== null) {
+        $secondEnd->modify('+1 minute');
+    } elseif ($secondEnd <= $secondStart) {
         $secondEnd->modify('+1 day');
     }
 
@@ -36,11 +40,14 @@ try {
     $statement = $connection->prepare(
         'SELECT id, Data, nazwa_sluzby, godzina_rozpoczecia, poprzednia_godzina_rozpoczecia,
             miejsce_rozpoczecia, godzina_zakoczenia, poprzednia_godzina_zakoczenia,
-            miejsce_zakonczenia, firma, numer_taborowy, uwagi_grafikowe, gait_ostatnia_aktualizacja, gait_nieaktualna
+            miejsce_zakonczenia, firma, numer_taborowy, liczba_pojazdow,
+            uwagi_grafikowe, gait_ostatnia_aktualizacja, gait_nieaktualna
          FROM grafik_biezacy
                  WHERE id_pracownika = :user_id
                      AND (
                          CASE
+                             WHEN liczba_pojazdow IS NOT NULL
+                                 THEN TIMESTAMP(Data, godzina_zakoczenia) + INTERVAL 1 MINUTE
                              WHEN godzina_zakoczenia <= godzina_rozpoczecia
                                  THEN TIMESTAMP(Data, godzina_zakoczenia) + INTERVAL 1 DAY
                              ELSE TIMESTAMP(Data, godzina_zakoczenia)

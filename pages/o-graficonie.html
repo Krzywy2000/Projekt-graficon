@@ -9,6 +9,7 @@
         <link rel="stylesheet" href="../assets/loading.css">
         <script src="../assets/loading.js"></script>
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+        <link rel="stylesheet" href="../assets/theme.css">
         <style>
             :root {
                 --promo-ink: #101820;
@@ -18,7 +19,7 @@
             }
 
             body {
-                background: var(--promo-ink);
+                background: var(--promo-ink) !important;
                 overflow-x: hidden;
             }
 
@@ -118,448 +119,135 @@
                 background: linear-gradient(110deg, #0d6efd, #168ca9);
             }
 
-            .promo-screens {
-                background: #101820;
-                color: #f8f9fa;
-            }
-
-            .promo-screen {
-                overflow: hidden;
-                border: 1px solid #495057;
-                border-radius: 0.375rem;
-                background: #212529;
-                box-shadow: 0 1.5rem 3rem rgba(0, 0, 0, 0.26);
-            }
-
-            .promo-screen-bar {
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                padding: 0.75rem 1rem;
-                border-bottom: 1px solid #495057;
-                background: #343a40;
-                color: #adb5bd;
-                font-size: 0.72rem;
-                font-weight: 700;
-            }
-
-            .promo-app-nav {
-                padding: 0.55rem 0.8rem;
-                background: #212529;
-                color: #f8f9fa;
-            }
-
-            .promo-app-nav strong {
-                color: #f8f9fa;
-                font-size: 0.8rem;
-            }
-
-            .promo-app-links {
-                display: flex;
-                gap: 0.7rem;
-                color: #adb5bd;
-                font-size: 0.58rem;
-            }
-
-            .promo-app-links .active {
-                color: #ffffff;
-            }
-
-            .promo-screen-dots {
-                display: flex;
-                gap: 0.3rem;
-            }
-
-            .promo-screen-dots span {
-                width: 0.45rem;
-                height: 0.45rem;
-                border-radius: 50%;
-                background: #6c757d;
-            }
-
-            .promo-screen-content {
-                padding: 1.25rem;
-                background: #2b3035;
-            }
-
-            .promo-screen-title {
-                color: #f8f9fa;
-                font-size: 1.05rem;
-                font-weight: 700;
-            }
-
-            .promo-calendar {
-                display: grid;
-                grid-template-columns: repeat(7, minmax(0, 1fr));
-                gap: 0.3rem;
-            }
-
-            .promo-calendar span {
-                min-height: 2.6rem;
-                display: grid;
-                place-items: center;
-                border: 1px solid #495057;
-                background: #2b3035;
-                color: #ced4da;
-                font-size: 0.7rem;
-            }
-
-            .promo-calendar .is-service {
-                border-color: #0dcaf0;
-                background: rgba(13, 202, 240, 0.25);
-                color: #9eeaf9;
-                font-weight: 700;
-            }
-
-            .promo-calendar .is-holiday {
-                border-color: #dc3545;
-                background: #2b3035;
-                color: #ea868f;
-                font-weight: 700;
-            }
-
-            .promo-mini-table {
-                width: 100%;
-                margin-bottom: 0;
-                color: #adb5bd;
-                font-size: 0.75rem;
-            }
-
-            .promo-mini-table th,
-            .promo-mini-table td {
-                padding: 0.65rem 0.45rem;
-                border-bottom: 1px solid #495057;
-                text-align: left;
-            }
-
-            .promo-mini-table th {
-                color: #f8f9fa;
-                font-size: 0.68rem;
-                text-transform: uppercase;
-            }
-
-            .promo-screen .table-striped > tbody > tr:nth-of-type(odd) > * {
-                background: rgba(255, 255, 255, 0.04);
-            }
-
-            .promo-mini-badge {
-                display: inline-block;
-                padding: 0.2rem 0.45rem;
-                background: rgba(13, 202, 240, 0.25);
-                color: #9eeaf9;
-                font-size: 0.66rem;
-                font-weight: 700;
-            }
-
-            .promo-screen-caption {
-                display: block;
-                margin-top: 1.25rem;
-                color: #adb5bd;
-                font-size: 0.78rem;
-                font-weight: 600;
-            }
-
-            .promo-real-screen {
-                overflow: hidden;
-                border: 1px solid #495057;
-                border-radius: 0.375rem;
-                background: #212529;
-                box-shadow: 0 1.5rem 3rem rgba(0, 0, 0, 0.3);
-            }
-
-            .promo-real-screenshot {
-                display: block;
-                width: 100%;
-                height: auto;
-            }
-
-            .promo-real-nav {
-                display: flex;
-                align-items: center;
-                gap: 1rem;
-                min-height: 3.7rem;
-                padding: 0.5rem 1.25rem;
-                background: #212529;
-                border-bottom: 1px solid #343a40;
-            }
-
-            .promo-real-nav img {
-                width: 2.3rem;
-                height: 2.3rem;
-                object-fit: contain;
-            }
-
-            .promo-real-nav strong {
-                color: #f8f9fa;
-                font-size: 0.85rem;
-            }
-
-            .promo-real-nav-links {
-                display: flex;
-                gap: 1rem;
-                margin-left: auto;
-                color: #adb5bd;
-                font-size: 0.65rem;
-            }
-
-            .promo-real-nav-links .active {
-                color: #ffffff;
-            }
-
-            .promo-real-body {
-                padding: 1.4rem;
-                background: #212529;
-            }
-
-            .promo-real-card {
-                height: 100%;
-                padding: 1.1rem;
-                border: 1px solid #495057;
-                border-radius: 0.375rem;
-                background: #2b3035;
-            }
-
-            .promo-real-heading {
-                margin-bottom: 1rem;
-                color: #f8f9fa;
-                font-size: 1rem;
-                font-weight: 600;
-            }
-
-            .promo-real-table {
-                width: 100%;
-                margin: 0;
-                color: #dee2e6;
-                font-size: 0.68rem;
-            }
-
-            .promo-real-table th,
-            .promo-real-table td {
-                padding: 0.65rem 0.5rem;
-                border-bottom: 1px solid #495057;
-                text-align: left;
-                white-space: nowrap;
-            }
-
-            .promo-real-table th {
-                color: #adb5bd;
-                font-weight: 600;
-            }
-
-            .promo-real-table tbody tr:nth-child(odd) {
-                background: rgba(255, 255, 255, 0.035);
-            }
-
-            .promo-calendar-real {
-                display: grid;
-                grid-template-columns: repeat(7, minmax(0, 1fr));
-                gap: 0.3rem;
-            }
-
-            .promo-calendar-real span {
-                min-height: 2.2rem;
-                display: grid;
-                place-items: center;
-                border: 1px solid #495057;
-                border-radius: 0.25rem;
-                background: #343a40;
-                color: #ced4da;
-                font-size: 0.65rem;
-            }
-
-            .promo-calendar-real .service {
-                border-color: #0dcaf0;
-                background: rgba(13, 202, 240, 0.25);
-                color: #9eeaf9;
-                font-weight: 700;
-            }
-
-            .promo-calendar-real .holiday {
-                border-color: #dc3545;
-                color: #ea868f;
-            }
-
             .promo-tour {
                 background: #101820;
             }
 
-            .promo-tour-grid {
-                display: grid;
-                grid-template-columns: repeat(12, minmax(0, 1fr));
-                gap: 1rem;
+            .promo-app-preview {
+                overflow: visible;
+                border: 1px solid rgba(142, 164, 220, 0.35);
+                border-radius: 0.5rem;
+                background: #2b3035;
+                box-shadow: 0 1.5rem 4rem rgba(0, 0, 0, 0.35);
             }
 
-            .promo-tour-item {
-                grid-column: span 6;
+            .promo-app-preview .navbar {
+                position: static;
             }
 
-            .promo-tour-item-wide {
-                grid-column: span 12;
-            }
-
-            .promo-app-window {
-                overflow: hidden;
-                height: 100%;
-                border: 1px solid #495057;
-                border-radius: 0.375rem;
-                background: #212529;
-                box-shadow: 0 1.25rem 2.5rem rgba(0, 0, 0, 0.22);
-            }
-
-            .promo-app-window-bar {
-                display: flex;
-                align-items: center;
-                gap: 0.65rem;
-                padding: 0.65rem 0.9rem;
-                border-bottom: 1px solid #343a40;
-                background: #212529;
-            }
-
-            .promo-app-window-bar img {
-                width: 1.65rem;
-                height: 1.65rem;
+            .promo-app-preview .navbar-brand img {
+                width: 64px;
+                height: 64px;
                 object-fit: contain;
             }
 
-            .promo-app-window-bar strong {
-                color: #f8f9fa;
-                font-size: 0.72rem;
-            }
-
-            .promo-app-window-links {
-                display: flex;
-                gap: 0.65rem;
-                margin-left: auto;
-                color: #adb5bd;
-                font-size: 0.5rem;
-            }
-
-            .promo-app-window-links .active {
-                color: #ffffff;
-            }
-
-            .promo-app-window-body {
-                min-height: 13rem;
-                padding: 1rem;
+            .promo-preview-main {
+                min-height: 34rem;
+                padding: 1.5rem;
                 background: #2b3035;
             }
 
-            .promo-window-title {
-                margin-bottom: 0.8rem;
-                color: #f8f9fa;
-                font-size: 0.95rem;
-                font-weight: 600;
-            }
-
-            .promo-window-card {
-                padding: 0.85rem;
-                border: 1px solid #495057;
-                border-radius: 0.375rem;
-                background: #212529;
-            }
-
-            .promo-window-label {
-                display: block;
-                margin-bottom: 0.3rem;
-                color: #adb5bd;
-                font-size: 0.57rem;
-            }
-
-            .promo-window-input {
-                width: 100%;
-                height: 1.65rem;
-                border: 1px solid #6c757d;
-                border-radius: 0.2rem;
-                background: #343a40;
-            }
-
-            .promo-window-button {
-                display: inline-block;
-                padding: 0.35rem 0.65rem;
-                border-radius: 0.2rem;
-                background: #0d6efd;
-                color: #ffffff;
-                font-size: 0.58rem;
-                font-weight: 600;
-            }
-
-            .promo-window-table {
-                width: 100%;
-                color: #dee2e6;
-                font-size: 0.58rem;
-            }
-
-            .promo-window-table th,
-            .promo-window-table td {
-                padding: 0.45rem 0.35rem;
+            .promo-preview-panel .welcome-header {
+                margin-bottom: 1.5rem;
+                padding: 0.9rem 1rem;
+                border-left: 3px solid #0d6efd;
                 border-bottom: 1px solid #495057;
-                text-align: left;
+                background: rgba(33, 37, 41, 0.65);
+            }
+
+            .promo-preview-panel .welcome-header h1 {
+                color: #f8f9fa;
+                font-size: 1.5rem;
+                font-weight: 500;
+            }
+
+            .promo-preview-panel[hidden] {
+                display: none !important;
+            }
+
+            .promo-preview-calendar {
+                display: grid;
+                grid-template-columns: repeat(7, minmax(0, 1fr));
+                gap: 0.25rem;
+            }
+
+            .promo-preview-calendar .calendar-day {
+                min-height: 110px;
+                padding: 0.5rem 0.35rem;
+                border: 1px solid rgba(142, 164, 220, 0.28);
+                border-radius: 0.5rem;
+                background: #212529;
+                text-align: center;
+                display: flex;
+                flex-direction: column;
+                justify-content: flex-start;
+                gap: 0.2rem;
+                overflow: hidden;
+            }
+
+            .promo-preview-calendar .calendar-day:focus-visible {
+                outline: 2px solid #38bdf8;
+                outline-offset: 2px;
+            }
+
+            .promo-preview-calendar .calendar-day-label {
+                font-weight: 700;
+                line-height: 1.2;
+                font-size: 0.9rem;
+            }
+
+            .promo-preview-calendar .calendar-day-service {
+                display: block;
+                overflow: hidden;
+                color: #aeb9d4;
+                font-size: 0.68rem;
+                line-height: 1.2;
+                text-overflow: ellipsis;
                 white-space: nowrap;
             }
 
-            .promo-window-table th {
-                color: #adb5bd;
-                font-weight: 600;
+            .promo-preview-chart {
+                position: relative;
+                height: 260px;
+                max-width: 420px;
+                margin: 0 auto 1.5rem;
             }
 
-            .promo-window-calendar {
-                display: grid;
-                grid-template-columns: repeat(7, minmax(0, 1fr));
-                gap: 0.2rem;
+            .promo-preview-caption {
+                color: #aeb9d4;
+                font-size: 0.9rem;
+                line-height: 1.6;
             }
 
-            .promo-window-calendar span {
-                min-height: 1.65rem;
-                display: grid;
-                place-items: center;
-                border: 1px solid #495057;
-                border-radius: 0.2rem;
-                color: #ced4da;
-                font-size: 0.52rem;
-            }
-
-            .promo-window-calendar .service {
-                border-color: #0dcaf0;
-                background: rgba(13, 202, 240, 0.25);
-                color: #9eeaf9;
-                font-weight: 700;
-            }
-
-            .promo-window-calendar .holiday {
-                border-color: #dc3545;
-                color: #ea868f;
-            }
-
-            .promo-tour-caption {
-                display: block;
-                margin-top: 0.7rem;
-                color: #adb5bd;
-                font-size: 0.72rem;
-                font-weight: 600;
+            .promo-preview-note {
+                border-left: 3px solid #38bdf8;
+                background: rgba(56, 189, 248, 0.08);
+                color: #c5d0e8;
+                padding: 0.75rem 1rem;
             }
 
             @media (max-width: 575.98px) {
-                .promo-tour-item,
-                .promo-tour-item-wide {
-                    grid-column: span 12;
-                }
-
-                .promo-real-nav-links {
-                    gap: 0.45rem;
-                    font-size: 0.5rem;
-                }
-
-                .promo-real-body {
+                .promo-preview-main {
+                    min-height: 0;
                     padding: 0.75rem;
                 }
 
-                .promo-real-table {
-                    font-size: 0.58rem;
+                .promo-preview-calendar .calendar-day {
+                    min-height: 82px;
+                    padding: 0.35rem 0.2rem;
                 }
 
-                .promo-real-table th,
-                .promo-real-table td {
-                    padding: 0.5rem 0.35rem;
+                .promo-preview-calendar .calendar-day-label {
+                    font-size: 0.8rem;
+                }
+
+                .promo-preview-calendar .calendar-day-service {
+                    font-size: 0.6rem;
+                }
+
+                .promo-app-preview .navbar-brand img {
+                    width: 48px;
+                    height: 48px;
                 }
             }
 
@@ -576,6 +264,38 @@
 
                 .promo-hero {
                     min-height: 680px;
+                }
+            }
+
+            .promo-nav {
+                transition: padding 220ms ease, box-shadow 220ms ease, background-color 220ms ease;
+            }
+
+            .promo-nav.navbar-compact > .container {
+                padding-bottom: 0.25rem !important;
+                padding-top: 0.25rem !important;
+            }
+
+            .promo-nav .promo-brand img {
+                transition: height 220ms ease, width 220ms ease;
+            }
+
+            .promo-nav.navbar-compact .promo-brand img {
+                height: 40px;
+                width: 40px;
+            }
+
+            .promo-nav.navbar-compact {
+                background-color: rgba(16, 24, 32, 0.7);
+                -webkit-backdrop-filter: blur(8px);
+                backdrop-filter: blur(8px);
+                box-shadow: 0 0.35rem 1rem rgba(0, 0, 0, 0.3);
+            }
+
+            @media (prefers-reduced-motion: reduce) {
+                .promo-nav,
+                .promo-nav .promo-brand img {
+                    transition: none;
                 }
             }
         </style>
@@ -632,38 +352,288 @@
                 <div class="container">
                     <div class="row justify-content-between align-items-end g-4 mb-5">
                         <div class="col-12 col-lg-7">
-                            <p class="promo-kicker mb-3">Poznaj aplikację od środka</p>
-                            <h2 class="display-6 fw-bold mb-0">Wszystkie najważniejsze funkcje w jednym miejscu.</h2>
+                            <p class="promo-kicker mb-3">Poznaj interfejs</p>
+                            <h2 class="display-6 fw-bold mb-0">Zobacz, jak wygląda praca z Graficonem.</h2>
                         </div>
                         <div class="col-12 col-lg-4">
-                            <p class="text-white-50 mb-0">Tak wyglądają kluczowe ekrany Graficonu. Dane na podglądach są przykładowe.</p>
+                            <p class="text-white-50 mb-0">Przełącz widok, aby zobaczyć odtworzone ekrany aplikacji. Dane w podglądzie są przykładowe.</p>
                         </div>
                     </div>
-                    <div class="promo-tour-grid">
-                        <div class="promo-tour-item-wide">
-                            <div class="promo-app-window">
-                                <div class="promo-app-window-bar"><img src="../assets/Logo.png" alt=""><strong>Graficon</strong><span class="promo-app-window-links"><span class="active">Strona główna</span><span>Grafik</span><span>Dodaj służbę</span><span>Statystyki</span><span>Ustawienia</span><span>Wyloguj</span></span></div>
-                                <div class="promo-app-window-body"><div class="promo-window-title">Najbliższe służby</div><div class="table-responsive"><table class="promo-window-table"><thead><tr><th>Data</th><th>Nazwa służby</th><th>Godzina rozpoczęcia</th><th>Miejsce rozpoczęcia</th><th>Godzina zakończenia</th><th>Miejsce zakończenia</th><th>Firma</th></tr></thead><tbody><tr><td>04.09.2026</td><td>112/05/B</td><td>14:10</td><td>Jana z Kolna</td><td>00:03</td><td>Baza Hallera</td><td>GAiT</td></tr><tr><td>06.09.2026</td><td>RB/C</td><td>17:00</td><td>-</td><td>01:00</td><td>-</td><td>GAiT</td></tr></tbody></table></div></div>
+                    <div class="promo-app-preview" id="podglad-aplikacji">
+                        <nav class="navbar navbar-expand-lg navbar-dark bg-dark" aria-label="Nawigacja przykładowego widoku aplikacji">
+                            <div class="container-fluid">
+                                <a class="navbar-brand" href="#podglad-aplikacji" aria-label="Graficon — podgląd">
+                                    <img src="../assets/Logo.png" alt="Graficon">
+                                </a>
+                                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#previewNavigation" aria-controls="previewNavigation" aria-expanded="false" aria-label="Przełącz nawigację podglądu">
+                                    <span class="navbar-toggler-icon"></span>
+                                </button>
+                                <div class="collapse navbar-collapse" id="previewNavigation">
+                                    <ul class="navbar-nav ms-auto mb-2 mb-lg-0" role="tablist" aria-label="Widoki aplikacji">
+                                        <li class="nav-item"><button class="nav-link active" id="preview-tab-home" type="button" role="tab" aria-selected="true" aria-controls="preview-home" data-preview-target="preview-home">Strona główna</button></li>
+                                        <li class="nav-item"><button class="nav-link" id="preview-tab-schedule" type="button" role="tab" aria-selected="false" aria-controls="preview-schedule" data-preview-target="preview-schedule">Grafik</button></li>
+                                        <li class="nav-item"><button class="nav-link" id="preview-tab-add" type="button" role="tab" aria-selected="false" aria-controls="preview-add" data-preview-target="preview-add">Dodaj służbę</button></li>
+                                        <li class="nav-item"><button class="nav-link" id="preview-tab-stats" type="button" role="tab" aria-selected="false" aria-controls="preview-stats" data-preview-target="preview-stats">Statystyki</button></li>
+                                        <li class="nav-item"><button class="nav-link" id="preview-tab-vehicles" type="button" role="tab" aria-selected="false" aria-controls="preview-vehicles" data-preview-target="preview-vehicles">Baza pojazdów</button></li>
+                                        <li class="nav-item"><button class="nav-link" id="preview-tab-settings" type="button" role="tab" aria-selected="false" aria-controls="preview-settings" data-preview-target="preview-settings">Ustawienia</button></li>
+                                    </ul>
+                                </div>
                             </div>
-                            <span class="promo-tour-caption">Strona główna: najbliższe służby i szybki dostęp do całej aplikacji.</span>
+                        </nav>
+
+                        <div class="promo-preview-main">
+                            <section class="promo-preview-panel" id="preview-home" role="tabpanel" aria-labelledby="preview-tab-home">
+                                <div class="container py-3">
+                                    <div class="welcome-header">
+                                        <h1 class="mb-0">Witaj, Aleksander</h1>
+                                    </div>
+                                    <div class="row g-4">
+                                        <div class="col-12">
+                                            <section class="card h-100 bg-body border-secondary shadow-sm" aria-labelledby="preview-upcoming-title">
+                                                <div class="card-body">
+                                                    <h2 id="preview-upcoming-title" class="h4 card-title">Najbliższe służby</h2>
+                                                    <div class="table-responsive">
+                                                        <table class="table table-dark table-striped table-hover align-middle mb-0">
+                                                            <thead><tr><th>Data</th><th>Nazwa służby</th><th>Liczba pojazdów</th><th>Uwaga grafikowa</th><th>Godzina rozpoczęcia</th><th>Miejsce rozpoczęcia</th><th>Godzina zakończenia</th><th>Miejsce zakończenia</th><th>Firma</th></tr></thead>
+                                                            <tbody>
+                                                                <tr><td>05.11.2026</td><td>112/05/B</td><td>—</td><td>—</td><td>14:10</td><td>Jana z Kolna</td><td>00:03</td><td>Baza Hallera</td><td>GAiT</td></tr>
+                                                                <tr><td>07.11.2026</td><td>RB/C</td><td>—</td><td>—</td><td>17:00</td><td>—</td><td>01:00</td><td>—</td><td>GAiT</td></tr>
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                </div>
+                                            </section>
+                                        </div>
+                                        <div class="col-12 col-lg-6">
+                                            <section class="card h-100 bg-body border-secondary shadow-sm">
+                                                <div class="card-body">
+                                                    <h2 class="h4 card-title">Statystyki</h2>
+                                                    <div class="table-responsive">
+                                                        <table class="table table-dark table-striped align-middle mb-0"><tbody>
+                                                            <tr><th>Liczba godzin łącznie</th><td>61 godzin 24 minuty</td></tr>
+                                                            <tr><th>Liczba dni pracujących</th><td>6 dni</td></tr>
+                                                            <tr><th>Liczba dni wolnych</th><td>24 dni</td></tr>
+                                                            <tr><th>Najwcześniejsza godzina rozpoczęcia</th><td>03:55</td></tr>
+                                                            <tr><th>Najpóźniejsza godzina zakończenia</th><td>22:44</td></tr>
+                                                            <tr><th>Najbliższy dzień wolny</th><td>08.11.2026</td></tr>
+                                                            <tr><th>Najczęściej prowadzony pojazd</th><td>1234</td></tr>
+                                                        </tbody></table>
+                                                    </div>
+                                                </div>
+                                            </section>
+                                        </div>
+                                        <div class="col-12 col-lg-6">
+                                            <section class="card h-100 bg-body border-secondary shadow-sm">
+                                                <div class="card-body">
+                                                    <h2 class="h4 card-title">Uwagi dotyczące grafiku</h2>
+                                                    <div class="text-body-secondary">Nie wykryto błędów ani nakładających się służb.</div>
+                                                </div>
+                                            </section>
+                                        </div>
+                                        <div class="col-12">
+                                            <section class="card bg-body border-secondary shadow-sm">
+                                                <div class="card-body">
+                                                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+                                                        <h2 class="h4 card-title mb-0">Mój pojazd domyślny: 1234 · Solaris Urbino 12</h2>
+                                                        <button type="button" class="btn btn-outline-info btn-sm" data-bs-toggle="modal" data-bs-target="#preview-vehicle-modal">Szczegóły pojazdu</button>
+                                                    </div>
+                                                    <div class="row g-4">
+                                                        <div class="col-12 col-lg-5"><h3 class="h6">Uwagi dotyczące wozu</h3><div class="list-group"><div class="list-group-item">Pojazd przypisany do mojego konta</div></div></div>
+                                                        <div class="col-12 col-lg-7"><h3 class="h6">Dzisiejsze służby</h3><div class="table-responsive"><table class="table table-dark table-striped align-middle mb-0"><thead><tr><th>Służba</th><th>Godziny</th></tr></thead><tbody><tr><td>112/05/B</td><td>14:10–00:03</td></tr></tbody></table></div></div>
+                                                    </div>
+                                                </div>
+                                            </section>
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>
+
+                            <section class="promo-preview-panel" id="preview-schedule" role="tabpanel" aria-labelledby="preview-tab-schedule" hidden>
+                                <div class="container py-3">
+                                    <section class="card bg-body border-secondary shadow-lg mb-4">
+                                        <div class="card-body p-4 p-md-5">
+                                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                                <button type="button" class="btn btn-outline-light btn-sm" aria-label="Poprzedni miesiąc">←</button>
+                                                <h2 class="h4 mb-0">listopad 2026</h2>
+                                                <button type="button" class="btn btn-outline-light btn-sm" aria-label="Następny miesiąc">→</button>
+                                            </div>
+                                            <div class="promo-preview-calendar">
+                                                <div class="text-center text-body-secondary small py-2">Pon</div><div class="text-center text-body-secondary small py-2">Wt</div><div class="text-center text-body-secondary small py-2">Śr</div><div class="text-center text-body-secondary small py-2">Czw</div><div class="text-center text-body-secondary small py-2">Pt</div><div class="text-center text-body-secondary small py-2">Sob</div><div class="text-center text-body-secondary small py-2">Nd</div>
+                                                <div class="calendar-day border"><span class="calendar-day-label">26</span></div><div class="calendar-day border"><span class="calendar-day-label">27</span></div><div class="calendar-day border"><span class="calendar-day-label">28</span></div><div class="calendar-day border"><span class="calendar-day-label">29</span></div><div class="calendar-day border"><span class="calendar-day-label">30</span></div><div class="calendar-day border"><span class="calendar-day-label">31</span></div><div class="calendar-day border"><span class="calendar-day-label">1</span></div>
+                                                <div class="calendar-day border"><span class="calendar-day-label">2</span></div><div class="calendar-day border"><span class="calendar-day-label">3</span></div><div class="calendar-day border"><span class="calendar-day-label">4</span></div><div class="calendar-day border bg-info bg-opacity-25"><span class="calendar-day-label">5</span><span class="calendar-day-service">112/05/B</span></div><div class="calendar-day border"><span class="calendar-day-label">6</span></div><div class="calendar-day border bg-info bg-opacity-25"><span class="calendar-day-label">7</span><span class="calendar-day-service">RB/C</span></div><div class="calendar-day border"><span class="calendar-day-label">8</span></div>
+                                                <div class="calendar-day border"><span class="calendar-day-label">9</span></div><div class="calendar-day border"><span class="calendar-day-label">10</span></div><div class="calendar-day border"><span class="calendar-day-label">11</span></div><div class="calendar-day border bg-info bg-opacity-25"><span class="calendar-day-label">12</span><span class="calendar-day-service">186/02/B</span></div><div class="calendar-day border"><span class="calendar-day-label">13</span></div><div class="calendar-day border"><span class="calendar-day-label">14</span></div><div class="calendar-day border"><span class="calendar-day-label">15</span></div>
+                                                <div class="calendar-day border"><span class="calendar-day-label">16</span></div><div class="calendar-day border"><span class="calendar-day-label">17</span></div><div class="calendar-day border bg-info bg-opacity-25"><span class="calendar-day-label">18</span><span class="calendar-day-service">112/05/B</span></div><div class="calendar-day border"><span class="calendar-day-label">19</span></div><div class="calendar-day border"><span class="calendar-day-label">20</span></div><div class="calendar-day border"><span class="calendar-day-label">21</span></div><div class="calendar-day border"><span class="calendar-day-label">22</span></div>
+                                                <div class="calendar-day border"><span class="calendar-day-label">23</span></div><div class="calendar-day border"><span class="calendar-day-label">24</span></div><div class="calendar-day border"><span class="calendar-day-label">25</span></div><div class="calendar-day border bg-info bg-opacity-25"><span class="calendar-day-label">26</span><span class="calendar-day-service">RB/C</span></div><div class="calendar-day border"><span class="calendar-day-label">27</span></div><div class="calendar-day border"><span class="calendar-day-label">28</span></div><div class="calendar-day border"><span class="calendar-day-label">29</span></div>
+                                                <div class="calendar-day border"><span class="calendar-day-label">30</span></div><div class="calendar-day border"><span class="calendar-day-label">1</span></div><div class="calendar-day border"><span class="calendar-day-label">2</span></div><div class="calendar-day border"><span class="calendar-day-label">3</span></div><div class="calendar-day border"><span class="calendar-day-label">4</span></div><div class="calendar-day border"><span class="calendar-day-label">5</span></div><div class="calendar-day border"><span class="calendar-day-label">6</span></div>
+                                            </div>
+                                        </div>
+                                    </section>
+                                    <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
+                                        <button type="button" class="btn btn-success">Dodaj służbę</button>
+                                        <button type="button" class="btn btn-outline-info">Generuj PDF</button>
+                                        <input type="month" class="form-control w-auto" value="2026-11" aria-label="Miesiąc grafiku do eksportu">
+                                        <button type="button" class="btn btn-danger" disabled>Usuń zaznaczone</button>
+                                        <span class="text-body-secondary small">Nie zaznaczono służb</span>
+                                        <select class="form-select w-auto ms-lg-auto" aria-label="Filtruj służby po firmie"><option>Wszystkie firmy</option><option>GAiT</option></select>
+                                    </div>
+                                    <section class="card bg-body border-secondary shadow-lg">
+                                        <div class="card-body p-4">
+                                            <h1 class="h3 mb-1">Grafik</h1>
+                                            <p class="text-body-secondary mb-4">Wszystkie służby przypisane do Twojego konta.</p>
+                                            <div class="table-responsive"><table class="table table-dark table-striped table-hover align-middle mb-0">
+                                                <thead><tr><th></th><th>Data</th><th>Nazwa służby</th><th>Liczba pojazdów</th><th>Uwaga grafikowa</th><th>Godzina rozpoczęcia</th><th>Miejsce rozpoczęcia</th><th>Godzina zakończenia</th><th>Miejsce zakończenia</th><th>Firma</th><th>Akcje</th></tr></thead>
+                                                <tbody><tr><td><input class="form-check-input" type="checkbox" aria-label="Zaznacz służbę"></td><td>05.11.2026</td><td>112/05/B</td><td>—</td><td>—</td><td>14:10</td><td>Jana z Kolna</td><td>00:03</td><td>Baza Hallera</td><td>GAiT</td><td><button class="btn btn-outline-info btn-sm" type="button">Szczegóły</button></td></tr><tr><td><input class="form-check-input" type="checkbox" aria-label="Zaznacz służbę"></td><td>07.11.2026</td><td>RB/C</td><td>—</td><td>—</td><td>17:00</td><td>—</td><td>01:00</td><td>—</td><td>GAiT</td><td><button class="btn btn-outline-info btn-sm" type="button">Szczegóły</button></td></tr></tbody>
+                                            </table></div>
+                                            <div class="d-flex justify-content-between align-items-center gap-3 mt-3"><button class="btn btn-outline-light btn-sm" type="button">Poprzednia</button><span class="text-body-secondary small">Strona 1</span><button class="btn btn-outline-light btn-sm" type="button">Następna</button></div>
+                                        </div>
+                                    </section>
+                                </div>
+                            </section>
+
+                            <section class="promo-preview-panel" id="preview-add" role="tabpanel" aria-labelledby="preview-tab-add" hidden>
+                                <div class="container py-3">
+                                    <section class="card bg-body border-secondary shadow-lg mx-auto" style="max-width: 900px;">
+                                        <div class="card-body p-4 p-md-5">
+                                            <div class="mb-4"><h1 class="h3">Dodaj służbę</h1><p class="text-body-secondary mb-0">Wprowadź dane nowej służby do swojego grafiku.</p></div>
+                                            <form>
+                                                <div class="row g-3">
+                                                    <div class="col-12 col-md-4"><label class="form-label">Data</label><input type="date" class="form-control" value="2026-11-12"></div>
+                                                    <div class="col-12 col-md-8"><label class="form-label">Nazwa służby</label><input type="text" class="form-control" value="186/02/B"></div>
+                                                    <div class="col-12 col-md-6"><label class="form-label">Godzina rozpoczęcia</label><input type="time" class="form-control" value="13:18"></div>
+                                                    <div class="col-12 col-md-6"><label class="form-label">Godzina zakończenia</label><input type="time" class="form-control" value="22:44"></div>
+                                                    <div class="col-12 col-md-6"><label class="form-label">Miejsce rozpoczęcia</label><input type="text" class="form-control" value="Jana z Kolna"></div>
+                                                    <div class="col-12 col-md-6"><label class="form-label">Miejsce zakończenia</label><input type="text" class="form-control" value="Baza Hallera"></div>
+                                                    <div class="col-12"><label class="form-label">Firma</label><select class="form-select"><option>Wybierz firmę z ustawień lub wpisz własną</option><option>GAiT</option></select><input type="text" class="form-control mt-2" aria-label="Nazwa firmy"></div>
+                                                    <div class="col-12 d-flex justify-content-end gap-2 pt-3"><button class="btn btn-outline-light" type="button">Anuluj</button><button class="btn btn-primary" type="button">Zapisz służbę</button></div>
+                                                </div>
+                                            </form>
+                                            <hr class="border-secondary my-5">
+                                            <div class="mb-3"><h2 class="h5">Import z podziałów GAiT</h2><p class="text-body-secondary mb-0">Pobierz dane służby z podziałów GAiT. Hasło nie jest zapisywane w aplikacji.</p></div>
+                                            <div class="row g-3 align-items-end">
+                                                <div class="col-12 col-md-5"><label class="form-label">Użytkownik GAiT</label><input type="text" class="form-control" placeholder="Login"></div>
+                                                <div class="col-12 col-md-5"><label class="form-label">Hasło GAiT</label><input type="password" class="form-control" placeholder="Hasło"></div>
+                                                <div class="col-12 col-md-2"><div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="preview-remember-gait"><label class="form-check-label" for="preview-remember-gait">Zapamiętaj</label></div><button type="button" class="btn btn-outline-info w-100">Pobierz</button></div>
+                                            </div>
+                                        </div>
+                                    </section>
+                                </div>
+                            </section>
+
+                            <section class="promo-preview-panel" id="preview-stats" role="tabpanel" aria-labelledby="preview-tab-stats" hidden>
+                                <div class="container py-3">
+                                    <div class="row g-4">
+                                        <div class="col-12 col-lg-6"><section class="card h-100 bg-body border-secondary shadow-lg"><div class="card-body p-4">
+                                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4"><h1 class="h3 mb-0">Statystyki miesiąca</h1><input type="month" class="form-control w-auto" value="2026-11" aria-label="Wybierz miesiąc"></div>
+                                            <div class="table-responsive"><table class="table table-dark table-striped table-hover align-middle mb-0"><tbody>
+                                                <tr><th>Liczba godzin łącznie</th><td>84 godz. 30 min</td></tr><tr><th>Liczba dni pracujących</th><td>12 dni</td></tr><tr><th>Liczba dni wolnych</th><td>18 dni</td></tr><tr><th>Najwcześniejsza godzina rozpoczęcia</th><td>03:55</td></tr><tr><th>Najpóźniejsza godzina zakończenia</th><td>22:44</td></tr><tr><th>Najbliższy dzień wolny</th><td>08.11.2026</td></tr><tr><th>Najczęściej prowadzony pojazd</th><td>1234</td></tr>
+                                            </tbody></table></div>
+                                        </div></section></div>
+                                        <div class="col-12 col-lg-6"><section class="card h-100 bg-body border-secondary shadow-lg"><div class="card-body p-4"><h2 class="h3 mb-4">Statystyki ogólne</h2><div class="table-responsive"><table class="table table-dark table-striped table-hover align-middle mb-0"><tbody>
+                                            <tr><th>Liczba godzin łącznie</th><td>1 246 godz. 12 min</td></tr><tr><th>Liczba dni pracujących</th><td>183 dni</td></tr><tr><th>Liczba dni wolnych</th><td>547 dni</td></tr><tr><th>Najwcześniejsza godzina rozpoczęcia</th><td>03:55</td></tr><tr><th>Najpóźniejsza godzina zakończenia</th><td>22:44</td></tr><tr><th>Najbliższy dzień wolny</th><td>08.11.2026</td></tr><tr><th>Najczęściej prowadzony pojazd</th><td>1234</td></tr>
+                                        </tbody></table></div></div></section></div>
+                                        <div class="col-12 col-lg-6"><section class="card h-100 bg-body border-secondary shadow-lg"><div class="card-body p-4"><h2 class="h3 mb-4">Godziny według firm — miesiąc</h2><div class="row align-items-center g-3">
+                                            <div class="col-12 col-md-5"><div class="company-chart-wrapper promo-preview-chart"><canvas id="preview-company-monthly-chart" aria-label="Wykres godzin według firm — miesiąc"></canvas></div></div>
+                                            <div class="col-12 col-md-7"><div class="table-responsive"><table class="table table-dark table-striped table-hover align-middle mb-0"><thead><tr><th>Firma</th><th class="text-end">Godziny</th><th class="text-end">Udział</th></tr></thead><tbody><tr><th class="fw-normal"><span class="d-inline-block rounded-circle me-2" style="width:.65rem;height:.65rem;background:#3b82f6"></span>GAiT</th><td class="text-end">52 godz. 30 min</td><td class="text-end">62,1%</td></tr><tr><th class="fw-normal"><span class="d-inline-block rounded-circle me-2" style="width:.65rem;height:.65rem;background:#7c4dff"></span>Przewoźnik B</th><td class="text-end">32 godz.</td><td class="text-end">37,9%</td></tr></tbody><tfoot><tr class="fw-semibold border-top border-secondary"><th>Suma</th><td class="text-end">84 godz. 30 min</td><td class="text-end">100%</td></tr></tfoot></table></div></div>
+                                        </div></div></section></div>
+                                        <div class="col-12 col-lg-6"><section class="card h-100 bg-body border-secondary shadow-lg"><div class="card-body p-4"><h2 class="h3 mb-4">Godziny według firm — ogółem</h2><div class="company-chart-wrapper promo-preview-chart"><canvas id="preview-company-general-chart" aria-label="Wykres godzin według firm — ogółem"></canvas></div><div class="table-responsive"><table class="table table-dark table-striped table-hover align-middle mb-0"><thead><tr><th>Firma</th><th class="text-end">Godziny</th><th class="text-end">Udział</th></tr></thead><tbody><tr><th class="fw-normal"><span class="d-inline-block rounded-circle me-2" style="width:.65rem;height:.65rem;background:#3b82f6"></span>GAiT</th><td class="text-end">782 godz. 00 min</td><td class="text-end">62,8%</td></tr><tr><th class="fw-normal"><span class="d-inline-block rounded-circle me-2" style="width:.65rem;height:.65rem;background:#7c4dff"></span>Przewoźnik B</th><td class="text-end">464 godz. 12 min</td><td class="text-end">37,2%</td></tr></tbody><tfoot><tr class="fw-semibold border-top border-secondary"><th>Suma</th><td class="text-end">1 246 godz. 12 min</td><td class="text-end">100%</td></tr></tfoot></table></div></div></section></div>
+                                        <div class="col-12 col-lg-6"><section class="card h-100 bg-body border-secondary shadow-lg"><div class="card-body p-4"><h2 class="h3 mb-2">Przewidywane kwoty — miesiąc</h2><p class="form-text mb-4">Szacunek na podstawie zapisanych stawek.</p><div class="table-responsive"><table class="table table-dark table-striped table-hover align-middle mb-0"><thead><tr><th>Firma</th><th class="text-end">Podstawa</th><th class="text-end">Stawka</th><th class="text-end">Kwota</th></tr></thead><tbody><tr><th class="fw-normal">GAiT</th><td class="text-end">52,5 godz.</td><td class="text-end">38,00 zł / godz.</td><td class="text-end">1 995,00 zł</td></tr><tr><th class="fw-normal">Przewoźnik B</th><td class="text-end">32 godz.</td><td class="text-end">42,00 zł / godz.</td><td class="text-end">1 344,00 zł</td></tr></tbody><tfoot><tr class="fw-semibold border-top border-secondary"><th>Suma stawek podanych</th><td></td><td></td><td class="text-end">3 339,00 zł</td></tr></tfoot></table></div></div></section></div>
+                                        <div class="col-12 col-lg-6"><section class="card h-100 bg-body border-secondary shadow-lg"><div class="card-body p-4"><h2 class="h3 mb-2">Przewidywane kwoty — ogółem</h2><p class="form-text mb-4">Szacunek na podstawie zapisanych stawek.</p><div class="table-responsive"><table class="table table-dark table-striped table-hover align-middle mb-0"><thead><tr><th>Firma</th><th class="text-end">Podstawa</th><th class="text-end">Stawka</th><th class="text-end">Kwota</th></tr></thead><tbody><tr><th class="fw-normal">GAiT</th><td class="text-end">782 godz.</td><td class="text-end">38,00 zł / godz.</td><td class="text-end">29 716,00 zł</td></tr><tr><th class="fw-normal">Przewoźnik B</th><td class="text-end">464 godz.</td><td class="text-end">42,00 zł / godz.</td><td class="text-end">19 488,00 zł</td></tr></tbody><tfoot><tr class="fw-semibold border-top border-secondary"><th>Suma stawek podanych</th><td></td><td></td><td class="text-end">49 204,00 zł</td></tr></tfoot></table></div></div></section></div>
+                                        <div class="col-12 col-lg-6"><section class="card h-100 bg-body border-secondary shadow-lg"><div class="card-body p-4"><h2 class="h3 mb-4">Prowadzone wozy</h2><div class="table-responsive" style="max-height:420px;overflow-y:auto;"><table class="table table-dark table-striped table-hover align-middle mb-0"><thead class="sticky-top"><tr><th>Numer pojazdu</th><th>Liczba służb</th></tr></thead><tbody><tr><td>1234</td><td>48</td></tr><tr><td>1235</td><td>31</td></tr><tr><td>1240</td><td>22</td></tr></tbody></table></div></div></section></div>
+                                    </div>
+                                </div>
+                            </section>
+
+                            <section class="promo-preview-panel" id="preview-vehicles" role="tabpanel" aria-labelledby="preview-tab-vehicles" hidden>
+                                <div class="container py-3">
+                                    <section class="card bg-body border-secondary shadow-lg"><div class="card-body p-4 p-md-5">
+                                        <h1 class="h3 mb-1">Baza pojazdów</h1><p class="text-body-secondary mb-4">Autobusy z oficjalnej bazy pojazdów ZTM w Gdańsku.</p>
+                                        <div class="row g-3 align-items-end mb-3"><div class="col-12 col-md-6"><label class="form-label">Numer taborowy</label><input type="search" class="form-control" placeholder="Wpisz numer pojazdu..." value="1234"></div><div class="col-12 col-md-6"><label class="form-label">Operator</label><select class="form-select"><option>Wszyscy operatorzy</option><option>GAiT</option></select></div></div>
+                                        <p class="small text-body-secondary">Baza pojazdów · zsynchronizowano z ZTM</p>
+                                        <div class="table-responsive"><table class="table table-dark table-striped align-middle mb-0"><thead><tr><th>Numer taborowy</th><th>Operator</th><th>Charakterystyka</th><th>Marka i model</th><th>Rok produkcji</th><th class="text-end">Akcja</th></tr></thead><tbody><tr><td>1234</td><td>GAiT</td><td>Autobus miejski, niskopodłogowy</td><td>Solaris Urbino 12</td><td>2019</td><td class="text-end"><button class="btn btn-outline-info btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#preview-vehicle-modal">Szczegóły</button></td></tr><tr><td>1235</td><td>GAiT</td><td>Autobus miejski, niskopodłogowy</td><td>Solaris Urbino 12</td><td>2019</td><td class="text-end"><button class="btn btn-outline-info btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#preview-vehicle-modal">Szczegóły</button></td></tr></tbody></table></div>
+                                    </div></section>
+                                </div>
+                            </section>
+
+                            <section class="promo-preview-panel" id="preview-settings" role="tabpanel" aria-labelledby="preview-tab-settings" hidden>
+                                <div class="container py-3">
+                                    <section class="card bg-body border-secondary shadow-lg mx-auto" style="max-width: 900px;"><div class="card-body p-4 p-md-5">
+                                        <h1 class="h3 mb-1">Ustawienia użytkownika</h1><p class="text-body-secondary mb-4">Zarządzaj danymi konta i zgodą na udostępnianie służb.</p>
+                                        <div class="row g-3">
+                                            <div class="col-12 col-md-6"><label class="form-label">Imię</label><input class="form-control" value="Aleksander"></div><div class="col-12 col-md-6"><label class="form-label">Nazwisko</label><input class="form-control" value="Nowak"></div>
+                                            <div class="col-12"><label class="form-label">Login</label><input class="form-control" value="aleksander.nowak"></div><div class="col-12"><label class="form-label">Adres e-mail</label><input class="form-control" value="aleksander@example.com"><div class="form-text">Adres e-mail jest używany między innymi do resetowania hasła.</div></div>
+                                            <div class="col-12"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="preview-share"><label class="form-check-label" for="preview-share">Udostępniaj moje najbliższe służby innym użytkownikom</label></div><div class="form-text">Możesz w każdej chwili udzielić lub odebrać tę zgodę.</div></div>
+                                            <div class="col-12"><label class="form-label">Pojazd domyślny</label><select class="form-select"><option>1234 · Solaris Urbino 12</option></select><div class="form-text">Pojazd zostanie oznaczony w jego szczegółach jako przypisany do Ciebie.</div></div>
+                                            <div class="col-12"><hr class="border-secondary"><h2 class="h5">Firmy zatrudniające</h2><div class="form-text mb-3">Dodaj firmy, rodzaj umowy i stawkę godzinową lub za pojazd.</div></div>
+                                            <div class="col-12"><div class="row g-2 align-items-end mb-2">
+                                                <div class="col-12 col-md-4"><label class="form-label small mb-1">Firma</label><input class="form-control form-control-sm" value="GAiT"></div>
+                                                <div class="col-6 col-md-2"><label class="form-label small mb-1">Rodzaj umowy</label><select class="form-select form-select-sm"><option>Umowa o pracę</option><option>Umowa zlecenie</option></select></div>
+                                                <div class="col-6 col-md-2"><label class="form-label small mb-1">Wymiar etatu</label><select class="form-select form-select-sm"><option>Pełny etat</option><option>¾ etatu</option></select></div>
+                                                <div class="col-12 col-md-2"><label class="form-label small mb-1">Stawka za godzinę (zł)</label><input type="number" class="form-control form-control-sm" value="38.00"></div>
+                                                <div class="col-12 col-md-2 d-grid"><button class="btn btn-outline-danger btn-sm" type="button">Usuń</button></div>
+                                            </div>
+                                            <div class="row g-2 align-items-end mb-3">
+                                                <div class="col-12 col-md-4"><label class="form-label small mb-1">Firma</label><input class="form-control form-control-sm" value="Przewoźnik B"></div>
+                                                <div class="col-6 col-md-2"><label class="form-label small mb-1">Rodzaj umowy</label><select class="form-select form-select-sm"><option>Umowa zlecenie</option><option>Umowa o pracę</option></select></div>
+                                                <div class="col-6 col-md-2"><label class="form-label small mb-1">Wymiar etatu</label><select class="form-select form-select-sm"><option>—</option></select></div>
+                                                <div class="col-12 col-md-2"><label class="form-label small mb-1">Stawka za pojazd (zł)</label><input type="number" class="form-control form-control-sm" value="120.00"></div>
+                                                <div class="col-12 col-md-2 d-grid"><button class="btn btn-outline-danger btn-sm" type="button">Usuń</button></div>
+                                            </div><button type="button" class="btn btn-outline-light btn-sm">Dodaj firmę</button></div>
+                                            <div class="col-12"><hr class="border-secondary"><h2 class="h5">Synchronizacja z GAiT</h2></div>
+                                            <div class="col-12"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="preview-gait-save" checked><label class="form-check-label" for="preview-gait-save">Zapisuj dane logowania GAiT</label></div><div class="form-text">Wyłączenie tej opcji natychmiast usuwa zapisane dane logowania do serwisu GAiT.</div></div>
+                                            <div class="col-12"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="preview-gait-sync" checked><label class="form-check-label" for="preview-gait-sync">Synchronizuj automatycznie grafik z GAiT przy logowaniu</label></div></div>
+                                            <div class="col-12 d-flex justify-content-end gap-2 pt-3"><button type="button" class="btn btn-outline-light">Anuluj</button><button type="button" class="btn btn-primary">Zapisz ustawienia</button></div>
+                                        </div>
+                                    </div></section>
+                                </div>
+                            </section>
                         </div>
-                        <div class="promo-tour-item">
-                            <div class="promo-app-window"><div class="promo-app-window-bar"><img src="../assets/Logo.png" alt=""><strong>Graficon</strong><span class="promo-app-window-links"><span>Strona główna</span><span class="active">Grafik</span><span>Dodaj służbę</span><span>Statystyki</span><span>Ustawienia</span></span></div><div class="promo-app-window-body"><div class="d-flex justify-content-between"><div class="promo-window-title">Wrzesień 2026</div><span class="promo-window-button">Dodaj służbę</span></div><div class="promo-window-calendar mb-3"><span>Pn</span><span>Wt</span><span>Śr</span><span>Czw</span><span>Pt</span><span>Sob</span><span>Nd</span><span>31</span><span>1</span><span class="service">2</span><span>3</span><span class="service">4</span><span>5</span><span class="holiday">6</span><span>7</span><span class="service">8</span><span>9</span><span>10</span><span class="service">11</span><span>12</span><span class="holiday">13</span></div><div class="promo-window-title">Grafik</div><table class="promo-window-table"><thead><tr><th>Data</th><th>Nazwa służby</th><th>Godzina rozpoczęcia</th></tr></thead><tbody><tr><td>02.09.2026</td><td>Dzienna 204</td><td>05:12</td></tr><tr><td>04.09.2026</td><td>Popołudniowa 118</td><td>13:50</td></tr></tbody></table></div></div>
-                            <span class="promo-tour-caption">Grafik: kalendarz, dni świąteczne, filtrowanie i lista służb.</span>
-                        </div>
-                        <div class="promo-tour-item">
-                            <div class="promo-app-window"><div class="promo-app-window-bar"><img src="../assets/Logo.png" alt=""><strong>Graficon</strong><span class="promo-app-window-links"><span>Strona główna</span><span>Grafik</span><span class="active">Dodaj służbę</span><span>Statystyki</span><span>Ustawienia</span></span></div><div class="promo-app-window-body"><div class="promo-window-card"><div class="promo-window-title">Dodaj służbę</div><div class="row g-2"><div class="col-4"><span class="promo-window-label">Data</span><div class="promo-window-input"></div></div><div class="col-8"><span class="promo-window-label">Nazwa służby</span><div class="promo-window-input"></div></div><div class="col-6"><span class="promo-window-label">Godzina rozpoczęcia</span><div class="promo-window-input"></div></div><div class="col-6"><span class="promo-window-label">Godzina zakończenia</span><div class="promo-window-input"></div></div><div class="col-12"><span class="promo-window-label">Firma</span><div class="promo-window-input"></div></div></div><span class="promo-window-button mt-3">Zapisz służbę</span></div><div class="mt-3 text-secondary" style="font-size: 0.6rem;">Import z podziałów GAiT · Import grafiku Relobus · Import grafiku PKS · Import z pliku CSV</div></div></div>
-                            <span class="promo-tour-caption">Dodaj służbę: ręczne wpisywanie i import z GAiT, PDF oraz CSV.</span>
-                        </div>
-                        <div class="promo-tour-item">
-                            <div class="promo-app-window"><div class="promo-app-window-bar"><img src="../assets/Logo.png" alt=""><strong>Graficon</strong><span class="promo-app-window-links"><span>Strona główna</span><span>Grafik</span><span>Dodaj służbę</span><span class="active">Statystyki</span><span>Ustawienia</span></span></div><div class="promo-app-window-body"><div class="d-flex justify-content-between"><div class="promo-window-title">Statystyki miesiąca</div><span class="promo-window-button">09.2026</span></div><table class="promo-window-table"><tbody><tr><th>Liczba godzin łącznie</th><td>61 godzin 24 minut</td></tr><tr><th>Liczba dni pracujących</th><td>6 dni</td></tr><tr><th>Liczba dni wolnych</th><td>24 dni</td></tr><tr><th>Najwcześniejsza godzina rozpoczęcia</th><td>03:55</td></tr><tr><th>Najpóźniejsza godzina zakończenia</th><td>22:44</td></tr></tbody></table></div></div>
-                            <span class="promo-tour-caption">Statystyki: podsumowanie miesiąca, dane ogólne i prowadzone wozy.</span>
-                        </div>
-                        <div class="promo-tour-item">
-                            <div class="promo-app-window"><div class="promo-app-window-bar"><img src="../assets/Logo.png" alt=""><strong>Graficon</strong><span class="promo-app-window-links"><span>Strona główna</span><span>Grafik</span><span>Dodaj służbę</span><span>Statystyki</span><span class="active">Ustawienia</span></span></div><div class="promo-app-window-body"><div class="promo-window-card"><div class="promo-window-title">Ustawienia użytkownika</div><span class="promo-window-label">Imię</span><div class="promo-window-input"></div><span class="promo-window-label mt-2">Nazwisko</span><div class="promo-window-input"></div><div class="d-flex justify-content-between align-items-center mt-3"><span class="text-secondary" style="font-size: 0.6rem;">Synchronizacja z GAiT</span><span class="promo-window-button">Zapisz ustawienia</span></div></div></div></div>
-                            <span class="promo-tour-caption">Ustawienia: dane konta, udostępnianie służb i automatyczna synchronizacja.</span>
+                        <footer class="bg-dark text-white py-3">
+                            <div class="container">
+                                <p class="text-white-50 small text-center mb-0">© 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.06</p>
+                            </div>
+                        </footer>
+                        <div class="modal fade" id="preview-vehicle-modal" tabindex="-1" aria-labelledby="preview-vehicle-title" aria-hidden="true">
+                            <div class="modal-dialog modal-lg modal-dialog-scrollable">
+                                <div class="modal-content bg-body text-light">
+                                    <div class="modal-header">
+                                        <h2 id="preview-vehicle-title" class="modal-title h5 mb-0">Szczegóły pojazdu · 1234</h2>
+                                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Zamknij"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <div class="row g-4">
+                                            <div class="col-12 col-lg-6">
+                                                <h3 class="h6">Dane szczegółowe</h3>
+                                                <dl class="row mb-0"><dt class="col-sm-5">Numer taborowy</dt><dd class="col-sm-7">1234</dd><dt class="col-sm-5">Operator</dt><dd class="col-sm-7">GAiT</dd><dt class="col-sm-5">Marka i model</dt><dd class="col-sm-7">Solaris Urbino 12</dd><dt class="col-sm-5">Rok produkcji</dt><dd class="col-sm-7">2019</dd></dl>
+                                                <div class="mt-3"><label class="form-label">Typ fotela</label><select class="form-select"><option>Nie określono</option><option>Fotel starego typu</option><option>Fotel nowego typu</option></select></div>
+                                            </div>
+                                            <div class="col-12 col-lg-6">
+                                                <div class="mb-4"><p class="small text-body-secondary mb-0">Brak dodanego zdjęcia.</p></div>
+                                                <h3 class="h6">Ostatnie wykonywane służby</h3>
+                                                <div class="table-responsive"><table class="table table-dark table-sm align-middle"><thead><tr><th>Data</th><th>Służba</th><th>Od</th><th>Do</th></tr></thead><tbody><tr><td>03.11.2026</td><td>112/05/B</td><td>14:10</td><td>00:03</td></tr><tr><td>30.10.2026</td><td>186/02/B</td><td>13:18</td><td>22:44</td></tr></tbody></table></div>
+                                            </div>
+                                        </div>
+                                        <div class="mt-4 pt-4 border-top border-secondary">
+                                            <h3 class="h6">Uwagi</h3>
+                                            <form class="mb-3">
+                                                <label for="preview-vehicle-note" class="visually-hidden">Treść uwagi</label>
+                                                <textarea id="preview-vehicle-note" class="form-control mb-2" rows="3" placeholder="Wpisz uwagę dotyczącą pojazdu..."></textarea>
+                                                <div class="d-flex justify-content-between align-items-center gap-3"><p class="small text-body-secondary mb-0">1 zapisana uwaga</p><button type="button" class="btn btn-primary btn-sm">Dodaj uwagę</button></div>
+                                            </form>
+                                            <div class="list-group"><div class="list-group-item">Pojazd przypisany do mojego konta.</div></div>
+                                        </div>
+                                        <div class="mt-4 pt-4 border-top border-secondary">
+                                            <h3 class="h6">Zdjęcie pojazdu</h3>
+                                            <form class="d-flex flex-wrap align-items-end gap-2">
+                                                <div class="flex-grow-1"><label for="preview-vehicle-photo" class="form-label">Dodaj zdjęcie pojazdu</label><input type="file" id="preview-vehicle-photo" class="form-control" accept="image/jpeg,image/png,image/gif,image/webp"></div>
+                                                <button type="button" class="btn btn-primary">Zapisz zdjęcie</button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
+                    <div class="promo-preview-note mt-3">To statyczny podgląd interfejsu — przyciski formularzy nie zapisują danych, a treści i wartości są przykładowe.</div>
                 </div>
             </section>
 
@@ -680,16 +650,25 @@
                     </div>
                     <div class="row g-4">
                         <div class="col-12 col-md-6 col-lg-3">
-                            <article class="promo-feature"><span class="promo-feature-number">01</span><h3 class="h4 mt-4">Czytelny grafik</h3><p class="text-white-50 mb-0">Kalendarz i listy służb pokazują plan dnia bez przekopywania się przez pliki.</p></article>
+                            <article class="promo-feature"><span class="promo-feature-number">01</span><h3 class="h4 mt-4">Czytelny grafik</h3><p class="text-white-50 mb-0">Kalendarz, filtry i szczegóły służb pomagają szybko znaleźć plan, który możesz też wyeksportować do PDF.</p></article>
                         </div>
                         <div class="col-12 col-md-6 col-lg-3">
                             <article class="promo-feature"><span class="promo-feature-number">02</span><h3 class="h4 mt-4">Import danych</h3><p class="text-white-50 mb-0">Dodawaj służby ręcznie albo importuj je z GAiT, PDF i CSV.</p></article>
                         </div>
                         <div class="col-12 col-md-6 col-lg-3">
-                            <article class="promo-feature"><span class="promo-feature-number">03</span><h3 class="h4 mt-4">Statystyki</h3><p class="text-white-50 mb-0">Sprawdzaj godziny, dni pracy i pojazdy na podstawie własnego grafiku.</p></article>
+                            <article class="promo-feature"><span class="promo-feature-number">03</span><h3 class="h4 mt-4">Statystyki i kwoty</h3><p class="text-white-50 mb-0">Sprawdzaj godziny według firm oraz przewidywane kwoty na podstawie zapisanych stawek i swoich służb.</p></article>
                         </div>
                         <div class="col-12 col-md-6 col-lg-3">
                             <article class="promo-feature"><span class="promo-feature-number">04</span><h3 class="h4 mt-4">Ważne komunikaty</h3><p class="text-white-50 mb-0">Miej komunikaty GAiT i ZTM obok swojego planu, kiedy ich potrzebujesz.</p></article>
+                        </div>
+                        <div class="col-12 col-md-6 col-lg-3">
+                            <article class="promo-feature"><span class="promo-feature-number">05</span><h3 class="h4 mt-4">Stawki dla firm</h3><p class="text-white-50 mb-0">Ustaw stawkę godzinową lub za pojazd, a statystyki pokażą szacowane kwoty.</p></article>
+                        </div>
+                        <div class="col-12 col-md-6 col-lg-3">
+                            <article class="promo-feature"><span class="promo-feature-number">06</span><h3 class="h4 mt-4">Szczegóły pojazdu</h3><p class="text-white-50 mb-0">Na stronie głównej otwórz okno z danymi, zdjęciem, historią służb i uwagami dotyczącymi pojazdu domyślnego.</p></article>
+                        </div>
+                        <div class="col-12 col-md-6 col-lg-3">
+                            <article class="promo-feature"><span class="promo-feature-number">07</span><h3 class="h4 mt-4">Twój plan pod ręką</h3><p class="text-white-50 mb-0">Przeglądaj nadchodzące i zakończone służby oraz udostępniaj najbliższy plan, jeśli wyrazisz na to zgodę.</p></article>
                         </div>
                     </div>
                 </div>
@@ -728,9 +707,94 @@
         <footer class="border-top border-secondary py-4">
             <div class="container d-flex flex-wrap justify-content-between gap-3 text-white-50 small">
                 <span>Graficon · Twój pomocnik w tworzeniu grafiku pracy.</span>
-                <span>Wersja 1.05</span>
+                <span>Wersja 1.06</span>
             </div>
         </footer>
+        <script src="../assets/navigation.js"></script>
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+        <script>
+            const previewTabs = [...document.querySelectorAll('[data-preview-target]')];
+            const previewPanels = [...document.querySelectorAll('.promo-preview-panel')];
+            let previewChartsInitialized = false;
+
+            const renderPreviewCharts = () => {
+                if (previewChartsInitialized) return;
+                if (typeof Chart === 'undefined') {
+                    document.querySelectorAll('#preview-stats .company-chart-wrapper').forEach((wrapper) => {
+                        const message = document.createElement('p');
+                        message.className = 'alert alert-warning mb-0';
+                        message.textContent = 'Nie udało się załadować biblioteki wykresów.';
+                        wrapper.replaceChildren(message);
+                    });
+                    previewChartsInitialized = true;
+                    return;
+                }
+
+                const colors = ['#3b82f6', '#7c4dff'];
+                const chartOptions = {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '55%',
+                    plugins: {
+                        legend: { display: false },
+                    },
+                };
+                const charts = [
+                    { id: 'preview-company-monthly-chart', data: [52.5, 32] },
+                    { id: 'preview-company-general-chart', data: [782, 464] },
+                ];
+
+                charts.forEach(({ id, data }) => {
+                    new Chart(document.getElementById(id), {
+                        type: 'doughnut',
+                        data: {
+                            labels: ['GAiT', 'Przewoźnik B'],
+                            datasets: [{
+                                data,
+                                backgroundColor: colors,
+                                borderColor: '#212529',
+                                borderWidth: 2,
+                            }],
+                        },
+                        options: chartOptions,
+                    });
+                });
+                previewChartsInitialized = true;
+            };
+
+            const activatePreviewTab = (tab) => {
+                previewTabs.forEach((previewTab) => {
+                    const isActive = previewTab === tab;
+                    previewTab.classList.toggle('active', isActive);
+                    previewTab.setAttribute('aria-selected', String(isActive));
+                });
+                previewPanels.forEach((panel) => {
+                    panel.hidden = panel.id !== tab.dataset.previewTarget;
+                });
+                if (tab.dataset.previewTarget === 'preview-stats') {
+                    requestAnimationFrame(renderPreviewCharts);
+                }
+            };
+
+            previewTabs.forEach((tab, index) => {
+                tab.addEventListener('click', () => {
+                    activatePreviewTab(tab);
+                });
+                tab.addEventListener('keydown', (event) => {
+                    let nextIndex = index;
+                    if (event.key === 'ArrowRight') nextIndex = (index + 1) % previewTabs.length;
+                    else if (event.key === 'ArrowLeft') nextIndex = (index - 1 + previewTabs.length) % previewTabs.length;
+                    else if (event.key === 'Home') nextIndex = 0;
+                    else if (event.key === 'End') nextIndex = previewTabs.length - 1;
+                    else return;
+
+                    event.preventDefault();
+                    const nextTab = previewTabs[nextIndex];
+                    nextTab.focus();
+                    activatePreviewTab(nextTab);
+                });
+            });
+        </script>
     </body>
 </html>

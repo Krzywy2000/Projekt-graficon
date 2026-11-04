@@ -38,15 +38,59 @@ try {
     $statement = $connection->prepare(
         'INSERT INTO grafik_biezacy
             (id_pracownika, Data, nazwa_sluzby, godzina_rozpoczecia, miejsce_rozpoczecia,
-             godzina_zakoczenia, miejsce_zakonczenia, firma)
+             godzina_zakoczenia, miejsce_zakonczenia, firma, liczba_pojazdow, uwagi)
          VALUES (:user_id, :date, :service_name, :start_time, :start_place,
-                 :end_time, :end_place, :company)'
+                 :end_time, :end_place, :company, :vehicle_count, :notes)'
     );
     $servicesToInsert = [];
     $isGaitImport = isset($_POST['gait_login'], $_POST['gait_password']);
     $isPdfImport = isset($_POST['pdf_services']);
 
-    if ($isGaitImport) {
+    if (isset($_POST['service_type'])) {
+        if ($_POST['service_type'] !== 'wodory') {
+            throw new RuntimeException('Nieprawidłowy typ służby.');
+        }
+
+        $employmentStatement = $connection->prepare(
+            'SELECT COUNT(*) FROM user_employments
+             WHERE user_id = :user_id AND LOWER(TRIM(company)) = LOWER(:company)'
+        );
+        $employmentStatement->execute([
+            'user_id' => $_SESSION['user_id'],
+            'company' => 'Wróbel',
+        ]);
+        if ((int) $employmentStatement->fetchColumn() === 0) {
+            throw new RuntimeException('Brak zatrudnienia w firmie Wróbel.');
+        }
+
+        $date = trim((string) ($_POST['date'] ?? ''));
+        $startTime = trim((string) ($_POST['start_time'] ?? ''));
+        $vehicleCount = filter_var(
+            $_POST['vehicle_count'] ?? null,
+            FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1, 'max_range' => 9999]]
+        );
+        $validDate = DateTime::createFromFormat('!Y-m-d', $date);
+        $validStartTime = DateTime::createFromFormat('!H:i', $startTime);
+
+        if (!$validDate || $validDate->format('Y-m-d') !== $date
+            || !$validStartTime || $validStartTime->format('H:i') !== $startTime
+            || $vehicleCount === false) {
+            throw new RuntimeException('Nieprawidłowe dane służby serwisowej.');
+        }
+
+        $servicesToInsert[] = [
+            'user_id' => $_SESSION['user_id'],
+            'date' => $date,
+            'service_name' => 'Wodory',
+            'start_time' => $startTime,
+            'start_place' => '-',
+            'end_time' => $startTime,
+            'end_place' => '-',
+            'company' => 'Wróbel',
+            'vehicle_count' => $vehicleCount,
+        ];
+    } elseif ($isGaitImport) {
         $gaitLogin = trim((string) $_POST['gait_login']);
         $gaitPassword = (string) $_POST['gait_password'];
 
@@ -119,6 +163,7 @@ try {
                 'end_time' => $endTime,
                 'end_place' => $endPlace,
                 'company' => $company,
+                'vehicle_count' => null,
             ];
         }
     } elseif (isset($_FILES['csv_file'])) {
@@ -181,6 +226,7 @@ try {
                 'end_time' => $endTime,
                 'end_place' => $endPlace,
                 'company' => $company,
+                'vehicle_count' => null,
             ];
             $imported++;
         }
@@ -197,6 +243,7 @@ try {
         $endTime = trim((string) ($_POST['end_time'] ?? ''));
         $endPlace = trim((string) ($_POST['end_place'] ?? ''));
         $company = trim((string) ($_POST['company'] ?? ''));
+        $notes = trim((string) ($_POST['notes'] ?? ''));
         $validDate = DateTime::createFromFormat('Y-m-d', $date);
         $validStartTime = DateTime::createFromFormat('H:i', $startTime);
         $validEndTime = DateTime::createFromFormat('H:i', $endTime);
@@ -219,13 +266,15 @@ try {
             'end_time' => $endTime,
             'end_place' => $endPlace,
             'company' => $company,
+            'vehicle_count' => null,
+            'notes' => $notes,
         ];
     }
 
     $existingStatement = $connection->prepare(
         'SELECT id, Data AS date, nazwa_sluzby AS service_name, godzina_rozpoczecia AS start_time,
             miejsce_rozpoczecia AS start_place, godzina_zakoczenia AS end_time,
-            miejsce_zakonczenia AS end_place, firma AS company
+            miejsce_zakonczenia AS end_place, firma AS company, liczba_pojazdow AS vehicle_count
          FROM grafik_biezacy
          WHERE id_pracownika = :user_id'
     );
@@ -289,12 +338,17 @@ try {
             'end_time' => $service['end_time'],
             'end_place' => $service['end_place'],
             'company' => $service['company'],
+            'vehicle_count' => $service['vehicle_count'] ?? null,
+            'notes' => $service['notes'] ?? null,
         ]);
     }
 
     $connection->commit();
     $imported = count($servicesToAdd);
-    if (isset($_FILES['csv_file']) || $isGaitImport || $isPdfImport) {
+    if (isset($_POST['service_type'])) {
+        $result = $hasOverlap ? 'overlap-saved' : 'wodory-saved';
+        header('Location: ' . applicationPath("pages/dodaj-sluzbe.html?result={$result}"), true, 303);
+    } elseif (isset($_FILES['csv_file']) || $isGaitImport || $isPdfImport) {
         $result = $hasOverlap ? 'overlap-saved' : 'success';
         header('Location: ' . applicationPath("pages/dodaj-sluzbe.html?result={$result}&imported={$imported}&updated={$updated}"), true, 303);
     } else {

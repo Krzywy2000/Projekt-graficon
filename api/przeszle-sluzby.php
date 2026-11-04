@@ -19,11 +19,13 @@ try {
     $statement = $connection->prepare(
         'SELECT id, Data, nazwa_sluzby, godzina_rozpoczecia, poprzednia_godzina_rozpoczecia,
             miejsce_rozpoczecia, godzina_zakoczenia, poprzednia_godzina_zakoczenia,
-            miejsce_zakonczenia, firma, numer_taborowy, uwagi_grafikowe
+            miejsce_zakonczenia, firma, numer_taborowy, liczba_pojazdow, uwagi_grafikowe
          FROM grafik_biezacy
          WHERE id_pracownika = :user_id
            AND (
                CASE
+                   WHEN liczba_pojazdow IS NOT NULL
+                       THEN TIMESTAMP(Data, godzina_zakoczenia) + INTERVAL 1 MINUTE
                    WHEN godzina_zakoczenia <= godzina_rozpoczecia
                        THEN TIMESTAMP(Data, godzina_zakoczenia) + INTERVAL 1 DAY
                    ELSE TIMESTAMP(Data, godzina_zakoczenia)

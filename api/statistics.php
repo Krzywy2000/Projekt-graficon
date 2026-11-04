@@ -92,23 +92,58 @@ try {
         }
     }
 
-    $monthlyVehicleQuery = $connection->prepare(
-        'SELECT numer_taborowy FROM grafik_biezacy
-         WHERE id_pracownika = :user_id AND Data >= :month_start AND Data < :month_end
-           AND numer_taborowy IS NOT NULL AND TRIM(numer_taborowy) <> \'\'
-         GROUP BY numer_taborowy ORDER BY COUNT(*) DESC, numer_taborowy ASC LIMIT 1'
+    $vehicleServicesQuery = $connection->prepare(
+        'SELECT Data, numer_taborowy, uwagi
+         FROM grafik_biezacy
+         WHERE id_pracownika = :user_id'
     );
-    $monthlyVehicleQuery->execute([
-        'user_id' => $_SESSION['user_id'],
-        'month_start' => $monthStart->format('Y-m-d'),
-        'month_end' => $monthEnd->format('Y-m-d'),
-    ]);
-    $monthlyVehicle = $monthlyVehicleQuery->fetchColumn() ?: '-';
+    $vehicleServicesQuery->execute(['user_id' => $_SESSION['user_id']]);
+    $vehicleCounts = [];
+    $monthlyVehicleCounts = [];
+    foreach ($vehicleServicesQuery->fetchAll(PDO::FETCH_ASSOC) as $vehicleService) {
+        $serviceVehicles = [];
+        $fleetNumber = trim((string) ($vehicleService['numer_taborowy'] ?? ''));
+        if ($fleetNumber !== '') {
+            $serviceVehicles['vehicle:' . $fleetNumber] = true;
+        }
+        preg_match_all('/#\s*(\d+)/u', (string) ($vehicleService['uwagi'] ?? ''), $matches);
+        foreach ($matches[1] as $taggedVehicle) {
+            $taggedVehicle = trim($taggedVehicle);
+            if ($taggedVehicle !== '') {
+                $serviceVehicles['vehicle:' . $taggedVehicle] = true;
+            }
+        }
+
+        foreach (array_keys($serviceVehicles) as $vehicle) {
+            $vehicleCounts[$vehicle] = ($vehicleCounts[$vehicle] ?? 0) + 1;
+            if ($vehicleService['Data'] >= $monthStart->format('Y-m-d')
+                && $vehicleService['Data'] < $monthEnd->format('Y-m-d')) {
+                $monthlyVehicleCounts[$vehicle] = ($monthlyVehicleCounts[$vehicle] ?? 0) + 1;
+            }
+        }
+    }
+    $sortVehicleCounts = static function (array $counts): array {
+        uksort($counts, static function (string $first, string $second) use ($counts): int {
+            $countComparison = $counts[$second] <=> $counts[$first];
+            return $countComparison !== 0
+                ? $countComparison
+                : strcmp((string) $first, (string) $second);
+        });
+
+        return array_map(static fn (string $vehicle): array => [
+            'vehicle' => substr($vehicle, strlen('vehicle:')),
+            'service_count' => $counts[$vehicle],
+        ], array_keys($counts));
+    };
+    $vehicleStatistics = $sortVehicleCounts($vehicleCounts);
+    $monthlyVehicleStatistics = $sortVehicleCounts($monthlyVehicleCounts);
+    $monthlyVehicle = $monthlyVehicleStatistics[0]['vehicle'] ?? '-';
 
     $monthlyCompanyQuery = $connection->prepare(
         'SELECT COALESCE(NULLIF(TRIM(firma), \'\'), \'Nieznana firma\') AS firma,
             COALESCE(SUM(TIME_TO_SEC(TIMEDIFF(godzina_zakoczenia, godzina_rozpoczecia))
-                + IF(godzina_zakoczenia < godzina_rozpoczecia, 86400, 0)), 0) AS total_seconds
+                + IF(godzina_zakoczenia < godzina_rozpoczecia, 86400, 0)), 0) AS total_seconds,
+            COALESCE(SUM(liczba_pojazdow), 0) AS vehicle_count
          FROM grafik_biezacy
          WHERE id_pracownika = :user_id AND Data >= :month_start AND Data < :month_end
          GROUP BY firma
@@ -121,24 +156,11 @@ try {
     ]);
     $monthlyCompanyHours = $monthlyCompanyQuery->fetchAll(PDO::FETCH_ASSOC);
 
-    $vehicleStatsQuery = $connection->prepare(
-        'SELECT numer_taborowy, COUNT(*) AS service_count
-         FROM grafik_biezacy
-         WHERE id_pracownika = :user_id
-           AND numer_taborowy IS NOT NULL
-           AND TRIM(numer_taborowy) <> \'\'
-         GROUP BY numer_taborowy
-         ORDER BY service_count DESC, numer_taborowy ASC'
-    );
-    $vehicleStatsQuery->execute([
-        'user_id' => $_SESSION['user_id'],
-    ]);
-    $vehicleStatistics = $vehicleStatsQuery->fetchAll(PDO::FETCH_ASSOC);
-
     $companyQuery = $connection->prepare(
         'SELECT COALESCE(NULLIF(TRIM(firma), \'\'), \'Nieznana firma\') AS firma,
             COALESCE(SUM(TIME_TO_SEC(TIMEDIFF(godzina_zakoczenia, godzina_rozpoczecia))
-                + IF(godzina_zakoczenia < godzina_rozpoczecia, 86400, 0)), 0) AS total_seconds
+                + IF(godzina_zakoczenia < godzina_rozpoczecia, 86400, 0)), 0) AS total_seconds,
+            COALESCE(SUM(liczba_pojazdow), 0) AS vehicle_count
          FROM grafik_biezacy
          WHERE id_pracownika = :user_id
          GROUP BY firma
@@ -147,10 +169,45 @@ try {
     $companyQuery->execute(['user_id' => $_SESSION['user_id']]);
     $companyHours = $companyQuery->fetchAll(PDO::FETCH_ASSOC);
 
-    $formatCompanyHours = static fn (array $rows): array => array_map(static fn (array $row): array => [
-        'company' => $row['firma'],
-        'seconds' => (int) $row['total_seconds'],
-    ], $rows);
+    $companyRatesQuery = $connection->prepare(
+        'SELECT company, employment_pay_rate FROM user_employments WHERE user_id = :user_id'
+    );
+    $companyRatesQuery->execute(['user_id' => $_SESSION['user_id']]);
+    $companyRates = [];
+    $normalizeCompany = static function (string $company): string {
+        $company = trim($company);
+        if (function_exists('mb_strtolower')) {
+            return mb_strtolower($company, 'UTF-8');
+        }
+        return strtr(strtolower($company), ['Ó' => 'ó']);
+    };
+    foreach ($companyRatesQuery->fetchAll(PDO::FETCH_ASSOC) as $companyRate) {
+        $companyKey = $normalizeCompany($companyRate['company']);
+        $companyRates[$companyKey] = $companyRate['employment_pay_rate'] === null
+            ? null
+            : (float) $companyRate['employment_pay_rate'];
+    }
+
+    $formatCompanyHours = static function (array $rows) use ($companyRates, $normalizeCompany): array {
+        return array_map(static function (array $row) use ($companyRates, $normalizeCompany): array {
+            $company = $row['firma'];
+            $companyKey = $normalizeCompany($company);
+            $rate = $companyRates[$companyKey] ?? null;
+            $isWrobel = $companyKey === 'wróbel';
+            $quantity = $isWrobel
+                ? (int) $row['vehicle_count']
+                : (int) $row['total_seconds'] / 3600;
+
+            return [
+                'company' => $company,
+                'seconds' => (int) $row['total_seconds'],
+                'vehicle_count' => (int) $row['vehicle_count'],
+                'rate' => $rate,
+                'rate_unit' => $isWrobel ? 'wóz' : 'godz.',
+                'amount' => $rate === null ? null : round($quantity * $rate, 2),
+            ];
+        }, $rows);
+    };
 
     $today = new DateTimeImmutable('today', new DateTimeZone('Europe/Warsaw'));
     $todayValue = $today->format('Y-m-d');
@@ -174,18 +231,7 @@ try {
         }
     }
 
-        $vehicleQuery = $connection->prepare(
-                'SELECT numer_taborowy
-                 FROM grafik_biezacy
-                 WHERE id_pracownika = :user_id
-                     AND numer_taborowy IS NOT NULL
-                     AND TRIM(numer_taborowy) <> \'\'
-                 GROUP BY numer_taborowy
-                 ORDER BY COUNT(*) DESC, numer_taborowy ASC
-                 LIMIT 1'
-        );
-        $vehicleQuery->execute(['user_id' => $_SESSION['user_id']]);
-        $mostDrivenVehicle = $vehicleQuery->fetchColumn() ?: '-';
+    $mostDrivenVehicle = $vehicleStatistics[0]['vehicle'] ?? '-';
 
     echo json_encode([
         'total_hours' => intdiv($totalSeconds, 3600) . ' godzin ' . intdiv($totalSeconds % 3600, 60) . ' minut',
@@ -195,10 +241,7 @@ try {
         'latest_end' => $statistics['latest_end'] ? substr($statistics['latest_end'], 0, 5) : '-',
         'nearest_day_off' => $nearestDayOff ?? '-',
         'most_driven_vehicle' => $mostDrivenVehicle,
-        'vehicle_statistics' => array_map(static fn (array $row): array => [
-            'vehicle' => $row['numer_taborowy'],
-            'service_count' => (int) $row['service_count'],
-        ], $vehicleStatistics),
+        'vehicle_statistics' => $vehicleStatistics,
         'company_hours' => $formatCompanyHours($companyHours),
         'monthly' => [
             'total_hours' => intdiv($monthlySeconds, 3600) . ' godzin ' . intdiv($monthlySeconds % 3600, 60) . ' minut',
@@ -209,10 +252,7 @@ try {
             'nearest_day_off' => $nearestDayOff ?? '-',
             'most_driven_vehicle' => $monthlyVehicle,
             'company_hours' => $formatCompanyHours($monthlyCompanyHours),
-            'vehicle_statistics' => array_map(static fn (array $row): array => [
-                'vehicle' => $row['numer_taborowy'],
-                'service_count' => (int) $row['service_count'],
-            ], $vehicleStatistics),
+            'vehicle_statistics' => $monthlyVehicleStatistics,
         ],
     ], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
 } catch (Throwable $exception) {

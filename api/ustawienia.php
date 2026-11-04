@@ -55,7 +55,7 @@ try {
         }
 
         $employments = $connection->prepare(
-            'SELECT id, company, contract_type, employment_rate
+            'SELECT id, company, contract_type, employment_rate, employment_pay_rate
              FROM user_employments
              WHERE user_id = :user_id
              ORDER BY company'
@@ -119,6 +119,21 @@ try {
         exit;
     }
 
+    $employmentPayRates = [];
+    foreach ($_POST['employment_company'] ?? [] as $index => $company) {
+        $payRate = trim((string) ($_POST['employment_pay_rate'][$index] ?? ''));
+        if ($payRate === '') {
+            $employmentPayRates[$index] = null;
+            continue;
+        }
+        $normalizedPayRate = str_replace(',', '.', $payRate);
+        if (!preg_match('/^\d{1,8}(?:\.\d{1,2})?$/', $normalizedPayRate)) {
+            header('Location: ' . applicationPath('pages/ustawienia.html?result=error'), true, 303);
+            exit;
+        }
+        $employmentPayRates[$index] = number_format((float) $normalizedPayRate, 2, '.', '');
+    }
+
     // Wyłączenie zapamiętywania danych GAiT natychmiast usuwa już zapisane dane logowania.
     $clearGaitCredentials = $gaitRememberCredentials === 'no' ? ', gait_login = NULL, gait_password = NULL' : '';
 
@@ -167,8 +182,8 @@ try {
     $connection->prepare('DELETE FROM user_employments WHERE user_id = :user_id')
         ->execute(['user_id' => $_SESSION['user_id']]);
     $employmentInsert = $connection->prepare(
-        'INSERT INTO user_employments (user_id, company, contract_type, employment_rate)
-         VALUES (:user_id, :company, :contract_type, :employment_rate)'
+        'INSERT INTO user_employments (user_id, company, contract_type, employment_rate, employment_pay_rate)
+         VALUES (:user_id, :company, :contract_type, :employment_rate, :employment_pay_rate)'
     );
     foreach ($_POST['employment_company'] ?? [] as $index => $company) {
         $company = trim((string) $company);
@@ -213,6 +228,7 @@ try {
             'company' => $company,
             'contract_type' => $contractType,
             'employment_rate' => $employmentRate,
+            'employment_pay_rate' => $employmentPayRates[$index] ?? null,
         ]);
     }
 

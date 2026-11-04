@@ -75,7 +75,7 @@
                             <div class="col-12">
                                 <hr class="border-secondary">
                                 <h2 class="h5">Firmy zatrudniające</h2>
-                                <div class="form-text mb-3">Dodaj firmy, w których pracujesz, wraz z rodzajem umowy.</div>
+                                <div class="form-text mb-3">Dodaj firmy, rodzaj umowy i stawkę. Stawka jest godzinowa, a dla Wróbla — za jeden wóz.</div>
                             </div>
                             <div class="col-12">
                                 <div id="employments-list" class="d-flex flex-column gap-2 mb-3"></div>
@@ -110,7 +110,7 @@
                 </div>
             </section>
         </main>
-        <footer class="bg-dark text-white py-3"><div class="container"><p class="text-white-50 small text-center mb-0">&copy; 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.05</p></div></footer>
+        <footer class="bg-dark text-white py-3"><div class="container"><p class="text-white-50 small text-center mb-0">&copy; 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.06</p></div></footer>
         <script>
             const form = document.querySelector('form');
             const message = document.getElementById('settings-message');
@@ -123,6 +123,8 @@
                 const rowIndex = employmentRowCounter++;
                 const row = document.createElement('div');
                 row.className = 'row g-2 align-items-end';
+                const isWrobel = (company) => company.trim().toLocaleLowerCase('pl-PL') === 'wróbel';
+                const wrobelEmployment = isWrobel(String(employment.company ?? ''));
                 const rateValue = employment.employment_rate ?? null;
                 const isCustomRate = rateValue !== null
                     && ![1, 0.875, 0.75, 0.625, 0.5, 0.375, 0.25, 0.125].includes(Number(rateValue));
@@ -141,14 +143,14 @@
                         <label class="form-label small mb-1">Firma</label>
                         <input type="text" class="form-control form-control-sm" name="employment_company[${rowIndex}]" value="${employment.company ?? ''}" placeholder="Nazwa firmy" required>
                     </div>
-                    <div class="col-6 col-md-3">
+                    <div class="col-6 col-md-2">
                         <label class="form-label small mb-1">Rodzaj umowy</label>
                         <select class="form-select form-select-sm employment-contract" name="employment_contract_type[${rowIndex}]">
                             <option value="umowa_zlecenie" ${employment.contract_type === 'umowa_zlecenie' ? 'selected' : ''}>Umowa zlecenie</option>
                             <option value="umowa_o_prace" ${employment.contract_type === 'umowa_o_prace' ? 'selected' : ''}>Umowa o pracę</option>
                         </select>
                     </div>
-                    <div class="col-6 col-md-3 employment-rate-wrapper" ${employment.contract_type !== 'umowa_o_prace' ? 'style="display:none"' : ''}>
+                    <div class="col-6 col-md-2 employment-rate-wrapper" ${employment.contract_type !== 'umowa_o_prace' ? 'style="display:none"' : ''}>
                         <label class="form-label small mb-1">Wymiar etatu</label>
                         <select class="form-select form-select-sm employment-rate-select" name="employment_rate[${rowIndex}]">
                             <option value="1" ${rateValue == 1 ? 'selected' : ''}>Pełny etat</option>
@@ -163,11 +165,20 @@
                         </select>
                         <input type="text" class="form-control form-control-sm employment-rate-custom mt-1 ${isCustomRate ? '' : 'd-none'}" name="employment_rate_custom[${rowIndex}]" value="${customRateDisplay}" placeholder="np. 1/16" pattern="[0-9]+\/[0-9]+" title="Wpisz ułamek, np. 1/16" ${employment.contract_type !== 'umowa_o_prace' ? 'disabled' : ''}>
                     </div>
+                    <div class="col-12 col-md-2">
+                        <label class="form-label small mb-1 employment-pay-rate-label" for="employment-pay-rate-${rowIndex}">${wrobelEmployment ? 'Stawka za wóz (zł)' : 'Stawka za godzinę (zł)'}</label>
+                        <input type="number" class="form-control form-control-sm" id="employment-pay-rate-${rowIndex}" name="employment_pay_rate[${rowIndex}]" value="${employment.employment_pay_rate ?? ''}" min="0" max="99999999.99" step="0.01" inputmode="decimal" placeholder="np. 35,00">
+                    </div>
                     <div class="col-12 col-md-2 d-grid">
                         <button type="button" class="btn btn-outline-danger btn-sm remove-employment">Usuń</button>
                     </div>
                 `;
                 row.querySelector('.remove-employment').addEventListener('click', () => row.remove());
+                row.querySelector('[name="employment_company[' + rowIndex + ']"]').addEventListener('input', (event) => {
+                    row.querySelector('.employment-pay-rate-label').textContent = isWrobel(event.target.value)
+                        ? 'Stawka za wóz (zł)'
+                        : 'Stawka za godzinę (zł)';
+                });
                 row.querySelector('.employment-contract').addEventListener('change', (event) => {
                     const wrapper = row.querySelector('.employment-rate-wrapper');
                     const customInput = row.querySelector('.employment-rate-custom');
@@ -231,6 +242,7 @@
                 message.textContent = 'Nie udało się zapisać ustawień.';
             }
         </script>
+        <script src="../assets/navigation.js"></script>
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     </body>
 </html>

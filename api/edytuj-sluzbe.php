@@ -27,7 +27,7 @@ try {
         $statement = $connection->prepare(
             'SELECT Data, nazwa_sluzby, godzina_rozpoczecia, miejsce_rozpoczecia,
                     godzina_zakoczenia, poprzednia_godzina_rozpoczecia, poprzednia_godzina_zakoczenia,
-                    miejsce_zakonczenia, firma, numer_taborowy, uwagi, uwagi_grafikowe,
+                    miejsce_zakonczenia, firma, numer_taborowy, liczba_pojazdow, uwagi, uwagi_grafikowe,
                     gait_ostatnia_aktualizacja, gait_nieaktualna
              FROM grafik_biezacy
              WHERE id = :id AND id_pracownika = :user_id
@@ -76,14 +76,9 @@ try {
     }
 
     $serviceStart = new DateTime("{$date} {$startTime}");
-    $serviceEnd = new DateTime("{$date} {$endTime}");
-    if ($serviceEnd <= $serviceStart) {
-        $serviceEnd->modify('+1 day');
-    }
-
     $currentStatement = $connection->prepare(
-        'SELECT godzina_rozpoczecia, godzina_zakoczenia, poprzednia_godzina_rozpoczecia,
-                poprzednia_godzina_zakoczenia
+        'SELECT godzina_rozpoczecia, godzina_zakoczenia, liczba_pojazdow,
+                poprzednia_godzina_rozpoczecia, poprzednia_godzina_zakoczenia
          FROM grafik_biezacy WHERE id = :id AND id_pracownika = :user_id LIMIT 1'
     );
     $currentStatement->execute(['id' => $id, 'user_id' => $_SESSION['user_id']]);
@@ -92,6 +87,31 @@ try {
         header('Location: ' . applicationPath("pages/edytuj-sluzbe.html?id={$id}&result=error"), true, 303);
         exit;
     }
+    $vehicleCount = null;
+    if ($currentService['liczba_pojazdow'] !== null) {
+        $vehicleCount = filter_var(
+            $_POST['vehicle_count'] ?? null,
+            FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1, 'max_range' => 9999]]
+        );
+        if ($vehicleCount === false) {
+            header('Location: ' . applicationPath("pages/edytuj-sluzbe.html?id={$id}&result=error"), true, 303);
+            exit;
+        }
+        $serviceName = 'Wodory';
+        $endTime = $startTime;
+        $startPlace = '-';
+        $endPlace = '-';
+        $company = 'Wróbel';
+    }
+
+    $serviceEnd = new DateTime("{$date} {$endTime}");
+    if ($vehicleCount !== null) {
+        $serviceEnd->modify('+1 minute');
+    } elseif ($serviceEnd <= $serviceStart) {
+        $serviceEnd->modify('+1 day');
+    }
+
     $previousStart = $currentService['godzina_rozpoczecia'] !== "{$startTime}:00"
         ? $currentService['godzina_rozpoczecia']
         : $currentService['poprzednia_godzina_rozpoczecia'];
@@ -100,7 +120,7 @@ try {
         : $currentService['poprzednia_godzina_zakoczenia'];
 
     $existingStatement = $connection->prepare(
-        'SELECT Data, godzina_rozpoczecia, godzina_zakoczenia
+        'SELECT Data, godzina_rozpoczecia, godzina_zakoczenia, liczba_pojazdow
          FROM grafik_biezacy
          WHERE id_pracownika = :user_id AND id <> :id'
     );
@@ -109,7 +129,9 @@ try {
     while ($existing = $existingStatement->fetch()) {
         $existingStart = new DateTime("{$existing['Data']} {$existing['godzina_rozpoczecia']}");
         $existingEnd = new DateTime("{$existing['Data']} {$existing['godzina_zakoczenia']}");
-        if ($existingEnd <= $existingStart) {
+        if ($existing['liczba_pojazdow'] !== null) {
+            $existingEnd->modify('+1 minute');
+        } elseif ($existingEnd <= $existingStart) {
             $existingEnd->modify('+1 day');
         }
 
@@ -124,7 +146,7 @@ try {
          SET Data = :date, nazwa_sluzby = :service_name, godzina_rozpoczecia = :start_time,
              miejsce_rozpoczecia = :start_place, godzina_zakoczenia = :end_time,
              miejsce_zakonczenia = :end_place, firma = :company, numer_taborowy = :fleet_number,
-             uwagi = :notes, poprzednia_godzina_rozpoczecia = :previous_start,
+             liczba_pojazdow = :vehicle_count, uwagi = :notes, poprzednia_godzina_rozpoczecia = :previous_start,
              poprzednia_godzina_zakoczenia = :previous_end
          WHERE id = :id AND id_pracownika = :user_id'
     );
@@ -137,6 +159,7 @@ try {
         'end_place' => $endPlace,
         'company' => $company,
         'fleet_number' => $fleetNumber,
+        'vehicle_count' => $vehicleCount,
         'notes' => $notes,
         'previous_start' => $previousStart,
         'previous_end' => $previousEnd,
