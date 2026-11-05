@@ -212,6 +212,32 @@ function ensureApplicationDataTables(PDO $connection): void
     if (!in_array('employment_pay_rate', $employmentColumns, true)) {
         $connection->exec('ALTER TABLE user_employments ADD COLUMN employment_pay_rate DECIMAL(10,2) NULL AFTER employment_rate');
     }
+    $employmentRateType = $connection->query("SHOW COLUMNS FROM user_employments LIKE 'employment_rate'")->fetch();
+    if (is_array($employmentRateType) && stripos((string) $employmentRateType['Type'], 'decimal(3,2)') === 0) {
+        $connection->exec('ALTER TABLE user_employments MODIFY employment_rate DECIMAL(5,4) NULL');
+    }
+
+    $connection->exec(
+        'CREATE TABLE IF NOT EXISTS grafik_projekt_sluzby (
+            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+            user_id BIGINT UNSIGNED NOT NULL,
+            project_month CHAR(7) NOT NULL,
+            service_date DATE NOT NULL,
+            company VARCHAR(255) NOT NULL,
+            start_time TIME NOT NULL,
+            end_time TIME NOT NULL,
+            note VARCHAR(255) NOT NULL DEFAULT \'\',
+            remarks VARCHAR(500) NOT NULL DEFAULT \'\',
+            created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (id),
+            KEY idx_project_user_month (user_id, project_month)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
+    );
+    $projectColumns = $connection->query('SHOW COLUMNS FROM grafik_projekt_sluzby')->fetchAll(PDO::FETCH_COLUMN);
+    if (!in_array('remarks', $projectColumns, true)) {
+        $connection->exec('ALTER TABLE grafik_projekt_sluzby ADD COLUMN remarks VARCHAR(500) NOT NULL DEFAULT \'\' AFTER note');
+    }
+    $connection->exec('DROP TABLE IF EXISTS grafik_projekt_uwagi');
 
     $ensured = true;
 }

@@ -370,12 +370,12 @@
                                 </button>
                                 <div class="collapse navbar-collapse" id="previewNavigation">
                                     <ul class="navbar-nav ms-auto mb-2 mb-lg-0" role="tablist" aria-label="Widoki aplikacji">
-                                        <li class="nav-item"><button class="nav-link active" id="preview-tab-home" type="button" role="tab" aria-selected="true" aria-controls="preview-home" data-preview-target="preview-home">Strona główna</button></li>
-                                        <li class="nav-item"><button class="nav-link" id="preview-tab-schedule" type="button" role="tab" aria-selected="false" aria-controls="preview-schedule" data-preview-target="preview-schedule">Grafik</button></li>
-                                        <li class="nav-item"><button class="nav-link" id="preview-tab-add" type="button" role="tab" aria-selected="false" aria-controls="preview-add" data-preview-target="preview-add">Dodaj służbę</button></li>
-                                        <li class="nav-item"><button class="nav-link" id="preview-tab-stats" type="button" role="tab" aria-selected="false" aria-controls="preview-stats" data-preview-target="preview-stats">Statystyki</button></li>
-                                        <li class="nav-item"><button class="nav-link" id="preview-tab-vehicles" type="button" role="tab" aria-selected="false" aria-controls="preview-vehicles" data-preview-target="preview-vehicles">Baza pojazdów</button></li>
-                                        <li class="nav-item"><button class="nav-link" id="preview-tab-settings" type="button" role="tab" aria-selected="false" aria-controls="preview-settings" data-preview-target="preview-settings">Ustawienia</button></li>
+                                        <li class="nav-item"><button class="nav-link active" id="preview-tab-home" type="button" role="tab" aria-selected="true" aria-controls="preview-home" tabindex="0" data-preview-target="preview-home">Strona główna</button></li>
+                                        <li class="nav-item"><button class="nav-link" id="preview-tab-schedule" type="button" role="tab" aria-selected="false" aria-controls="preview-schedule" tabindex="-1" data-preview-target="preview-schedule">Grafik</button></li>
+                                        <li class="nav-item"><button class="nav-link" id="preview-tab-add" type="button" role="tab" aria-selected="false" aria-controls="preview-add" tabindex="-1" data-preview-target="preview-add">Dodaj służbę</button></li>
+                                        <li class="nav-item"><button class="nav-link" id="preview-tab-stats" type="button" role="tab" aria-selected="false" aria-controls="preview-stats" tabindex="-1" data-preview-target="preview-stats">Statystyki</button></li>
+                                        <li class="nav-item"><button class="nav-link" id="preview-tab-vehicles" type="button" role="tab" aria-selected="false" aria-controls="preview-vehicles" tabindex="-1" data-preview-target="preview-vehicles">Baza pojazdów</button></li>
+                                        <li class="nav-item"><button class="nav-link" id="preview-tab-settings" type="button" role="tab" aria-selected="false" aria-controls="preview-settings" tabindex="-1" data-preview-target="preview-settings">Ustawienia</button></li>
                                     </ul>
                                 </div>
                             </div>
@@ -385,7 +385,7 @@
                             <section class="promo-preview-panel" id="preview-home" role="tabpanel" aria-labelledby="preview-tab-home">
                                 <div class="container py-3">
                                     <div class="welcome-header">
-                                        <h1 class="mb-0">Witaj, Aleksander</h1>
+                                        <h2 class="mb-0">Witaj, Aleksander</h2>
                                     </div>
                                     <div class="row g-4">
                                         <div class="col-12">
@@ -478,7 +478,7 @@
                                     </div>
                                     <section class="card bg-body border-secondary shadow-lg">
                                         <div class="card-body p-4">
-                                            <h1 class="h3 mb-1">Grafik</h1>
+                                            <h2 class="h3 mb-1">Grafik</h2>
                                             <p class="text-body-secondary mb-4">Wszystkie służby przypisane do Twojego konta.</p>
                                             <div class="table-responsive"><table class="table table-dark table-striped table-hover align-middle mb-0">
                                                 <thead><tr><th></th><th>Data</th><th>Nazwa służby</th><th>Liczba pojazdów</th><th>Uwaga grafikowa</th><th>Godzina rozpoczęcia</th><th>Miejsce rozpoczęcia</th><th>Godzina zakończenia</th><th>Miejsce zakończenia</th><th>Firma</th><th>Akcje</th></tr></thead>
@@ -494,24 +494,24 @@
                                 <div class="container py-3">
                                     <section class="card bg-body border-secondary shadow-lg mx-auto" style="max-width: 900px;">
                                         <div class="card-body p-4 p-md-5">
-                                            <div class="mb-4"><h1 class="h3">Dodaj służbę</h1><p class="text-body-secondary mb-0">Wprowadź dane nowej służby do swojego grafiku.</p></div>
+                                            <div class="mb-4"><h2 class="h3">Dodaj służbę</h2><p class="text-body-secondary mb-0">Wprowadź dane nowej służby do swojego grafiku.</p></div>
                                             <form>
                                                 <div class="row g-3">
-                                                    <div class="col-12 col-md-4"><label class="form-label">Data</label><input type="date" class="form-control" value="2026-11-12"></div>
-                                                    <div class="col-12 col-md-8"><label class="form-label">Nazwa służby</label><input type="text" class="form-control" value="186/02/B"></div>
-                                                    <div class="col-12 col-md-6"><label class="form-label">Godzina rozpoczęcia</label><input type="time" class="form-control" value="13:18"></div>
-                                                    <div class="col-12 col-md-6"><label class="form-label">Godzina zakończenia</label><input type="time" class="form-control" value="22:44"></div>
-                                                    <div class="col-12 col-md-6"><label class="form-label">Miejsce rozpoczęcia</label><input type="text" class="form-control" value="Jana z Kolna"></div>
-                                                    <div class="col-12 col-md-6"><label class="form-label">Miejsce zakończenia</label><input type="text" class="form-control" value="Baza Hallera"></div>
-                                                    <div class="col-12"><label class="form-label">Firma</label><select class="form-select"><option>Wybierz firmę z ustawień lub wpisz własną</option><option>GAiT</option></select><input type="text" class="form-control mt-2" aria-label="Nazwa firmy"></div>
+                                                    <div class="col-12 col-md-4"><label class="form-label">Data</label><input type="date" class="form-control" aria-label="Data" value="2026-11-12"></div>
+                                                    <div class="col-12 col-md-8"><label class="form-label">Nazwa służby</label><input type="text" class="form-control" aria-label="Nazwa służby" value="186/02/B"></div>
+                                                    <div class="col-12 col-md-6"><label class="form-label">Godzina rozpoczęcia</label><input type="time" class="form-control" aria-label="Godzina rozpoczęcia" value="13:18"></div>
+                                                    <div class="col-12 col-md-6"><label class="form-label">Godzina zakończenia</label><input type="time" class="form-control" aria-label="Godzina zakończenia" value="22:44"></div>
+                                                    <div class="col-12 col-md-6"><label class="form-label">Miejsce rozpoczęcia</label><input type="text" class="form-control" aria-label="Miejsce rozpoczęcia" value="Jana z Kolna"></div>
+                                                    <div class="col-12 col-md-6"><label class="form-label">Miejsce zakończenia</label><input type="text" class="form-control" aria-label="Miejsce zakończenia" value="Baza Hallera"></div>
+                                                    <div class="col-12"><label class="form-label">Firma</label><select class="form-select" aria-label="Firma z listy"><option>Wybierz firmę z ustawień lub wpisz własną</option><option>GAiT</option></select><input type="text" class="form-control mt-2" aria-label="Nazwa własnej firmy"></div>
                                                     <div class="col-12 d-flex justify-content-end gap-2 pt-3"><button class="btn btn-outline-light" type="button">Anuluj</button><button class="btn btn-primary" type="button">Zapisz służbę</button></div>
                                                 </div>
                                             </form>
                                             <hr class="border-secondary my-5">
                                             <div class="mb-3"><h2 class="h5">Import z podziałów GAiT</h2><p class="text-body-secondary mb-0">Pobierz dane służby z podziałów GAiT. Hasło nie jest zapisywane w aplikacji.</p></div>
                                             <div class="row g-3 align-items-end">
-                                                <div class="col-12 col-md-5"><label class="form-label">Użytkownik GAiT</label><input type="text" class="form-control" placeholder="Login"></div>
-                                                <div class="col-12 col-md-5"><label class="form-label">Hasło GAiT</label><input type="password" class="form-control" placeholder="Hasło"></div>
+                                                <div class="col-12 col-md-5"><label class="form-label">Użytkownik GAiT</label><input type="text" class="form-control" aria-label="Użytkownik GAiT" placeholder="Login"></div>
+                                                <div class="col-12 col-md-5"><label class="form-label">Hasło GAiT</label><input type="password" class="form-control" aria-label="Hasło GAiT" placeholder="Hasło"></div>
                                                 <div class="col-12 col-md-2"><div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="preview-remember-gait"><label class="form-check-label" for="preview-remember-gait">Zapamiętaj</label></div><button type="button" class="btn btn-outline-info w-100">Pobierz</button></div>
                                             </div>
                                         </div>
@@ -523,7 +523,7 @@
                                 <div class="container py-3">
                                     <div class="row g-4">
                                         <div class="col-12 col-lg-6"><section class="card h-100 bg-body border-secondary shadow-lg"><div class="card-body p-4">
-                                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4"><h1 class="h3 mb-0">Statystyki miesiąca</h1><input type="month" class="form-control w-auto" value="2026-11" aria-label="Wybierz miesiąc"></div>
+                                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4"><h2 class="h3 mb-0">Statystyki miesiąca</h2><input type="month" class="form-control w-auto" value="2026-11" aria-label="Wybierz miesiąc"></div>
                                             <div class="table-responsive"><table class="table table-dark table-striped table-hover align-middle mb-0"><tbody>
                                                 <tr><th>Liczba godzin łącznie</th><td>84 godz. 30 min</td></tr><tr><th>Liczba dni pracujących</th><td>12 dni</td></tr><tr><th>Liczba dni wolnych</th><td>18 dni</td></tr><tr><th>Najwcześniejsza godzina rozpoczęcia</th><td>03:55</td></tr><tr><th>Najpóźniejsza godzina zakończenia</th><td>22:44</td></tr><tr><th>Najbliższy dzień wolny</th><td>08.11.2026</td></tr><tr><th>Najczęściej prowadzony pojazd</th><td>1234</td></tr>
                                             </tbody></table></div>
@@ -546,8 +546,8 @@
                             <section class="promo-preview-panel" id="preview-vehicles" role="tabpanel" aria-labelledby="preview-tab-vehicles" hidden>
                                 <div class="container py-3">
                                     <section class="card bg-body border-secondary shadow-lg"><div class="card-body p-4 p-md-5">
-                                        <h1 class="h3 mb-1">Baza pojazdów</h1><p class="text-body-secondary mb-4">Autobusy z oficjalnej bazy pojazdów ZTM w Gdańsku.</p>
-                                        <div class="row g-3 align-items-end mb-3"><div class="col-12 col-md-6"><label class="form-label">Numer taborowy</label><input type="search" class="form-control" placeholder="Wpisz numer pojazdu..." value="1234"></div><div class="col-12 col-md-6"><label class="form-label">Operator</label><select class="form-select"><option>Wszyscy operatorzy</option><option>GAiT</option></select></div></div>
+                                        <h2 class="h3 mb-1">Baza pojazdów</h2><p class="text-body-secondary mb-4">Autobusy z oficjalnej bazy pojazdów ZTM w Gdańsku.</p>
+                                        <div class="row g-3 align-items-end mb-3"><div class="col-12 col-md-6"><label class="form-label">Numer taborowy</label><input type="search" class="form-control" aria-label="Numer taborowy" placeholder="Wpisz numer pojazdu..." value="1234"></div><div class="col-12 col-md-6"><label class="form-label">Operator</label><select class="form-select" aria-label="Operator"><option>Wszyscy operatorzy</option><option>GAiT</option></select></div></div>
                                         <p class="small text-body-secondary">Baza pojazdów · zsynchronizowano z ZTM</p>
                                         <div class="table-responsive"><table class="table table-dark table-striped align-middle mb-0"><thead><tr><th>Numer taborowy</th><th>Operator</th><th>Charakterystyka</th><th>Marka i model</th><th>Rok produkcji</th><th class="text-end">Akcja</th></tr></thead><tbody><tr><td>1234</td><td>GAiT</td><td>Autobus miejski, niskopodłogowy</td><td>Solaris Urbino 12</td><td>2019</td><td class="text-end"><button class="btn btn-outline-info btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#preview-vehicle-modal">Szczegóły</button></td></tr><tr><td>1235</td><td>GAiT</td><td>Autobus miejski, niskopodłogowy</td><td>Solaris Urbino 12</td><td>2019</td><td class="text-end"><button class="btn btn-outline-info btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#preview-vehicle-modal">Szczegóły</button></td></tr></tbody></table></div>
                                     </div></section>
@@ -557,26 +557,26 @@
                             <section class="promo-preview-panel" id="preview-settings" role="tabpanel" aria-labelledby="preview-tab-settings" hidden>
                                 <div class="container py-3">
                                     <section class="card bg-body border-secondary shadow-lg mx-auto" style="max-width: 900px;"><div class="card-body p-4 p-md-5">
-                                        <h1 class="h3 mb-1">Ustawienia użytkownika</h1><p class="text-body-secondary mb-4">Zarządzaj danymi konta i zgodą na udostępnianie służb.</p>
+                                        <h2 class="h3 mb-1">Ustawienia użytkownika</h2><p class="text-body-secondary mb-4">Zarządzaj danymi konta i zgodą na udostępnianie służb.</p>
                                         <div class="row g-3">
-                                            <div class="col-12 col-md-6"><label class="form-label">Imię</label><input class="form-control" value="Aleksander"></div><div class="col-12 col-md-6"><label class="form-label">Nazwisko</label><input class="form-control" value="Nowak"></div>
-                                            <div class="col-12"><label class="form-label">Login</label><input class="form-control" value="aleksander.nowak"></div><div class="col-12"><label class="form-label">Adres e-mail</label><input class="form-control" value="aleksander@example.com"><div class="form-text">Adres e-mail jest używany między innymi do resetowania hasła.</div></div>
+                                            <div class="col-12 col-md-6"><label class="form-label">Imię</label><input class="form-control" aria-label="Imię" value="Aleksander"></div><div class="col-12 col-md-6"><label class="form-label">Nazwisko</label><input class="form-control" aria-label="Nazwisko" value="Nowak"></div>
+                                            <div class="col-12"><label class="form-label">Login</label><input class="form-control" aria-label="Login" value="aleksander.nowak"></div><div class="col-12"><label class="form-label">Adres e-mail</label><input class="form-control" aria-label="Adres e-mail" value="aleksander@example.com"><div class="form-text">Adres e-mail jest używany między innymi do resetowania hasła.</div></div>
                                             <div class="col-12"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="preview-share"><label class="form-check-label" for="preview-share">Udostępniaj moje najbliższe służby innym użytkownikom</label></div><div class="form-text">Możesz w każdej chwili udzielić lub odebrać tę zgodę.</div></div>
-                                            <div class="col-12"><label class="form-label">Pojazd domyślny</label><select class="form-select"><option>1234 · Solaris Urbino 12</option></select><div class="form-text">Pojazd zostanie oznaczony w jego szczegółach jako przypisany do Ciebie.</div></div>
+                                            <div class="col-12"><label class="form-label">Pojazd domyślny</label><select class="form-select" aria-label="Pojazd domyślny"><option>1234 · Solaris Urbino 12</option></select><div class="form-text">Pojazd zostanie oznaczony w jego szczegółach jako przypisany do Ciebie.</div></div>
                                             <div class="col-12"><hr class="border-secondary"><h2 class="h5">Firmy zatrudniające</h2><div class="form-text mb-3">Dodaj firmy, rodzaj umowy i stawkę godzinową lub za pojazd.</div></div>
                                             <div class="col-12"><div class="row g-2 align-items-end mb-2">
-                                                <div class="col-12 col-md-4"><label class="form-label small mb-1">Firma</label><input class="form-control form-control-sm" value="GAiT"></div>
-                                                <div class="col-6 col-md-2"><label class="form-label small mb-1">Rodzaj umowy</label><select class="form-select form-select-sm"><option>Umowa o pracę</option><option>Umowa zlecenie</option></select></div>
-                                                <div class="col-6 col-md-2"><label class="form-label small mb-1">Wymiar etatu</label><select class="form-select form-select-sm"><option>Pełny etat</option><option>¾ etatu</option></select></div>
-                                                <div class="col-12 col-md-2"><label class="form-label small mb-1">Stawka za godzinę (zł)</label><input type="number" class="form-control form-control-sm" value="38.00"></div>
-                                                <div class="col-12 col-md-2 d-grid"><button class="btn btn-outline-danger btn-sm" type="button">Usuń</button></div>
+                                                <div class="col-12 col-md-4"><label class="form-label small mb-1">Firma</label><input class="form-control form-control-sm" aria-label="Firma, pierwszy wiersz zatrudnienia" value="GAiT"></div>
+                                                <div class="col-6 col-md-2"><label class="form-label small mb-1">Rodzaj umowy</label><select class="form-select form-select-sm" aria-label="Rodzaj umowy, pierwszy wiersz zatrudnienia"><option>Umowa o pracę</option><option>Umowa zlecenie</option></select></div>
+                                                <div class="col-6 col-md-2"><label class="form-label small mb-1">Wymiar etatu</label><select class="form-select form-select-sm" aria-label="Wymiar etatu, pierwszy wiersz zatrudnienia"><option>Pełny etat</option><option>¾ etatu</option></select></div>
+                                                <div class="col-12 col-md-2"><label class="form-label small mb-1">Stawka za godzinę (zł)</label><input type="number" class="form-control form-control-sm" aria-label="Stawka za godzinę, pierwszy wiersz zatrudnienia" value="38.00"></div>
+                                                <div class="col-12 col-md-2 d-grid"><button class="btn btn-outline-danger btn-sm" type="button" aria-label="Usuń pierwszy wiersz zatrudnienia">Usuń</button></div>
                                             </div>
                                             <div class="row g-2 align-items-end mb-3">
-                                                <div class="col-12 col-md-4"><label class="form-label small mb-1">Firma</label><input class="form-control form-control-sm" value="Przewoźnik B"></div>
-                                                <div class="col-6 col-md-2"><label class="form-label small mb-1">Rodzaj umowy</label><select class="form-select form-select-sm"><option>Umowa zlecenie</option><option>Umowa o pracę</option></select></div>
-                                                <div class="col-6 col-md-2"><label class="form-label small mb-1">Wymiar etatu</label><select class="form-select form-select-sm"><option>—</option></select></div>
-                                                <div class="col-12 col-md-2"><label class="form-label small mb-1">Stawka za pojazd (zł)</label><input type="number" class="form-control form-control-sm" value="120.00"></div>
-                                                <div class="col-12 col-md-2 d-grid"><button class="btn btn-outline-danger btn-sm" type="button">Usuń</button></div>
+                                                <div class="col-12 col-md-4"><label class="form-label small mb-1">Firma</label><input class="form-control form-control-sm" aria-label="Firma, drugi wiersz zatrudnienia" value="Przewoźnik B"></div>
+                                                <div class="col-6 col-md-2"><label class="form-label small mb-1">Rodzaj umowy</label><select class="form-select form-select-sm" aria-label="Rodzaj umowy, drugi wiersz zatrudnienia"><option>Umowa zlecenie</option><option>Umowa o pracę</option></select></div>
+                                                <div class="col-6 col-md-2"><label class="form-label small mb-1">Wymiar etatu</label><select class="form-select form-select-sm" aria-label="Wymiar etatu, drugi wiersz zatrudnienia"><option>—</option></select></div>
+                                                <div class="col-12 col-md-2"><label class="form-label small mb-1">Stawka za pojazd (zł)</label><input type="number" class="form-control form-control-sm" aria-label="Stawka za pojazd, drugi wiersz zatrudnienia" value="120.00"></div>
+                                                <div class="col-12 col-md-2 d-grid"><button class="btn btn-outline-danger btn-sm" type="button" aria-label="Usuń drugi wiersz zatrudnienia">Usuń</button></div>
                                             </div><button type="button" class="btn btn-outline-light btn-sm">Dodaj firmę</button></div>
                                             <div class="col-12"><hr class="border-secondary"><h2 class="h5">Synchronizacja z GAiT</h2></div>
                                             <div class="col-12"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="preview-gait-save" checked><label class="form-check-label" for="preview-gait-save">Zapisuj dane logowania GAiT</label></div><div class="form-text">Wyłączenie tej opcji natychmiast usuwa zapisane dane logowania do serwisu GAiT.</div></div>
@@ -589,7 +589,7 @@
                         </div>
                         <footer class="bg-dark text-white py-3">
                             <div class="container">
-                                <p class="text-white-50 small text-center mb-0">© 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.06</p>
+                                <p class="text-white-50 small text-center mb-0">© 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.08</p>
                             </div>
                         </footer>
                         <div class="modal fade" id="preview-vehicle-modal" tabindex="-1" aria-labelledby="preview-vehicle-title" aria-hidden="true">
@@ -604,7 +604,7 @@
                                             <div class="col-12 col-lg-6">
                                                 <h3 class="h6">Dane szczegółowe</h3>
                                                 <dl class="row mb-0"><dt class="col-sm-5">Numer taborowy</dt><dd class="col-sm-7">1234</dd><dt class="col-sm-5">Operator</dt><dd class="col-sm-7">GAiT</dd><dt class="col-sm-5">Marka i model</dt><dd class="col-sm-7">Solaris Urbino 12</dd><dt class="col-sm-5">Rok produkcji</dt><dd class="col-sm-7">2019</dd></dl>
-                                                <div class="mt-3"><label class="form-label">Typ fotela</label><select class="form-select"><option>Nie określono</option><option>Fotel starego typu</option><option>Fotel nowego typu</option></select></div>
+                                                <div class="mt-3"><label class="form-label">Typ fotela</label><select class="form-select" aria-label="Typ fotela"><option>Nie określono</option><option>Fotel starego typu</option><option>Fotel nowego typu</option></select></div>
                                             </div>
                                             <div class="col-12 col-lg-6">
                                                 <div class="mb-4"><p class="small text-body-secondary mb-0">Brak dodanego zdjęcia.</p></div>
@@ -707,7 +707,7 @@
         <footer class="border-top border-secondary py-4">
             <div class="container d-flex flex-wrap justify-content-between gap-3 text-white-50 small">
                 <span>Graficon · Twój pomocnik w tworzeniu grafiku pracy.</span>
-                <span>Wersja 1.06</span>
+                <span>Wersja 1.08</span>
             </div>
         </footer>
         <script src="../assets/navigation.js"></script>
@@ -768,6 +768,7 @@
                     const isActive = previewTab === tab;
                     previewTab.classList.toggle('active', isActive);
                     previewTab.setAttribute('aria-selected', String(isActive));
+                    previewTab.tabIndex = isActive ? 0 : -1;
                 });
                 previewPanels.forEach((panel) => {
                     panel.hidden = panel.id !== tab.dataset.previewTarget;

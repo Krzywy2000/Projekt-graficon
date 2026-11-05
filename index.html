@@ -61,16 +61,16 @@
                 </div>
             </div>
         </nav>
-        <main class="container flex-grow-1 py-5">
+        <main class="container home-main flex-grow-1 py-5">
             <div class="welcome-header" aria-live="polite">
                 <h1 id="welcome-message" class="mb-0">Witaj</h1>
             </div>
             <div id="home-alerts" class="mb-4"></div>
-            <div class="row g-4">
-                <div class="col-12">
+            <div class="row g-4 home-dashboard">
+                <div class="col-12 col-xxl-8">
                     <section class="card h-100 bg-body border-secondary shadow-sm" aria-labelledby="upcoming-services-title">
                         <div class="card-body">
-                            <h1 id="upcoming-services-title" class="h4 card-title">Najbliższe służby</h1>
+                            <h2 id="upcoming-services-title" class="h4 card-title">Najbliższe służby</h2>
                             <div class="table-responsive home-services-table-responsive">
                                 <table class="table table-dark table-striped table-hover align-middle mb-0">
                                     <thead>
@@ -93,7 +93,7 @@
                         </div>
                     </section>
                 </div>
-                <div class="col-12 col-lg-6">
+                <div class="col-12 col-xxl-4">
                     <section class="card h-100 bg-body border-secondary shadow-sm" aria-labelledby="statistics-title">
                         <div class="card-body">
                             <h2 id="statistics-title" class="h4 card-title">Statystyki</h2>
@@ -134,15 +134,7 @@
                         </div>
                     </section>
                 </div>
-                <div class="col-12 col-lg-6">
-                    <section class="card h-100 bg-body border-secondary shadow-sm" aria-labelledby="schedule-notes-title">
-                        <div class="card-body">
-                            <h2 id="schedule-notes-title" class="h4 card-title">Uwagi dotyczące grafiku</h2>
-                            <div id="schedule-notes" class="text-body-secondary">Sprawdzanie grafiku...</div>
-                        </div>
-                    </section>
-                </div>
-                <div class="col-12" id="default-vehicle-section" hidden>
+                <div class="col-12 col-xxl-8" id="default-vehicle-section" hidden>
                     <section class="card bg-body border-secondary shadow-sm" aria-labelledby="default-vehicle-title">
                         <div class="card-body">
                             <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
@@ -172,7 +164,15 @@
                         </div>
                     </section>
                 </div>
-                <div class="col-12" id="gait-announcements-section" hidden>
+                <div class="col-12 col-xxl-4">
+                    <section class="card h-100 bg-body border-secondary shadow-sm" aria-labelledby="schedule-notes-title">
+                        <div class="card-body">
+                            <h2 id="schedule-notes-title" class="h4 card-title">Uwagi dotyczące grafiku</h2>
+                            <div id="schedule-notes" class="text-body-secondary">Sprawdzanie grafiku...</div>
+                        </div>
+                    </section>
+                </div>
+                <div class="col-12 col-xxl-6" id="gait-announcements-section" hidden>
                     <section class="card bg-body border-secondary shadow-sm" aria-labelledby="gait-announcements-title">
                         <div class="card-body">
                             <h2 id="gait-announcements-title" class="h4 card-title">Komunikaty GAiT</h2>
@@ -198,7 +198,7 @@
                         </div>
                     </section>
                 </div>
-                <div class="col-12">
+                <div class="col-12 col-xxl-6">
                     <section class="card bg-body border-secondary shadow-sm" aria-labelledby="ztm-announcements-title">
                         <div class="card-body">
                             <h2 id="ztm-announcements-title" class="h4 card-title">Komunikaty ZTM w Gdańsku</h2>
@@ -294,11 +294,12 @@
                     </div>
                 </div>
                 <hr class="border-secondary my-4">
-                <p class="text-white-50 small mb-0 text-center">&copy; 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.06</p>
+                <p class="text-white-50 small mb-0 text-center">&copy; 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.08</p>
             </div>
         </footer>
+        <script src="assets/data-state.js"></script>
         <script src="assets/navigation.js"></script>
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-        <script src="assets/index.js?v=1.06"></script>
+        <script src="assets/index.js?v=1.08"></script>
     </body>
 </html>

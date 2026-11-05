@@ -167,7 +167,7 @@ try {
         'user_id' => $_SESSION['user_id'],
     ]);
 
-    header('Location: ' . applicationPath('pages/grafik.html?result=updated'), true, 303);
+    header('Location: ' . applicationPath("pages/grafik.html?result=updated&edited_id={$id}"), true, 303);
     exit;
 } catch (Throwable $exception) {
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {

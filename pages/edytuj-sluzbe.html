@@ -12,13 +12,36 @@
         <link rel="stylesheet" href="../assets/theme.css">
     </head>
     <body class="d-flex flex-column min-vh-100 bg-body-tertiary text-light">
+        <nav class="navbar navbar-dark bg-dark" aria-label="Nawigacja strony">
+            <div class="container d-flex flex-wrap align-items-center gap-3">
+                <a class="navbar-brand" href="../index.html">
+                    <img src="../assets/Logo.png" alt="Graficon" width="64" height="64" class="img-fluid" style="object-fit: contain;">
+                </a>
+                <nav aria-label="Okruszki nawigacyjne" class="ms-lg-auto">
+                    <ol class="breadcrumb mb-0">
+                        <li class="breadcrumb-item"><a href="../index.html">Strona główna</a></li>
+                        <li class="breadcrumb-item"><a href="grafik.html">Grafik</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Edycja służby</li>
+                    </ol>
+                </nav>
+            </div>
+        </nav>
         <main class="container flex-grow-1 py-5">
             <section class="card bg-body border-secondary shadow-lg mx-auto" style="max-width: 900px;" aria-labelledby="edit-service-title">
                 <div class="card-body p-4 p-md-5">
                     <h1 id="edit-service-title" class="h3 mb-1">Edytuj służbę</h1>
                     <p class="text-body-secondary mb-4">Zmień dane wybranej służby.</p>
                     <div id="form-message" class="d-none" role="alert"></div>
-                        <form action="../api/edytuj-sluzbe.php" method="post">
+                        <form id="edit-service-form" action="../api/edytuj-sluzbe.php" method="post" data-confirm-unsaved data-submitting-label="Zapisywanie zmian...">
+                        <div class="alert alert-info py-2 d-none" data-draft-panel role="status" aria-live="polite">
+                            <span data-draft-message></span>
+                            <div class="d-flex gap-2 mt-2">
+                                <button type="button" class="btn btn-sm btn-outline-light d-none" data-draft-restore>Przywróć szkic</button>
+                                <button type="button" class="btn btn-sm btn-link d-none" data-draft-discard>Usuń szkic</button>
+                            </div>
+                        </div>
+                        <p class="form-text">Zmiany są automatycznie zapisywane jako szkic w tej karcie przeglądarki.</p>
+                        <p id="recent-values-status" class="form-text" role="status" aria-live="polite">Podpowiedzi bazują na ostatnich wpisach zapisanych w tej przeglądarce.</p>
                         <input type="hidden" name="id" id="service-id">
                         <div class="row g-3">
                             <div class="col-12 col-md-4"><label for="date" class="form-label">Data</label><input type="date" class="form-control" id="date" name="date" required></div>
@@ -37,10 +60,13 @@
                 </div>
             </section>
         </main>
+        <script src="../assets/navigation.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
         <script>
             const params = new URLSearchParams(window.location.search);
             const id = params.get('id');
             const message = document.getElementById('form-message');
+            const form = document.getElementById('edit-service-form');
             const showMessage = (className, text) => {
                 message.className = `alert ${className}`;
                 message.textContent = text;
@@ -78,6 +104,13 @@
                             });
                         }
                         document.getElementById('notes').value = service.uwagi || '';
+                        form.dataset.draftKey = `graficon-service-draft:${id}`;
+                        window.graficonRecentValues.bind(
+                            form,
+                            ['service-name', 'start-time', 'start-place', 'end-time', 'end-place', 'company', 'fleet-number'],
+                            document.getElementById('recent-values-status')
+                        );
+                        window.graficonDrafts.bind(form, form.dataset.draftKey);
                     })
                     .catch(() => showMessage('alert-danger', 'Nie udało się pobrać służby.'));
             }

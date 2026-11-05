@@ -13,10 +13,30 @@ if (!isset($_SESSION['user_id'])) {
     exit;
 }
 
-const CURRENT_APP_VERSION = '1.06';
+const CURRENT_APP_VERSION = '1.08';
 
 // Historia zmian pokazywana w oknie pop-up po zalogowaniu (najnowsza wersja pierwsza).
 const CHANGELOG_HISTORY = [
+    [
+        'version' => '1.08',
+        'date' => '2026-11-05',
+        'items' => [
+            'Statystyki umożliwiają porównanie godzin oraz liczby dni pracujących i wolnych w dwóch wybranych miesiącach.',
+            'W Ustawieniach dodano preferencje widoku kompaktowego oraz domyślnego miesiąca statystyk; wybory są zapamiętywane w przeglądarce.',
+            'W grafiku dodano szybkie kopiowanie służby do formularza dodawania oraz podpowiedzi ostatnio używanych wartości w formularzach.',
+            'Dodano zbiorczą zmianę firmy dla zaznaczonych służb; operacje zbiorcze obsługują do 500 wpisów i wymagają potwierdzenia.',
+            'Poprawiono nawigację kalendarza — zmiana miesiąca lub tygodnia od razu odświeża widok.',
+        ],
+    ],
+    [
+        'version' => '1.07',
+        'date' => '2026-11-04',
+        'items' => [
+            'Dodano podstronę „Projekt grafiku”, w której można zaplanować kolejny miesiąc: wybierać dni, godziny i firmę każdej służby oraz zapisać szkic w bazie danych; firmę wybiera się z listy firm dodanych w Ustawieniach, a służbę z gotowych typów (RA, RB, RC, RA/B, RB/C, RA/B/C, UW); do każdej służby można dopisać uwagi, np. szczególne życzenia; zapisany projekt widać też w kalendarzu w „Grafik” (ukośne paski i znacznik ✎), z przełącznikiem „Pokaż projekt grafiku”.',
+            'Projekt grafiku porównuje zaplanowane godziny z normą w każdej firmie z Ustawień — dla umowy o pracę wynika ona z nominału godzin miesiąca (dni robocze bez świąt × 8 godz.) i wymiaru etatu; dla umowy zlecenie pokazywana jest suma godzin.',
+            'Projekt grafiku ostrzega o nakładających się służbach i dostępny jest przyciskiem w podstronie Grafik.',
+        ],
+    ],
     [
         'version' => '1.06',
         'date' => '2026-11-03',

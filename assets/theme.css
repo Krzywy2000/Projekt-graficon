@@ -27,11 +27,16 @@ body {
     color: var(--graficon-text) !important;
 }
 
+:focus-visible {
+    outline: 3px solid var(--graficon-cyan) !important;
+    outline-offset: 3px;
+}
+
 .navbar {
     position: sticky;
     top: 0;
     z-index: 1030;
-    transition: padding 220ms ease, box-shadow 220ms ease, background-color 220ms ease;
+    transition: box-shadow 220ms ease, background-color 220ms ease;
 }
 
 .navbar.navbar-compact {
@@ -41,10 +46,6 @@ body {
     -webkit-backdrop-filter: blur(8px);
     backdrop-filter: blur(8px);
     box-shadow: 0 0.35rem 1rem rgba(0, 0, 0, 0.3);
-}
-
-.navbar .navbar-brand img {
-    transition: height 220ms ease, width 220ms ease;
 }
 
 .navbar.navbar-compact .navbar-brand img {
@@ -158,6 +159,59 @@ h6 {
     color: var(--graficon-muted) !important;
 }
 
+.text-danger {
+    color: #ff6b7a !important;
+}
+
+.compact-filter-controls .form-label {
+    font-size: 0.875rem;
+}
+
+@media (min-width: 768px) {
+    .compact-filter-controls > .filter-search-control {
+        flex: 0 1 28rem;
+        width: auto;
+    }
+
+    .compact-filter-controls > .filter-sort-control {
+        flex: 0 1 18rem;
+        width: auto;
+    }
+
+    .compact-filter-controls > .filter-operator-control {
+        flex: 0 1 15rem;
+        width: auto;
+    }
+
+    .compact-filter-controls > .filter-direction-control {
+        flex: 0 0 auto;
+        width: auto;
+    }
+}
+
+.sort-direction-button {
+    width: 2.25rem;
+    height: 2rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+}
+
+.sort-direction-icon {
+    transition: transform 160ms ease;
+}
+
+.sort-direction-button[data-direction="desc"] .sort-direction-icon {
+    transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sort-direction-icon {
+        transition: none;
+    }
+}
+
 .border-secondary {
     border-color: var(--graficon-line) !important;
 }
@@ -194,8 +248,10 @@ h6 {
 }
 
 .btn-primary {
+    --bs-btn-color: #07132e;
     --bs-btn-bg: var(--graficon-blue);
     --bs-btn-border-color: var(--graficon-blue);
+    --bs-btn-hover-color: #ffffff;
     --bs-btn-hover-bg: #2563d8;
     --bs-btn-hover-border-color: #2563d8;
 }
@@ -230,6 +286,15 @@ h6 {
     --bs-btn-border-color: #7f91bd;
     --bs-btn-hover-bg: var(--graficon-violet);
     --bs-btn-hover-border-color: var(--graficon-violet);
+    --bs-btn-hover-color: #ffffff;
+}
+
+.btn-outline-danger {
+    --bs-btn-color: #ff6b7a;
+    --bs-btn-border-color: #ff6b7a;
+    --bs-btn-hover-bg: #ff6b7a;
+    --bs-btn-hover-border-color: #ff6b7a;
+    --bs-btn-hover-color: #07132e;
 }
 
 a {
@@ -270,6 +335,34 @@ a:hover {
     filter: drop-shadow(0 0 0.8rem rgba(59, 130, 246, 0.24));
 }
 
+.settings-section-heading {
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--graficon-line);
+}
+
+html[data-interface-density="compact"] main.container {
+    padding-bottom: 1.5rem !important;
+    padding-top: 1.5rem !important;
+}
+
+html[data-interface-density="compact"] main.container > .row {
+    --bs-gutter-y: 1rem;
+}
+
+html[data-interface-density="compact"] .card-body {
+    padding: 1rem !important;
+}
+
+.settings-form-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 20;
+    padding-top: 1rem;
+    padding-bottom: 0.5rem;
+    border-top: 1px solid var(--graficon-line);
+    background-color: var(--graficon-surface);
+}
+
 .alert-info {
     --bs-alert-color: #bcecff;
     --bs-alert-bg: rgba(56, 189, 248, 0.12);
@@ -286,6 +379,20 @@ a:hover {
     --bs-alert-color: #ffe1a3;
     --bs-alert-bg: rgba(255, 171, 61, 0.12);
     --bs-alert-border-color: rgba(255, 171, 61, 0.42);
+}
+
+@media (min-width: 1400px) {
+    main.container,
+    .navbar > .container,
+    footer > .container {
+        width: calc(100% - 3rem);
+        max-width: 1760px;
+    }
+
+    .home-dashboard > #default-vehicle-section[hidden] + .col-xxl-4,
+    .home-dashboard > #gait-announcements-section[hidden] + .col-xxl-6 {
+        width: 100%;
+    }
 }
 
 @media (max-width: 575.98px) {

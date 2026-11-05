@@ -35,15 +35,86 @@
         </nav>
         <main class="container flex-grow-1 py-5">
             <div id="statistics-message" class="d-none" role="alert"></div>
+            <section class="mb-4" aria-labelledby="statistics-summary-title">
+                <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+                    <div>
+                        <h1 id="statistics-summary-title" class="h3 mb-1">Statystyki</h1>
+                        <p class="text-body-secondary mb-0">Najważniejsze dane dla wybranego miesiąca.</p>
+                    </div>
+                    <div>
+                        <label class="form-label mb-1" for="statistics-month">Miesiąc</label>
+                        <input id="statistics-month" type="month" class="form-control" aria-label="Wybierz miesiąc">
+                    </div>
+                </div>
+                <div class="row g-3" aria-live="polite">
+                    <div class="col-12 col-sm-6 col-xxl-3">
+                        <section class="card h-100 bg-body border-secondary shadow-sm" aria-labelledby="summary-hours-title">
+                            <div class="card-body">
+                                <h2 id="summary-hours-title" class="h6 text-body-secondary">Godziny w miesiącu</h2>
+                                <p id="summary-total-hours" class="h2 mb-0">—</p>
+                            </div>
+                        </section>
+                    </div>
+                    <div class="col-12 col-sm-6 col-xxl-3">
+                        <section class="card h-100 bg-body border-secondary shadow-sm" aria-labelledby="summary-working-days-title">
+                            <div class="card-body">
+                                <h2 id="summary-working-days-title" class="h6 text-body-secondary">Dni pracujące</h2>
+                                <p id="summary-working-days" class="h2 mb-0">—</p>
+                            </div>
+                        </section>
+                    </div>
+                    <div class="col-12 col-sm-6 col-xxl-3">
+                        <section class="card h-100 bg-body border-secondary shadow-sm" aria-labelledby="summary-days-off-title">
+                            <div class="card-body">
+                                <h2 id="summary-days-off-title" class="h6 text-body-secondary">Dni wolne</h2>
+                                <p id="summary-days-off" class="h2 mb-0">—</p>
+                            </div>
+                        </section>
+                    </div>
+                    <div class="col-12 col-sm-6 col-xxl-3">
+                        <section class="card h-100 bg-body border-secondary shadow-sm" aria-labelledby="summary-nearest-day-off-title">
+                            <div class="card-body">
+                                <h2 id="summary-nearest-day-off-title" class="h6 text-body-secondary">Najbliższy dzień wolny</h2>
+                                <p id="summary-nearest-day-off" class="h2 mb-0">—</p>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            </section>
+            <section class="card bg-body border-secondary shadow-sm mb-4" aria-labelledby="statistics-comparison-title">
+                <div class="card-body">
+                    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+                        <div>
+                            <h2 id="statistics-comparison-title" class="h4 mb-1">Porównanie miesięcy</h2>
+                            <p class="text-body-secondary mb-0">Zestaw liczbę godzin i dni pracujących dla dwóch okresów.</p>
+                        </div>
+                        <div>
+                            <label for="comparison-month" class="form-label mb-1">Porównaj z miesiącem</label>
+                            <input id="comparison-month" type="month" class="form-control">
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-dark table-striped table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Wskaźnik</th>
+                                    <th id="comparison-current-label" scope="col">Wybrany miesiąc</th>
+                                    <th id="comparison-previous-label" scope="col">Porównywany miesiąc</th>
+                                    <th scope="col">Różnica</th>
+                                </tr>
+                            </thead>
+                            <tbody id="statistics-comparison-body" aria-live="polite">
+                                <tr><td colspan="4" class="text-body-secondary">Ładowanie porównania...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
             <div class="row g-4">
                 <div class="col-12 col-lg-6">
                     <section class="card h-100 bg-body border-secondary shadow-lg" aria-labelledby="monthly-statistics-title">
                         <div class="card-body p-4 p-md-5">
-                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-                                <h1 id="monthly-statistics-title" class="h3 mb-0">Statystyki miesiąca</h1>
-                                <label class="visually-hidden" for="statistics-month">Wybierz miesiąc</label>
-                                <input id="statistics-month" type="month" class="form-control w-auto" aria-label="Wybierz miesiąc">
-                            </div>
+                            <h2 id="monthly-statistics-title" class="h3 mb-4">Statystyki miesiąca</h2>
                             <div class="table-responsive">
                                 <table class="table table-dark table-striped table-hover align-middle mb-0">
                                     <tbody id="monthly-statistics-body"></tbody>
@@ -208,14 +279,24 @@
         </main>
         <footer class="bg-dark text-white py-3">
             <div class="container">
-                <p class="text-white-50 small text-center mb-0">&copy; 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.06</p>
+                <p class="text-white-50 small text-center mb-0">&copy; 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.08</p>
             </div>
         </footer>
         <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+        <script src="../assets/data-state.js"></script>
         <script>
             const statisticsMessage = document.getElementById('statistics-message');
             const monthInput = document.getElementById('statistics-month');
+            const comparisonMonthInput = document.getElementById('comparison-month');
+            const comparisonBody = document.getElementById('statistics-comparison-body');
+            const dataState = window.graficonDataState;
             const currentDate = new Date();
+            let preferences = {};
+            try {
+                preferences = JSON.parse(localStorage.getItem('graficon-preferences') || '{}');
+            } catch (error) {
+                console.error('Nie udało się odczytać preferencji statystyk.', error);
+            }
             const statisticLabels = [
                 'Liczba godzin łącznie',
                 'Liczba dni pracujących',
@@ -234,7 +315,13 @@
                 'nearest_day_off',
                 'most_driven_vehicle',
             ];
-            monthInput.value = `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, '0')}`;
+            const currentMonth = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
+            if (preferences.defaultStatisticsMonth === 'previous') {
+                currentMonth.setMonth(currentMonth.getMonth() - 1);
+            }
+            const formatMonthInput = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+            monthInput.value = formatMonthInput(currentMonth);
+            comparisonMonthInput.value = formatMonthInput(new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1, 1));
 
             const companyChartColors = ['#3b82f6', '#7c4dff', '#38bdf8', '#2dd4a8', '#ffab3d', '#f472b6', '#a3e635', '#facc15', '#f87171'];
             const companyCharts = {};
@@ -249,6 +336,7 @@
                 : new Intl.NumberFormat('pl-PL', { style: 'currency', currency: 'PLN' }).format(amount);
             const renderCompanyAmounts = (bodyId, totalId, companies) => {
                 const body = document.getElementById(bodyId);
+                dataState.setBusy(body, false);
                 body.replaceChildren();
                 let totalAmount = 0;
                 let hasRatedCompanies = false;
@@ -334,6 +422,7 @@
                 const colorMap = companyColorMap(companyHours);
 
                 const tableBody = document.getElementById(bodyId);
+                dataState.setBusy(tableBody, false);
                 tableBody.replaceChildren();
                 companyHours.forEach((entry) => {
                     const percentage = totalSeconds > 0
@@ -399,6 +488,7 @@
             };
 
             const renderStatistics = (container, statistics, visibleIndexes) => {
+                dataState.setBusy(container, false);
                 container.replaceChildren();
                 visibleIndexes.forEach((statisticIndex) => {
                     const row = document.createElement('tr');
@@ -412,20 +502,107 @@
                 });
             };
 
-            const loadStatistics = () => fetch(`../api/statistics.php?month=${encodeURIComponent(monthInput.value)}&timestamp=${Date.now()}`)
+            const renderSummary = (monthlyStatistics, generalStatistics) => {
+                [
+                    ['summary-total-hours', monthlyStatistics.total_hours],
+                    ['summary-working-days', monthlyStatistics.working_days],
+                    ['summary-days-off', monthlyStatistics.days_off],
+                    ['summary-nearest-day-off', generalStatistics.nearest_day_off],
+                ].forEach(([id, value]) => {
+                    const element = document.getElementById(id);
+                    element.removeAttribute('aria-busy');
+                    element.textContent = value ?? '—';
+                });
+            };
+
+            const statisticsBodies = [
+                ['monthly-statistics-body', 2],
+                ['general-statistics-body', 2],
+                ['vehicle-statistics-body', 2],
+                ['company-monthly-body', 3],
+                ['company-general-body', 3],
+                ['company-amount-monthly-body', 4],
+                ['company-amount-general-body', 4],
+            ].map(([id, columns]) => [document.getElementById(id), columns]);
+            let latestStatisticsRequest = 0;
+            const fetchStatistics = (month) => fetch(`../api/statistics.php?month=${encodeURIComponent(month)}&timestamp=${Date.now()}`)
                 .then((response) => {
                     if (response.status === 401) {
                         window.location.href = 'logowanie.html';
-                        return Promise.reject(new Error('Wymagane logowanie.'));
+                        throw new Error('Wymagane logowanie.');
                     }
                     if (!response.ok) {
                         throw new Error('Nie udało się pobrać statystyk.');
                     }
                     return response.json();
-                })
-                .then((statistics) => {
+                });
+            const formatDifference = (difference, suffix) => difference === 0
+                ? 'Bez zmian'
+                : `${difference > 0 ? '+' : '−'}${Math.abs(difference).toLocaleString('pl-PL')}${suffix}`;
+            const renderComparison = (currentStatistics, comparisonStatistics) => {
+                const formatMonthLabel = (month) => {
+                    const [year, monthNumber] = month.split('-').map(Number);
+                    return new Date(year, monthNumber - 1, 1).toLocaleDateString('pl-PL', {
+                        month: 'long',
+                        year: 'numeric',
+                    });
+                };
+                document.getElementById('comparison-current-label').textContent = formatMonthLabel(monthInput.value);
+                document.getElementById('comparison-previous-label').textContent = formatMonthLabel(comparisonMonthInput.value);
+                comparisonBody.replaceChildren();
+                [
+                    ['Godziny', currentStatistics.total_seconds, comparisonStatistics.total_seconds,
+                        formatCompanyHours, (difference) => `${difference > 0 ? '+' : difference < 0 ? '−' : ''}${difference === 0 ? 'Bez zmian' : formatCompanyHours(Math.abs(difference))}`],
+                    ['Dni pracujące', currentStatistics.working_days_count, comparisonStatistics.working_days_count,
+                        (value) => `${value} dni`, (difference) => formatDifference(difference, ' dni')],
+                    ['Dni wolne', currentStatistics.days_off_count, comparisonStatistics.days_off_count,
+                        (value) => `${value} dni`, (difference) => formatDifference(difference, ' dni')],
+                ].forEach(([label, currentValue, comparisonValue, formatter, differenceFormatter]) => {
+                    const row = document.createElement('tr');
+                    const labelCell = document.createElement('th');
+                    labelCell.scope = 'row';
+                    labelCell.textContent = label;
+                    const currentCell = document.createElement('td');
+                    currentCell.textContent = formatter(currentValue);
+                    const comparisonCell = document.createElement('td');
+                    comparisonCell.textContent = formatter(comparisonValue);
+                    const differenceCell = document.createElement('td');
+                    differenceCell.textContent = differenceFormatter(currentValue - comparisonValue);
+                    row.append(labelCell, currentCell, comparisonCell, differenceCell);
+                    comparisonBody.appendChild(row);
+                });
+            };
+            const loadStatistics = () => {
+                const requestId = ++latestStatisticsRequest;
+                statisticsMessage.className = 'd-none';
+                ['summary-total-hours', 'summary-working-days', 'summary-days-off', 'summary-nearest-day-off'].forEach((id) => {
+                    const element = document.getElementById(id);
+                    element.setAttribute('aria-busy', 'true');
+                    element.textContent = 'Ładowanie...';
+                });
+                statisticsBodies.forEach(([body, columns]) => {
+                    dataState.showTableLoading(body, columns, 'Ładowanie statystyk...');
+                });
+                comparisonBody.innerHTML = '<tr><td colspan="4" class="text-body-secondary">Ładowanie porównania...</td></tr>';
+                ['company-monthly', 'company-general'].forEach((prefix) => {
+                    const emptyMessage = document.getElementById(`${prefix}-empty`);
+                    emptyMessage.textContent = 'Ładowanie danych...';
+                    emptyMessage.classList.remove('d-none');
+                    emptyMessage.nextElementSibling.classList.add('d-none');
+                });
+                if (!monthInput.value) {
+                    dataState.showMessageError(statisticsMessage, 'Wybierz miesiąc statystyk.', loadStatistics);
+                    return Promise.resolve();
+                }
+                const comparisonRequest = !comparisonMonthInput.value || monthInput.value === comparisonMonthInput.value
+                    ? Promise.resolve(null)
+                    : fetchStatistics(comparisonMonthInput.value);
+                return Promise.all([fetchStatistics(monthInput.value), comparisonRequest])
+                .then(([statistics, comparisonStatistics]) => {
+                    if (requestId !== latestStatisticsRequest) return;
                     const vehicleRows = statistics.vehicle_statistics ?? [];
                     const vehicleBody = document.getElementById('vehicle-statistics-body');
+                    dataState.setBusy(vehicleBody, false);
                     vehicleBody.replaceChildren();
 
                     if (vehicleRows.length === 0) {
@@ -447,6 +624,12 @@
                         });
                     }
 
+                    renderSummary(statistics.monthly, statistics);
+                    if (comparisonStatistics) {
+                        renderComparison(statistics.monthly, comparisonStatistics.monthly);
+                    } else {
+                        comparisonBody.innerHTML = '<tr><td colspan="4" class="text-body-secondary">Wybierz inny miesiąc, aby zobaczyć porównanie.</td></tr>';
+                    }
                     renderStatistics(document.getElementById('monthly-statistics-body'), statistics.monthly, [0, 1, 2, 3, 4, 6]);
                     renderStatistics(document.getElementById('general-statistics-body'), statistics, [0, 1, 2, 3, 4, 5, 6]);
                     renderCompanySection('monthly', 'company-chart-monthly', 'company-monthly-empty', 'company-monthly-body', 'company-monthly-total', statistics.monthly.company_hours ?? []);
@@ -455,12 +638,28 @@
                     renderCompanyAmounts('company-amount-general-body', 'company-amount-general-total', statistics.company_hours ?? []);
                 })
                 .catch(() => {
-                    statisticsMessage.className = 'alert alert-danger';
-                    statisticsMessage.textContent = 'Nie udało się pobrać statystyk.';
+                    if (requestId !== latestStatisticsRequest) return;
+                    comparisonBody.innerHTML = '<tr><td colspan="4" class="text-danger">Nie udało się załadować porównania. Spróbuj ponownie.</td></tr>';
+                    statisticsBodies.forEach(([body]) => {
+                        dataState.setBusy(body, false);
+                        body.replaceChildren();
+                    });
+                    ['summary-total-hours', 'summary-working-days', 'summary-days-off', 'summary-nearest-day-off'].forEach((id) => {
+                        const element = document.getElementById(id);
+                        element.removeAttribute('aria-busy');
+                        element.textContent = '—';
+                    });
+                    ['company-monthly', 'company-general'].forEach((prefix) => {
+                        const emptyMessage = document.getElementById(`${prefix}-empty`);
+                        emptyMessage.textContent = 'Dane niedostępne.';
+                    });
+                    dataState.showMessageError(statisticsMessage, 'Nie udało się pobrać statystyk.', loadStatistics);
                 });
+            };
 
             loadStatistics();
             monthInput.addEventListener('change', loadStatistics);
+            comparisonMonthInput.addEventListener('change', loadStatistics);
         </script>
         <script src="../assets/navigation.js"></script>
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

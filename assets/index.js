@@ -27,7 +27,14 @@ const defaultVehicleHistoryStatus = document.getElementById('default-vehicle-his
 const defaultVehicleHistoryBody = document.getElementById('default-vehicle-history-body');
 const defaultVehicleNotesStatus = document.getElementById('default-vehicle-notes-status');
 const defaultVehicleNotesList = document.getElementById('default-vehicle-notes-list');
+const dataState = window.graficonDataState;
 let defaultVehicleData = null;
+
+dataState.showTableLoading(servicesBody, 9, 'Ładowanie nadchodzących służb...');
+dataState.showTableLoading(document.getElementById('statistics-body'), 2, 'Ładowanie statystyk...');
+dataState.showPanelLoading(scheduleNotes, 'Sprawdzanie grafiku...');
+dataState.showPanelLoading(otherUsersService, 'Pobieranie udostępnionej służby...');
+dataState.showPanelLoading(document.getElementById('ztm-announcements-body'), 'Ładowanie komunikatów ZTM...');
 
 const defaultVehicleDetailLabels = {
     vehicleCode: 'Numer taborowy',
@@ -254,7 +261,8 @@ const gaitAnnouncementsSync = syncParams.get('gait_announcements');
 const ztmSync = syncParams.get('ztm_sync');
 const cristalbusSync = syncParams.get('cristalbus_sync');
 
-fetch(`api/ustawienia.php?timestamp=${Date.now()}`)
+let welcomeLoadError = null;
+const loadWelcomeUser = () => fetch(`api/ustawienia.php?timestamp=${Date.now()}`)
     .then((response) => {
         if (response.status === 401) {
             window.location.href = 'pages/logowanie.html';
@@ -268,8 +276,17 @@ fetch(`api/ustawienia.php?timestamp=${Date.now()}`)
     .then((user) => {
         const fullName = `${user.imie || ''} ${user.nazwisko || ''}`.trim();
         welcomeMessage.textContent = fullName ? `Witaj, ${fullName}` : 'Witaj';
+        welcomeLoadError?.remove();
+        welcomeLoadError = null;
     })
-    .catch(() => {});
+    .catch(() => {
+        if (!welcomeLoadError) {
+            welcomeLoadError = document.createElement('div');
+            welcomeMessage.parentElement.appendChild(welcomeLoadError);
+        }
+        dataState.showPanelError(welcomeLoadError, 'Nie udało się pobrać danych użytkownika.', loadWelcomeUser);
+    });
+loadWelcomeUser();
 
 if (gaitServicesSync === 'success') {
     const imported = syncParams.get('imported') || 0;
@@ -350,7 +367,9 @@ fetch(`api/changelog.php?timestamp=${Date.now()}`)
     .catch(() => {});
 
 
-fetch(`api/services.php?timestamp=${Date.now()}`)
+const loadUpcomingServices = () => {
+    dataState.showTableLoading(servicesBody, 9, 'Ładowanie nadchodzących służb...');
+    return fetch(`api/services.php?timestamp=${Date.now()}`)
     .then((response) => {
         if (response.status === 401) {
             window.location.href = 'pages/logowanie.html';
@@ -362,6 +381,7 @@ fetch(`api/services.php?timestamp=${Date.now()}`)
         return response.json();
     })
     .then((services) => {
+        dataState.setBusy(servicesBody, false);
         servicesBody.replaceChildren();
 
         if (services.length === 0) {
@@ -393,10 +413,13 @@ fetch(`api/services.php?timestamp=${Date.now()}`)
         });
     })
     .catch(() => {
-        servicesBody.innerHTML = '<tr><td colspan="9">Nie udało się pobrać służb.</td></tr>';
+        dataState.showTableError(servicesBody, 9, 'Nie udało się pobrać służb.', loadUpcomingServices);
     });
+};
+loadUpcomingServices();
 
-fetch(`api/pojazd-domyslny.php?timestamp=${Date.now()}`)
+let defaultVehicleLoadError = null;
+const loadDefaultVehicle = () => fetch(`api/pojazd-domyslny.php?timestamp=${Date.now()}`)
     .then((response) => {
         if (response.status === 401) {
             window.location.href = 'pages/logowanie.html';
@@ -409,9 +432,13 @@ fetch(`api/pojazd-domyslny.php?timestamp=${Date.now()}`)
     })
     .then((data) => {
         if (!data.vehicle) {
+            defaultVehicleLoadError?.remove();
+            defaultVehicleLoadError = null;
             return;
         }
 
+        defaultVehicleLoadError?.remove();
+        defaultVehicleLoadError = null;
         defaultVehicleData = data.vehicle;
         const vehicleName = [
             data.vehicle.code,
@@ -457,12 +484,31 @@ fetch(`api/pojazd-domyslny.php?timestamp=${Date.now()}`)
             defaultVehicleServices.appendChild(row);
         });
     })
-    .catch(() => {});
+    .catch(() => {
+        if (!defaultVehicleLoadError) {
+            defaultVehicleLoadError = document.createElement('div');
+            homeAlerts.appendChild(defaultVehicleLoadError);
+        }
+        dataState.showPanelError(defaultVehicleLoadError, 'Nie udało się pobrać danych pojazdu domyślnego.', loadDefaultVehicle);
+    });
+loadDefaultVehicle();
 
 const currentMonth = new Date();
 const currentMonthKey = `${currentMonth.getFullYear()}-${String(currentMonth.getMonth() + 1).padStart(2, '0')}`;
 
-fetch(`api/statistics.php?month=${encodeURIComponent(currentMonthKey)}&timestamp=${Date.now()}`)
+const homeStatisticsBody = document.getElementById('statistics-body');
+const homeStatisticLabels = [
+    'Liczba godzin łącznie',
+    'Liczba dni pracujących',
+    'Liczba dni wolnych',
+    'Najwcześniejsza godzina rozpoczęcia',
+    'Najpóźniejsza godzina zakończenia',
+    'Najbliższy dzień wolny',
+    'Najczęściej prowadzony pojazd',
+];
+const loadHomeStatistics = () => {
+    dataState.showTableLoading(homeStatisticsBody, 2, 'Ładowanie statystyk...');
+    return fetch(`api/statistics.php?month=${encodeURIComponent(currentMonthKey)}&timestamp=${Date.now()}`)
     .then((response) => {
         if (response.status === 401) {
             window.location.href = 'pages/logowanie.html';
@@ -484,17 +530,28 @@ fetch(`api/statistics.php?month=${encodeURIComponent(currentMonthKey)}&timestamp
             statistics.monthly.most_driven_vehicle,
         ];
 
-        document.querySelectorAll('#statistics-body td').forEach((cell, index) => {
-            cell.textContent = values[index];
+        dataState.setBusy(homeStatisticsBody, false);
+        homeStatisticsBody.replaceChildren();
+        homeStatisticLabels.forEach((label, index) => {
+            const row = document.createElement('tr');
+            const heading = document.createElement('th');
+            heading.scope = 'row';
+            heading.textContent = label;
+            const value = document.createElement('td');
+            value.textContent = values[index];
+            row.append(heading, value);
+            homeStatisticsBody.appendChild(row);
         });
     })
     .catch(() => {
-        document.querySelectorAll('#statistics-body td').forEach((cell) => {
-            cell.textContent = 'Nie udało się pobrać';
-        });
+        dataState.showTableError(homeStatisticsBody, 2, 'Nie udało się pobrać statystyk.', loadHomeStatistics);
     });
+};
+loadHomeStatistics();
 
-fetch(`api/grafik.php?timestamp=${Date.now()}`)
+const loadScheduleNotes = () => {
+    dataState.showPanelLoading(scheduleNotes, 'Sprawdzanie grafiku...');
+    return fetch(`api/grafik.php?timestamp=${Date.now()}`)
     .then((response) => {
         if (response.status === 401) {
             window.location.href = 'pages/logowanie.html';
@@ -506,7 +563,9 @@ fetch(`api/grafik.php?timestamp=${Date.now()}`)
         return response.json();
     })
     .then((data) => {
+        dataState.setBusy(scheduleNotes, false);
         if (data.overlap_ids.length === 0) {
+            scheduleNotes.className = 'text-body-secondary';
             scheduleNotes.textContent = 'Nie wykryto błędów ani nakładających się służb.';
             return;
         }
@@ -526,10 +585,14 @@ fetch(`api/grafik.php?timestamp=${Date.now()}`)
         scheduleNotes.appendChild(list);
     })
     .catch(() => {
-        scheduleNotes.textContent = 'Nie udało się sprawdzić uwag do grafiku.';
+        dataState.showPanelError(scheduleNotes, 'Nie udało się sprawdzić uwag do grafiku.', loadScheduleNotes);
     });
+};
+loadScheduleNotes();
 
-fetch(`api/shared-service.php?timestamp=${Date.now()}`)
+const loadSharedService = () => {
+    dataState.showPanelLoading(otherUsersService, 'Pobieranie udostępnionej służby...');
+    return fetch(`api/shared-service.php?timestamp=${Date.now()}`)
     .then((response) => {
         if (response.status === 401) {
             window.location.href = 'pages/logowanie.html';
@@ -541,7 +604,9 @@ fetch(`api/shared-service.php?timestamp=${Date.now()}`)
         return response.json();
     })
     .then((service) => {
+        dataState.setBusy(otherUsersService, false);
         if (!service) {
+            otherUsersService.className = 'text-body-secondary';
             otherUsersService.textContent = 'Brak udostępnionych najbliższych służb innych użytkowników.';
             return;
         }
@@ -590,8 +655,10 @@ fetch(`api/shared-service.php?timestamp=${Date.now()}`)
         otherUsersService.replaceChildren(table);
     })
     .catch(() => {
-        otherUsersService.textContent = 'Nie udało się pobrać udostępnionej służby.';
+        dataState.showPanelError(otherUsersService, 'Nie udało się pobrać udostępnionej służby.', loadSharedService);
     });
+};
+loadSharedService();
 
 const ztmAnnouncementsBody = document.getElementById('ztm-announcements-body');
 const gaitAnnouncementsSection = document.getElementById('gait-announcements-section');
@@ -604,7 +671,9 @@ let gaitAnnouncements = [];
 let gaitAnnouncementsPage = 1;
 const gaitAnnouncementsPageSize = 10;
 
-fetch('api/ztm-komunikaty.php?timestamp=' + Date.now())
+const loadZtmAnnouncements = () => {
+    dataState.showPanelLoading(ztmAnnouncementsBody, 'Ładowanie komunikatów ZTM...');
+    return fetch('api/ztm-komunikaty.php?timestamp=' + Date.now())
     .then((response) => {
         if (response.status === 401) {
             window.location.href = 'pages/logowanie.html';
@@ -616,6 +685,7 @@ fetch('api/ztm-komunikaty.php?timestamp=' + Date.now())
         return response.json();
     })
     .then((data) => {
+        dataState.setBusy(ztmAnnouncementsBody, false);
         ztmAnnouncementsBody.replaceChildren();
         if (!data.items || data.items.length === 0) {
             ztmAnnouncementsBody.innerHTML = '<div class="text-body-secondary">Brak komunikatów ZTM.</div>';
@@ -656,12 +726,15 @@ fetch('api/ztm-komunikaty.php?timestamp=' + Date.now())
         });
     })
     .catch(() => {
-        ztmAnnouncementsBody.innerHTML = '<div class="text-body-secondary">Nie udało się pobrać komunikatów ZTM.</div>';
+        dataState.showPanelError(ztmAnnouncementsBody, 'Nie udało się pobrać komunikatów ZTM.', loadZtmAnnouncements);
     });
+};
+loadZtmAnnouncements();
 
 const renderGaitAnnouncementsPage = () => {
     const totalPages = Math.max(1, Math.ceil(gaitAnnouncements.length / gaitAnnouncementsPageSize));
     gaitAnnouncementsPage = Math.min(gaitAnnouncementsPage, totalPages);
+    dataState.setBusy(gaitAnnouncementsBody, false);
     gaitAnnouncementsBody.replaceChildren();
 
     if (gaitAnnouncements.length === 0) {
@@ -725,7 +798,10 @@ nextGaitAnnouncementsPage.addEventListener('click', () => {
     }
 });
 
-fetch(`api/komunikaty.php?timestamp=${Date.now()}`)
+const loadGaitAnnouncements = () => {
+    gaitAnnouncementsSection.hidden = false;
+    dataState.showTableLoading(gaitAnnouncementsBody, 4, 'Ładowanie komunikatów GAiT...');
+    return fetch(`api/komunikaty.php?timestamp=${Date.now()}`)
     .then((response) => {
         if (response.status === 401) {
             window.location.href = 'pages/logowanie.html';
@@ -738,6 +814,8 @@ fetch(`api/komunikaty.php?timestamp=${Date.now()}`)
     })
     .then((data) => {
         if (!data.enabled) {
+            dataState.setBusy(gaitAnnouncementsBody, false);
+            gaitAnnouncementsBody.replaceChildren();
             gaitAnnouncementsSection.hidden = true;
             return;
         }
@@ -749,8 +827,10 @@ fetch(`api/komunikaty.php?timestamp=${Date.now()}`)
     })
     .catch(() => {
         gaitAnnouncementsSection.hidden = false;
-        gaitAnnouncementsBody.innerHTML = '<tr><td colspan="4">Nie udało się pobrać komunikatów.</td></tr>';
+        dataState.showTableError(gaitAnnouncementsBody, 4, 'Nie udało się pobrać komunikatów GAiT.', loadGaitAnnouncements);
         gaitAnnouncementsPageInfo.textContent = '';
         previousGaitAnnouncementsPage.disabled = true;
         nextGaitAnnouncementsPage.disabled = true;
     });
+};
+loadGaitAnnouncements();

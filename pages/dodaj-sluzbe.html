@@ -41,7 +41,25 @@
                         <p class="text-body-secondary mb-0">Wprowadź dane nowej służby do swojego grafiku.</p>
                     </div>
                     <div id="form-message" class="d-none" role="alert"></div>
-                    <form action="../api/dodaj-sluzbe.php" method="post">
+                    <div class="accordion" id="add-service-accordion">
+                        <div class="accordion-item bg-body border-secondary">
+                            <h2 class="accordion-header" id="add-service-manual-heading">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#add-service-manual" aria-expanded="true" aria-controls="add-service-manual">
+                                    Dodaj ręcznie
+                                </button>
+                            </h2>
+                            <div id="add-service-manual" class="accordion-collapse collapse show" aria-labelledby="add-service-manual-heading" data-bs-parent="#add-service-accordion">
+                                <div class="accordion-body">
+                    <form id="manual-service-form" action="../api/dodaj-sluzbe.php" method="post" data-confirm-unsaved data-submitting-label="Zapisywanie służby...">
+                        <div class="alert alert-info py-2 d-none" data-draft-panel role="status" aria-live="polite">
+                            <span data-draft-message></span>
+                            <div class="d-flex gap-2 mt-2">
+                                <button type="button" class="btn btn-sm btn-outline-light d-none" data-draft-restore>Przywróć szkic</button>
+                                <button type="button" class="btn btn-sm btn-link d-none" data-draft-discard>Usuń szkic</button>
+                            </div>
+                        </div>
+                        <p class="form-text">Wpisane dane są automatycznie zapisywane jako szkic w tej karcie przeglądarki.</p>
+                        <p id="recent-values-status" class="form-text" role="status" aria-live="polite">Podpowiedzi bazują na ostatnich wpisach zapisanych w tej przeglądarce.</p>
                         <div class="row g-3">
                             <div class="col-12 col-md-4">
                                 <label for="date" class="form-label">Data</label>
@@ -89,7 +107,7 @@
                         <div class="card-body">
                             <h2 id="wodory-service-title" class="h5">Służba serwisowa autobusów wodorowych</h2>
                             <p class="text-body-secondary">Dodaj służbę „Wodory” dla firmy Wróbel.</p>
-                            <form action="../api/dodaj-sluzbe.php" method="post">
+                            <form action="../api/dodaj-sluzbe.php" method="post" data-submitting-label="Zapisywanie służby...">
                                 <input type="hidden" name="service_type" value="wodory">
                                 <div class="row g-3 align-items-end">
                                     <div class="col-12 col-md-4">
@@ -111,12 +129,21 @@
                             </form>
                         </div>
                     </section>
-                    <hr class="border-secondary my-5">
-                    <div class="mb-3">
-                        <h2 class="h5">Import z podziałów GAiT</h2>
-                        <p class="text-body-secondary mb-0">Podaj dane logowania do serwisu podzialy.gait.pl. Pobierane są: data, służba, początek służby, godzina rozpoczęcia, godzina zakończenia i koniec służby. Hasło nie jest zapisywane w aplikacji.</p>
-                    </div>
-                    <form action="../api/dodaj-sluzbe.php" method="post">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item bg-body border-secondary">
+                            <h2 class="accordion-header" id="add-service-gait-heading">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#add-service-gait" aria-expanded="false" aria-controls="add-service-gait">
+                                    Import z GAiT
+                                </button>
+                            </h2>
+                            <div id="add-service-gait" class="accordion-collapse collapse" aria-labelledby="add-service-gait-heading" data-bs-parent="#add-service-accordion">
+                                <div class="accordion-body">
+                                <div class="mb-3">
+                                    <p class="text-body-secondary mb-0">Podaj dane logowania do serwisu podzialy.gait.pl. Pobierane są: data, służba, początek służby, godzina rozpoczęcia, godzina zakończenia i koniec służby. Hasło nie jest zapisywane w aplikacji.</p>
+                                </div>
+                    <form id="gait-import-form" action="../api/dodaj-sluzbe.php" method="post">
                         <div class="row g-3 align-items-end">
                             <div class="col-12 col-md-5">
                                 <label for="gait-login" class="form-label">Użytkownik GAiT</label>
@@ -133,11 +160,24 @@
                                 </div>
                                 <button type="submit" class="btn btn-outline-info w-100">Pobierz</button>
                             </div>
+                            <div class="col-12">
+                                <p class="d-none small text-body-secondary mb-0" data-import-status role="status" aria-live="polite"></p>
+                            </div>
                         </div>
                     </form>
-                    <hr class="border-secondary my-5">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item bg-body border-secondary">
+                            <h2 class="accordion-header" id="add-service-pdf-heading">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#add-service-pdf" aria-expanded="false" aria-controls="add-service-pdf">
+                                    Import z pliku PDF
+                                </button>
+                            </h2>
+                            <div id="add-service-pdf" class="accordion-collapse collapse" aria-labelledby="add-service-pdf-heading" data-bs-parent="#add-service-accordion">
+                                <div class="accordion-body">
                     <div class="mb-3">
-                        <h2 class="h5">Import grafiku Relobus</h2>
+                        <h3 class="h6">Grafik Relobus</h3>
                         <p class="text-body-secondary mb-0">Wybierz tekstowy PDF z grafikiem. Import odczytuje datę, służbę, godziny oraz miejsce początku służby.</p>
                     </div>
                     <form id="pdf-form" action="../api/dodaj-sluzbe.php" method="post">
@@ -149,11 +189,30 @@
                             <div class="col-12 col-md-3 d-grid">
                                 <button type="submit" class="btn btn-outline-info">Importuj PDF</button>
                             </div>
+                            <div class="col-12">
+                                <div class="d-none" data-pdf-import-status role="status" aria-live="polite" aria-atomic="true">
+                                    <p class="small text-body-secondary mb-2" data-pdf-import-message></p>
+                                    <div class="progress" role="progressbar" aria-label="Postęp importu PDF" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                                        <div class="progress-bar progress-bar-striped progress-bar-animated" data-pdf-import-progress style="width: 0%;"></div>
+                                    </div>
+                                </div>
+                                <div class="d-none mt-3" data-pdf-import-preview>
+                                    <h4 class="h6">Podgląd odczytanych służb</h4>
+                                    <p class="small text-body-secondary mb-2" data-pdf-preview-summary></p>
+                                    <div class="table-responsive border border-secondary rounded" style="max-height: 18rem;">
+                                        <table class="table table-dark table-sm table-striped align-middle mb-0">
+                                            <thead><tr><th>Data</th><th>Służba</th><th>Godziny</th><th>Miejsce rozpoczęcia</th></tr></thead>
+                                            <tbody data-pdf-preview-rows></tbody>
+                                        </table>
+                                    </div>
+                                    <button type="button" class="btn btn-success mt-3 d-none" data-pdf-import-confirm></button>
+                                </div>
+                            </div>
                         </div>
                     </form>
-                    <hr class="border-secondary my-5">
+                    <hr class="border-secondary my-4">
                     <div class="mb-3">
-                        <h2 class="h5">Import grafiku PKS</h2>
+                        <h3 class="h6">Grafik PKS</h3>
                         <p class="text-body-secondary mb-0">Wybierz PDF z grafikiem PKS. Import odczytuje datę, służbę, godziny oraz miejsce początku służby.</p>
                     </div>
                     <form id="pks-pdf-form" action="../api/dodaj-sluzbe.php" method="post">
@@ -165,36 +224,86 @@
                             <div class="col-12 col-md-3 d-grid">
                                 <button type="submit" class="btn btn-outline-info">Importuj PDF PKS</button>
                             </div>
+                            <div class="col-12">
+                                <div class="d-none" data-pdf-import-status role="status" aria-live="polite" aria-atomic="true">
+                                    <p class="small text-body-secondary mb-2" data-pdf-import-message></p>
+                                    <div class="progress" role="progressbar" aria-label="Postęp importu PDF" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                                        <div class="progress-bar progress-bar-striped progress-bar-animated" data-pdf-import-progress style="width: 0%;"></div>
+                                    </div>
+                                </div>
+                                <div class="d-none mt-3" data-pdf-import-preview>
+                                    <h4 class="h6">Podgląd odczytanych służb</h4>
+                                    <p class="small text-body-secondary mb-2" data-pdf-preview-summary></p>
+                                    <div class="table-responsive border border-secondary rounded" style="max-height: 18rem;">
+                                        <table class="table table-dark table-sm table-striped align-middle mb-0">
+                                            <thead><tr><th>Data</th><th>Służba</th><th>Godziny</th><th>Miejsce rozpoczęcia</th></tr></thead>
+                                            <tbody data-pdf-preview-rows></tbody>
+                                        </table>
+                                    </div>
+                                    <button type="button" class="btn btn-success mt-3 d-none" data-pdf-import-confirm></button>
+                                </div>
+                            </div>
                         </div>
                     </form>
-                    <hr class="border-secondary my-5">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item bg-body border-secondary">
+                            <h2 class="accordion-header" id="add-service-csv-heading">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#add-service-csv" aria-expanded="false" aria-controls="add-service-csv">
+                                    Import z pliku CSV
+                                </button>
+                            </h2>
+                            <div id="add-service-csv" class="accordion-collapse collapse" aria-labelledby="add-service-csv-heading" data-bs-parent="#add-service-accordion">
+                                <div class="accordion-body">
                     <div class="mb-3">
-                        <h2 class="h5">Import z pliku CSV</h2>
                         <p class="text-body-secondary mb-0">Dodaj wiele służb jednocześnie. Kolejność kolumn: data, nazwa służby, godzina rozpoczęcia, miejsce rozpoczęcia, godzina zakończenia, miejsce zakończenia, firma.</p>
                         <a class="btn btn-outline-info d-inline-flex align-items-center gap-2 mt-3" href="../assets/szablon-sluzby.csv" download>
                             <span aria-hidden="true">&#8595;</span>
                             Pobierz pusty szablon CSV
                         </a>
                     </div>
-                    <form action="../api/dodaj-sluzbe.php" method="post" enctype="multipart/form-data">
+                    <form id="csv-import-form" action="../api/dodaj-sluzbe.php" method="post" enctype="multipart/form-data">
                         <div class="row g-3 align-items-end">
                             <div class="col-12 col-md-9">
                                 <label for="csv-file" class="form-label">Plik CSV</label>
                                 <input type="file" class="form-control" id="csv-file" name="csv_file" accept=".csv,text/csv" required>
                             </div>
                             <div class="col-12 col-md-3 d-grid">
-                                <button type="submit" class="btn btn-outline-light">Importuj CSV</button>
+                                <button type="submit" class="btn btn-outline-light">Przygotuj podgląd</button>
+                            </div>
+                            <div class="col-12">
+                                <p class="d-none small text-body-secondary mb-0" data-import-status role="status" aria-live="polite"></p>
+                            </div>
+                            <div class="col-12">
+                                <div id="csv-import-preview" class="d-none">
+                                    <h3 class="h6">Podgląd importu</h3>
+                                    <p id="csv-preview-summary" class="small text-body-secondary mb-2" role="status" aria-live="polite"></p>
+                                    <ul id="csv-preview-errors" class="small text-danger d-none"></ul>
+                                    <div class="table-responsive border border-secondary rounded" style="max-height: 18rem;">
+                                        <table class="table table-dark table-sm table-striped align-middle mb-0">
+                                            <thead><tr><th>Data</th><th>Służba</th><th>Rozpoczęcie</th><th>Miejsce</th><th>Zakończenie</th><th>Miejsce</th><th>Firma</th></tr></thead>
+                                            <tbody id="csv-preview-rows"></tbody>
+                                        </table>
+                                    </div>
+                                    <button id="csv-import-confirm" type="button" class="btn btn-success mt-3" disabled>Importuj służby</button>
+                                </div>
                             </div>
                         </div>
                     </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </section>
         </main>
         <footer class="bg-dark text-white py-3">
             <div class="container">
-                <p class="text-white-50 small text-center mb-0">&copy; 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.06</p>
+                <p class="text-white-50 small text-center mb-0">&copy; 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.08</p>
             </div>
         </footer>
+        <script src="../assets/navigation.js"></script>
         <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
         <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
         <script>
@@ -202,6 +311,23 @@
             const params = new URLSearchParams(window.location.search);
             const result = params.get('result');
             const announcementsSync = params.get('gait_announcements');
+            const resultAccordion = {
+                'gait-login-error': 'add-service-gait',
+                'gait-data-error': 'add-service-gait',
+                'gait-connection-error': 'add-service-gait',
+                'gait-error': 'add-service-gait',
+                'pdf-error': 'add-service-pdf',
+            }[result];
+
+            if (resultAccordion) {
+                document.querySelectorAll('#add-service-accordion .accordion-collapse').forEach((panel) => {
+                    const isOpen = panel.id === resultAccordion;
+                    panel.classList.toggle('show', isOpen);
+                    const button = document.querySelector(`[data-bs-target="#${panel.id}"]`);
+                    button.classList.toggle('collapsed', !isOpen);
+                    button.setAttribute('aria-expanded', String(isOpen));
+                });
+            }
 
             const companySelect = document.getElementById('company-select');
             const companyInput = document.getElementById('company');
@@ -238,7 +364,61 @@
                         syncCompanyFromSelect();
                     }
                 })
-                .catch(() => {});
+                .catch(() => {})
+                .finally(() => {
+                    const copyKey = 'graficon-service-copy';
+                    const copiedService = sessionStorage.getItem(copyKey);
+                    let copyApplied = false;
+                    if (copiedService) {
+                        sessionStorage.removeItem(copyKey);
+                        try {
+                            const values = JSON.parse(copiedService);
+                            const fields = {
+                                date: 'date',
+                                'service-name': 'service-name',
+                                'start-time': 'start-time',
+                                'start-place': 'start-place',
+                                'end-time': 'end-time',
+                                'end-place': 'end-place',
+                                company: 'company',
+                                notes: 'notes',
+                            };
+                            Object.entries(fields).forEach(([key, fieldId]) => {
+                                const field = document.getElementById(fieldId);
+                                if (typeof values[key] === 'string') field.value = values[key];
+                            });
+                            const copiedCompany = document.getElementById('company').value;
+                            const matchingCompany = Array.from(companySelect.options)
+                                .some((option) => option.value === copiedCompany);
+                            companySelect.value = matchingCompany ? copiedCompany : '';
+                            syncCompanyFromSelect();
+                            if (!matchingCompany) {
+                                companyInput.value = copiedCompany;
+                                companyInput.readOnly = false;
+                            }
+                            message.className = 'alert alert-info';
+                            message.textContent = 'Dane służby skopiowano do formularza. Zmień datę lub inne pola przed zapisaniem.';
+                            copyApplied = true;
+                        } catch (error) {
+                            console.error('Nie udało się odczytać kopiowanej służby.', error);
+                            message.className = 'alert alert-danger';
+                            message.textContent = 'Nie udało się skopiować danych służby.';
+                        }
+                    }
+                    window.graficonRecentValues.bind(
+                        document.getElementById('manual-service-form'),
+                        ['service-name', 'start-time', 'start-place', 'end-time', 'end-place', 'company'],
+                        document.getElementById('recent-values-status')
+                    );
+                    window.graficonDrafts.bind(
+                        document.getElementById('manual-service-form'),
+                        'graficon-service-draft:new'
+                    );
+                    if (copyApplied) {
+                        ['service-name', 'start-time', 'start-place', 'end-time', 'end-place', 'company']
+                            .forEach((fieldId) => document.getElementById(fieldId).dispatchEvent(new Event('change', { bubbles: true })));
+                    }
+                });
 
             const showAnnouncementsSyncMessage = () => {
                 if (announcementsSync === null) return;
@@ -251,19 +431,211 @@
             };
 
             pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+            const startImportButton = (button) => {
+                if (!button || button.disabled) return false;
+                button.disabled = true;
+                button.setAttribute('aria-busy', 'true');
+                const spinner = document.createElement('span');
+                spinner.className = 'spinner-border spinner-border-sm me-2';
+                spinner.setAttribute('aria-hidden', 'true');
+                button.prepend(spinner);
+                return true;
+            };
+            const stopImportButton = (button) => {
+                if (!button) return;
+                button.disabled = false;
+                button.removeAttribute('aria-busy');
+                button.querySelector('.spinner-border')?.remove();
+            };
+            const parseCsvRows = (text, delimiter) => {
+                const rows = [];
+                let row = [];
+                let field = '';
+                let inQuotes = false;
+                for (let index = 0; index < text.length; index++) {
+                    const character = text[index];
+                    if (character === '"') {
+                        if (inQuotes && text[index + 1] === '"') {
+                            field += '"';
+                            index++;
+                        } else {
+                            inQuotes = !inQuotes;
+                        }
+                    } else if (character === delimiter && !inQuotes) {
+                        row.push(field);
+                        field = '';
+                    } else if ((character === '\n' || character === '\r') && !inQuotes) {
+                        if (character === '\r' && text[index + 1] === '\n') index++;
+                        row.push(field);
+                        rows.push(row);
+                        row = [];
+                        field = '';
+                    } else {
+                        field += character;
+                    }
+                }
+                if (inQuotes) throw new Error('Plik CSV zawiera niedomknięty cudzysłów.');
+                if (field !== '' || row.length > 0) {
+                    row.push(field);
+                    rows.push(row);
+                }
+                return rows;
+            };
+            const isValidIsoDate = (value) => {
+                if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+                const date = new Date(`${value}T00:00:00Z`);
+                return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+            };
+            const isValidTime = (value) => /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value);
+            const csvImportForm = document.getElementById('csv-import-form');
+            const csvFile = document.getElementById('csv-file');
+            const csvPreview = document.getElementById('csv-import-preview');
+            const csvPreviewSummary = document.getElementById('csv-preview-summary');
+            const csvPreviewErrors = document.getElementById('csv-preview-errors');
+            const csvPreviewRows = document.getElementById('csv-preview-rows');
+            const csvConfirmButton = document.getElementById('csv-import-confirm');
+            const csvImportStatus = csvImportForm.querySelector('[data-import-status]');
+            csvFile.addEventListener('change', () => {
+                csvImportForm.dataset.previewReady = 'false';
+                csvPreview.classList.add('d-none');
+                csvPreviewRows.replaceChildren();
+                csvPreviewErrors.replaceChildren();
+                csvPreviewErrors.classList.add('d-none');
+                csvConfirmButton.disabled = true;
+                csvConfirmButton.textContent = 'Importuj służby';
+                csvImportStatus.classList.add('d-none');
+            });
+            csvImportForm.addEventListener('submit', async (event) => {
+                event.preventDefault();
+                const submitButton = csvImportForm.querySelector('button[type="submit"]');
+                const file = csvFile.files[0];
+                if (!file || !startImportButton(submitButton)) return;
+                csvImportStatus.textContent = 'Sprawdzanie pliku CSV...';
+                csvImportStatus.classList.remove('d-none');
+                csvPreview.classList.add('d-none');
+                csvPreviewRows.replaceChildren();
+                csvPreviewErrors.replaceChildren();
+                csvPreviewErrors.classList.add('d-none');
+                try {
+                    const text = (await file.text()).replace(/^\uFEFF/, '');
+                    const commaRows = parseCsvRows(text, ',');
+                    const firstRow = commaRows[0] ?? [];
+                    const delimiter = firstRow.length > 1 ? ',' : ';';
+                    const rows = delimiter === ',' ? commaRows : parseCsvRows(text, delimiter);
+                    if (rows.length === 0) throw new Error('Plik CSV jest pusty.');
+                    const hasHeader = String(rows[0][0] ?? '').toLocaleLowerCase('pl-PL').includes('data');
+                    const dataRows = rows.slice(hasHeader ? 1 : 0);
+                    const validRows = [];
+                    const invalidRows = [];
+                    dataRows.forEach((row, index) => {
+                        if (row.every((value) => value.trim() === '')) return;
+                        const values = row.slice(0, 7).map((value) => value.trim());
+                        const rowNumber = index + (hasHeader ? 2 : 1);
+                        if (values.length < 7 || values.some((value) => value === '')
+                            || !isValidIsoDate(values[0]) || !isValidTime(values[2]) || !isValidTime(values[4])) {
+                            invalidRows.push(rowNumber);
+                            return;
+                        }
+                        validRows.push(values);
+                    });
+                    validRows.slice(0, 10).forEach((values) => {
+                        const row = document.createElement('tr');
+                        values.forEach((value) => {
+                            const cell = document.createElement('td');
+                            cell.textContent = value;
+                            row.appendChild(cell);
+                        });
+                        csvPreviewRows.appendChild(row);
+                    });
+                    csvPreview.classList.remove('d-none');
+                    csvPreviewSummary.textContent = `Znaleziono ${validRows.length} poprawnych służb${validRows.length > 10 ? ' — podgląd pokazuje pierwsze 10' : ''}.`
+                        + (invalidRows.length ? ` Wiersze do poprawy: ${invalidRows.slice(0, 10).join(', ')}${invalidRows.length > 10 ? '…' : ''}.` : '');
+                    if (invalidRows.length > 0) {
+                        csvPreviewErrors.classList.remove('d-none');
+                        const error = document.createElement('li');
+                        error.textContent = 'Niepoprawne wiersze nie zostaną zaimportowane. Popraw plik i wybierz go ponownie.';
+                        csvPreviewErrors.appendChild(error);
+                    }
+                    csvConfirmButton.disabled = validRows.length === 0 || invalidRows.length > 0;
+                    csvConfirmButton.textContent = `Importuj ${validRows.length} służb`;
+                    csvImportForm.dataset.previewReady = String(validRows.length > 0 && invalidRows.length === 0);
+                    csvImportStatus.textContent = invalidRows.length > 0
+                        ? 'Sprawdź błędne wiersze przed importem.'
+                        : validRows.length > 0 ? 'Podgląd gotowy. Potwierdź import, aby zapisać służby.' : 'Nie znaleziono służb do importu.';
+                } catch (error) {
+                    csvPreview.classList.remove('d-none');
+                    csvPreviewSummary.textContent = error.message || 'Nie udało się odczytać pliku CSV.';
+                    csvImportStatus.textContent = 'Nie udało się przygotować podglądu.';
+                    csvImportForm.dataset.previewReady = 'false';
+                } finally {
+                    stopImportButton(submitButton);
+                }
+            });
+            csvConfirmButton.addEventListener('click', () => {
+                if (csvImportForm.dataset.previewReady !== 'true' || csvConfirmButton.disabled) return;
+                if (!startImportButton(csvConfirmButton)) return;
+                csvImportStatus.textContent = 'Trwa zapisywanie zaimportowanych służb...';
+                csvImportStatus.classList.remove('d-none');
+                HTMLFormElement.prototype.submit.call(csvImportForm);
+            });
+            const showServerImportProgress = (formId, statusText) => {
+                const form = document.getElementById(formId);
+                form.addEventListener('submit', () => {
+                    const button = form.querySelector('button[type="submit"]');
+                    if (!startImportButton(button)) return;
+                    const status = form.querySelector('[data-import-status]');
+                    status.textContent = statusText;
+                    status.classList.remove('d-none');
+                });
+            };
+            showServerImportProgress('gait-import-form', 'Trwa pobieranie i zapisywanie służb GAiT…');
+
             const setupPdfImport = (formId, fileId, company) => {
                 const pdfForm = document.getElementById(formId);
+                const pdfFile = document.getElementById(fileId);
+                const preview = pdfForm.querySelector('[data-pdf-import-preview]');
+                const previewSummary = preview.querySelector('[data-pdf-preview-summary]');
+                const previewRows = preview.querySelector('[data-pdf-preview-rows]');
+                const confirmButton = preview.querySelector('[data-pdf-import-confirm]');
+                pdfFile.addEventListener('change', () => {
+                    preview.classList.add('d-none');
+                    previewRows.replaceChildren();
+                    confirmButton.classList.add('d-none');
+                    pdfForm.querySelector('input[name="pdf_services"]')?.remove();
+                    pdfForm.dataset.previewReady = 'false';
+                });
                 pdfForm.addEventListener('submit', async (event) => {
                 event.preventDefault();
                 const pdfForm = event.currentTarget;
-                const pdfFile = document.getElementById(fileId).files[0];
-                if (!pdfFile) return;
+                const submitButton = pdfForm.querySelector('button[type="submit"]');
+                if (!startImportButton(submitButton)) return;
+                const status = pdfForm.querySelector('[data-pdf-import-status]');
+                const statusMessage = status.querySelector('[data-pdf-import-message]');
+                const progressBar = status.querySelector('[data-pdf-import-progress]');
+                const progress = (label, value) => {
+                    const percentage = Math.max(0, Math.min(100, Math.round(value)));
+                    if (statusMessage.textContent !== label) statusMessage.textContent = label;
+                    progressBar.style.width = `${percentage}%`;
+                    status.querySelector('.progress')?.setAttribute('aria-valuenow', String(percentage));
+                };
+                status.classList.remove('d-none');
+                const file = pdfFile.files[0];
+                if (!file) {
+                    stopImportButton(submitButton);
+                    status.classList.add('d-none');
+                    return;
+                }
+                preview.classList.add('d-none');
+                confirmButton.classList.add('d-none');
 
                 try {
-                    const pdf = await pdfjsLib.getDocument({ data: await pdfFile.arrayBuffer() }).promise;
+                    progress('Otwieranie pliku PDF…', 2);
+                    await new Promise((resolve) => requestAnimationFrame(resolve));
+                    const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
                     const services = [];
 
                     for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+                        progress(`Odczytywanie tekstu PDF — strona ${pageNumber} z ${pdf.numPages}`, 5 + (pageNumber / pdf.numPages) * 35);
                         const page = await pdf.getPage(pageNumber);
                         const content = await page.getTextContent();
                         const rows = {};
@@ -305,13 +677,25 @@
 
                     if (services.length === 0) {
                         for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+                            progress(`Przygotowywanie OCR — strona ${pageNumber} z ${pdf.numPages}`, 40 + ((pageNumber - 1) / pdf.numPages) * 5);
                             const page = await pdf.getPage(pageNumber);
                             const viewport = page.getViewport({ scale: 2.5 });
                             const canvas = document.createElement('canvas');
                             canvas.width = viewport.width;
                             canvas.height = viewport.height;
                             await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
-                            const ocr = await Tesseract.recognize(canvas, 'eng');
+                            const ocr = await Tesseract.recognize(canvas, 'eng', {
+                                logger: ({ status: ocrStatus, progress: ocrProgress }) => {
+                                    if (ocrStatus === 'recognizing text' && Number.isFinite(ocrProgress)) {
+                                        progress(
+                                            `Rozpoznawanie tekstu OCR — strona ${pageNumber} z ${pdf.numPages}`,
+                                            45 + ((pageNumber - 1 + ocrProgress) / pdf.numPages) * 50
+                                        );
+                                    } else {
+                                        progress(`Uruchamianie OCR — strona ${pageNumber} z ${pdf.numPages}`, 45 + ((pageNumber - 1) / pdf.numPages) * 50);
+                                    }
+                                },
+                            });
 
                             const rows = {};
                             ocr.data.words.forEach((word) => {
@@ -351,17 +735,57 @@
                         }
                     }
 
-                    if (services.length === 0) throw new Error('Nie znaleziono służb w PDF.');
+                    const validServices = services.filter((service) => (
+                        isValidIsoDate(service.date)
+                        && isValidTime(service.start_time)
+                        && isValidTime(service.end_time)
+                        && service.service_name.trim() !== ''
+                    ));
+                    const invalidCount = services.length - validServices.length;
+                    if (validServices.length === 0) throw new Error('Nie znaleziono poprawnych służb w PDF.');
+                    progress(`Odczytano ${validServices.length} poprawnych służb. Sprawdź podgląd.`, 98);
+                    pdfForm.querySelector('input[name="pdf_services"]')?.remove();
                     const input = document.createElement('input');
                     input.type = 'hidden';
                     input.name = 'pdf_services';
-                    input.value = JSON.stringify(services);
+                    input.value = JSON.stringify(validServices);
                     pdfForm.appendChild(input);
-                    pdfForm.submit();
+                    previewRows.replaceChildren();
+                    validServices.slice(0, 10).forEach((service) => {
+                        const row = document.createElement('tr');
+                        [
+                            service.date,
+                            service.service_name,
+                            `${service.start_time}–${service.end_time}`,
+                            service.start_place,
+                        ].forEach((value) => {
+                            const cell = document.createElement('td');
+                            cell.textContent = value;
+                            row.appendChild(cell);
+                        });
+                        previewRows.appendChild(row);
+                    });
+                    previewSummary.textContent = `Odczytano ${validServices.length} poprawnych służb${validServices.length > 10 ? ' — podgląd pokazuje pierwsze 10' : ''}.`
+                        + (invalidCount > 0 ? ` Pominięto ${invalidCount} wierszy z niepełnymi lub błędnymi danymi.` : '');
+                    preview.classList.remove('d-none');
+                    confirmButton.textContent = `Importuj ${validServices.length} służb`;
+                    confirmButton.classList.remove('d-none');
+                    pdfForm.dataset.previewReady = 'true';
+                    stopImportButton(submitButton);
                 } catch (error) {
+                    stopImportButton(submitButton);
+                    status.classList.add('d-none');
                     message.className = 'alert alert-danger';
                     message.textContent = error.message || 'Nie udało się odczytać pliku PDF.';
                 }
+                });
+                confirmButton.addEventListener('click', () => {
+                    if (pdfForm.dataset.previewReady !== 'true' || confirmButton.disabled) return;
+                    if (!startImportButton(confirmButton)) return;
+                    const status = pdfForm.querySelector('[data-pdf-import-status]');
+                    status.querySelector('[data-pdf-import-message]').textContent = 'Trwa zapisywanie zaimportowanych służb...';
+                    status.classList.remove('d-none');
+                    HTMLFormElement.prototype.submit.call(pdfForm);
                 });
             };
 
@@ -386,6 +810,9 @@
                     message.textContent = `Służby GAiT zsynchronizowane. Dodano: ${imported || 0}, zaktualizowano: ${updated || 0}. Nie zmieniono istniejących: dane zgodne.`;
                 } else {
                     message.textContent = imported ? `Zaimportowano ${imported} służb.` : 'Służba została zapisana.';
+                }
+                if (!params.has('imported') && !params.has('updated')) {
+                    window.graficonDrafts.clear('graficon-service-draft:new');
                 }
                 showAnnouncementsSyncMessage();
             } else if (result === 'wodory-saved') {
@@ -422,7 +849,6 @@
                 message.textContent = 'Nie udało się zapisać służby. Sprawdź dane i spróbuj ponownie.';
             }
         </script>
-        <script src="../assets/navigation.js"></script>
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     </body>
 </html>

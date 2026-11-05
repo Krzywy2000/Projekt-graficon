@@ -71,11 +71,13 @@
                             </div>
                             <div class="mb-3">
                                 <label for="register-password" class="form-label">Hasło</label>
-                                <input type="password" class="form-control" id="register-password" name="password" minlength="8" autocomplete="new-password" required>
+                                <input type="password" class="form-control" id="register-password" name="password" minlength="8" autocomplete="new-password" aria-describedby="register-password-help" required>
+                                <div id="register-password-help" class="form-text">Hasło musi mieć co najmniej 8 znaków.</div>
                             </div>
                             <div class="mb-3">
                                 <label for="password-confirmation" class="form-label">Powtórz hasło</label>
-                                <input type="password" class="form-control" id="password-confirmation" name="password_confirmation" minlength="8" autocomplete="new-password" required>
+                                <input type="password" class="form-control" id="password-confirmation" name="password_confirmation" minlength="8" autocomplete="new-password" aria-describedby="password-confirmation-feedback" required>
+                                <div id="password-confirmation-feedback" class="invalid-feedback" aria-live="polite">Hasła muszą być identyczne.</div>
                             </div>
                             <button type="submit" class="btn btn-success w-100">Załóż konto</button>
                         </form>
@@ -89,12 +91,29 @@
             const loginForm = document.getElementById('login-form');
             const registrationPanel = document.getElementById('registration-panel');
             const showRegistration = document.getElementById('show-registration');
+            const registrationPassword = document.getElementById('register-password');
+            const registrationPasswordConfirmation = document.getElementById('password-confirmation');
+            const validateRegistrationPassword = () => {
+                const hasMismatch = registrationPasswordConfirmation.value !== ''
+                    && registrationPasswordConfirmation.value !== registrationPassword.value;
+                registrationPasswordConfirmation.setCustomValidity(hasMismatch ? 'Hasła muszą być identyczne.' : '');
+                registrationPasswordConfirmation.classList.toggle('is-invalid', hasMismatch);
+                if (hasMismatch) {
+                    registrationPasswordConfirmation.setAttribute('aria-invalid', 'true');
+                } else {
+                    registrationPasswordConfirmation.removeAttribute('aria-invalid');
+                }
+            };
+            registrationPassword.addEventListener('input', validateRegistrationPassword);
+            registrationPasswordConfirmation.addEventListener('input', validateRegistrationPassword);
 
             showRegistration.addEventListener('click', (event) => {
                 event.preventDefault();
-                registrationPanel.classList.toggle('d-none');
-                loginForm.classList.toggle('d-none');
-                showRegistration.textContent = registrationPanel.classList.contains('d-none') ? 'Zarejestruj się' : 'Wróć do logowania';
+                const isRegistrationVisible = registrationPanel.classList.contains('d-none');
+                registrationPanel.classList.toggle('d-none', !isRegistrationVisible);
+                loginForm.classList.toggle('d-none', isRegistrationVisible);
+                showRegistration.textContent = isRegistrationVisible ? 'Wróć do logowania' : 'Zarejestruj się';
+                document.getElementById(isRegistrationVisible ? 'register-first-name' : 'login').focus();
             });
 
             loginForm.addEventListener('submit', () => {
@@ -124,6 +143,7 @@
                 showRegistration.textContent = 'Wróć do logowania';
                 const alert = document.createElement('div');
                 alert.className = 'alert alert-success mb-3';
+                alert.setAttribute('role', 'alert');
                 alert.textContent = 'Konto zostało utworzone. Możesz się zalogować.';
                 registrationPanel.prepend(alert);
             } else if (queryParams.get('register') === 'duplicate') {
@@ -132,6 +152,7 @@
                 showRegistration.textContent = 'Wróć do logowania';
                 const alert = document.createElement('div');
                 alert.className = 'alert alert-warning mb-3';
+                alert.setAttribute('role', 'alert');
                 alert.textContent = 'Podany login lub adres e-mail jest już zajęty.';
                 registrationPanel.prepend(alert);
             } else if (queryParams.get('register') === 'error') {
@@ -140,13 +161,14 @@
                 showRegistration.textContent = 'Wróć do logowania';
                 const alert = document.createElement('div');
                 alert.className = 'alert alert-danger mb-3';
+                alert.setAttribute('role', 'alert');
                 alert.textContent = 'Nie udało się utworzyć konta. Sprawdź dane.';
                 registrationPanel.prepend(alert);
             }
         </script>
         <footer class="bg-dark text-white py-3">
             <div class="container">
-                <p class="text-white-50 small text-center mb-0">&copy; 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.06</p>
+                <p class="text-white-50 small text-center mb-0">&copy; 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.08</p>
             </div>
         </footer>
         <script src="../assets/navigation.js"></script>

@@ -35,8 +35,11 @@
                     <h1 id="settings-title" class="h3 mb-1">Ustawienia użytkownika</h1>
                     <p class="text-body-secondary mb-4">Zarządzaj danymi konta i zgodą na udostępnianie służb.</p>
                     <div id="settings-message" class="d-none" role="alert"></div>
-                    <form action="../api/ustawienia.php" method="post">
+                    <form action="../api/ustawienia.php" method="post" data-confirm-unsaved data-submitting-label="Zapisywanie ustawień...">
                         <div class="row g-3">
+                            <div class="col-12 settings-section-heading">
+                                <h2 class="h5 mb-0">Dane konta</h2>
+                            </div>
                             <div class="col-12 col-md-6">
                                 <label for="first-name" class="form-label">Imię</label>
                                 <input type="text" class="form-control" id="first-name" name="first_name" maxlength="255" required>
@@ -56,7 +59,11 @@
                             </div>
                             <div class="col-12">
                                 <label for="new-password" class="form-label">Nowe hasło <span class="text-body-secondary">(opcjonalnie)</span></label>
-                                <input type="password" class="form-control" id="new-password" name="new_password" maxlength="255" autocomplete="new-password">
+                                <input type="password" class="form-control" id="new-password" name="new_password" maxlength="255" autocomplete="new-password" aria-describedby="new-password-help">
+                                <div id="new-password-help" class="form-text">Pozostaw puste, jeśli nie chcesz zmieniać hasła.</div>
+                            </div>
+                            <div class="col-12 settings-section-heading">
+                                <h2 class="h5 mb-0">Prywatność i pojazd</h2>
                             </div>
                             <div class="col-12">
                                 <div class="form-check form-switch">
@@ -72,9 +79,8 @@
                                 </select>
                                 <div class="form-text">Pojazd zostanie oznaczony w jego szczegółach jako przypisany do Ciebie.</div>
                             </div>
-                            <div class="col-12">
-                                <hr class="border-secondary">
-                                <h2 class="h5">Firmy zatrudniające</h2>
+                            <div class="col-12 settings-section-heading">
+                                <h2 class="h5 mb-0">Firmy zatrudniające</h2>
                                 <div class="form-text mb-3">Dodaj firmy, rodzaj umowy i stawkę. Stawka jest godzinowa, a dla Wróbla — za jeden wóz.</div>
                             </div>
                             <div class="col-12">
@@ -83,9 +89,8 @@
                                     Dodaj firmę
                                 </button>
                             </div>
-                            <div class="col-12">
-                                <hr class="border-secondary">
-                                <h2 class="h5">Synchronizacja z GAiT</h2>
+                            <div class="col-12 settings-section-heading">
+                                <h2 class="h5 mb-0">Synchronizacja z GAiT</h2>
                             </div>
                             <div class="col-12">
                                 <div class="form-check form-switch">
@@ -101,21 +106,80 @@
                                 </div>
                                 <div class="form-text" id="gait-status-text">Wymaga zapisanych danych logowania GAiT (pole powyżej).</div>
                             </div>
-                            <div class="col-12 d-flex justify-content-end gap-2 pt-3">
+                            <div class="col-12 settings-form-actions d-flex justify-content-end gap-2 mt-3">
                                 <a class="btn btn-outline-light" href="../index.html">Anuluj</a>
                                 <button type="submit" class="btn btn-primary">Zapisz ustawienia</button>
                             </div>
                         </div>
                     </form>
+                    <section class="mt-5" aria-labelledby="interface-preferences-title">
+                        <div class="settings-section-heading mb-3">
+                            <h2 id="interface-preferences-title" class="h5 mb-0">Preferencje aplikacji</h2>
+                            <p class="form-text mb-0">Te opcje są zapisywane w tej przeglądarce i nie zmieniają danych konta.</p>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label for="interface-density" class="form-label">Gęstość widoku</label>
+                                <select id="interface-density" class="form-select">
+                                    <option value="comfortable">Standardowa</option>
+                                    <option value="compact">Kompaktowa</option>
+                                </select>
+                                <div class="form-text">Kompaktowy widok zmniejsza odstępy na stronach aplikacji.</div>
+                            </div>
+                            <div class="col-12">
+                                <label for="statistics-default-month" class="form-label">Domyślny miesiąc statystyk</label>
+                                <select id="statistics-default-month" class="form-select">
+                                    <option value="current">Bieżący miesiąc</option>
+                                    <option value="previous">Poprzedni miesiąc</option>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <p id="interface-preferences-status" class="form-text mb-0" role="status" aria-live="polite"></p>
+                            </div>
+                        </div>
+                    </section>
                 </div>
             </section>
         </main>
-        <footer class="bg-dark text-white py-3"><div class="container"><p class="text-white-50 small text-center mb-0">&copy; 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.06</p></div></footer>
+        <footer class="bg-dark text-white py-3"><div class="container"><p class="text-white-50 small text-center mb-0">&copy; 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.08</p></div></footer>
         <script>
             const form = document.querySelector('form');
             const message = document.getElementById('settings-message');
             const params = new URLSearchParams(window.location.search);
             const result = params.get('result');
+            const interfaceDensity = document.getElementById('interface-density');
+            const defaultStatisticsMonth = document.getElementById('statistics-default-month');
+            const preferencesStatus = document.getElementById('interface-preferences-status');
+            const preferences = (() => {
+                try {
+                    const savedPreferences = JSON.parse(localStorage.getItem('graficon-preferences') || '{}');
+                    return savedPreferences && typeof savedPreferences === 'object' && !Array.isArray(savedPreferences)
+                        ? savedPreferences
+                        : {};
+                } catch (error) {
+                    console.error('Nie udało się odczytać preferencji aplikacji.', error);
+                    preferencesStatus.textContent = 'Nie udało się odczytać zapisanych preferencji.';
+                    return {};
+                }
+            })();
+            interfaceDensity.value = preferences.density === 'compact' ? 'compact' : 'comfortable';
+            defaultStatisticsMonth.value = preferences.defaultStatisticsMonth === 'previous' ? 'previous' : 'current';
+            const savePreferences = () => {
+                try {
+                    const nextPreferences = {
+                        density: interfaceDensity.value,
+                        defaultStatisticsMonth: defaultStatisticsMonth.value,
+                    };
+                    localStorage.setItem('graficon-preferences', JSON.stringify(nextPreferences));
+                    document.documentElement.dataset.interfaceDensity = nextPreferences.density === 'compact' ? 'compact' : '';
+                    preferencesStatus.textContent = 'Preferencje zapisane.';
+                } catch (error) {
+                    console.error('Nie udało się zapisać preferencji aplikacji.', error);
+                    preferencesStatus.textContent = 'Nie udało się zapisać preferencji. Sprawdź ustawienia przeglądarki.';
+                }
+            };
+            interfaceDensity.addEventListener('change', savePreferences);
+            defaultStatisticsMonth.addEventListener('change', savePreferences);
 
             let employmentRowCounter = 0;
 
@@ -140,19 +204,19 @@
                     : '';
                 row.innerHTML = `
                     <div class="col-12 col-md-4">
-                        <label class="form-label small mb-1">Firma</label>
-                        <input type="text" class="form-control form-control-sm" name="employment_company[${rowIndex}]" value="${employment.company ?? ''}" placeholder="Nazwa firmy" required>
+                        <label class="form-label small mb-1" for="employment-company-${rowIndex}">Firma</label>
+                        <input type="text" class="form-control form-control-sm" id="employment-company-${rowIndex}" name="employment_company[${rowIndex}]" value="${employment.company ?? ''}" placeholder="Nazwa firmy" required>
                     </div>
                     <div class="col-6 col-md-2">
-                        <label class="form-label small mb-1">Rodzaj umowy</label>
-                        <select class="form-select form-select-sm employment-contract" name="employment_contract_type[${rowIndex}]">
+                        <label class="form-label small mb-1" for="employment-contract-${rowIndex}">Rodzaj umowy</label>
+                        <select class="form-select form-select-sm employment-contract" id="employment-contract-${rowIndex}" name="employment_contract_type[${rowIndex}]">
                             <option value="umowa_zlecenie" ${employment.contract_type === 'umowa_zlecenie' ? 'selected' : ''}>Umowa zlecenie</option>
                             <option value="umowa_o_prace" ${employment.contract_type === 'umowa_o_prace' ? 'selected' : ''}>Umowa o pracę</option>
                         </select>
                     </div>
                     <div class="col-6 col-md-2 employment-rate-wrapper" ${employment.contract_type !== 'umowa_o_prace' ? 'style="display:none"' : ''}>
-                        <label class="form-label small mb-1">Wymiar etatu</label>
-                        <select class="form-select form-select-sm employment-rate-select" name="employment_rate[${rowIndex}]">
+                        <label class="form-label small mb-1" for="employment-rate-${rowIndex}">Wymiar etatu</label>
+                        <select class="form-select form-select-sm employment-rate-select" id="employment-rate-${rowIndex}" name="employment_rate[${rowIndex}]">
                             <option value="1" ${rateValue == 1 ? 'selected' : ''}>Pełny etat</option>
                             <option value="0.875" ${rateValue == 0.875 ? 'selected' : ''}>⅞ etatu</option>
                             <option value="0.75" ${rateValue == 0.75 ? 'selected' : ''}>¾ etatu</option>
@@ -163,18 +227,19 @@
                             <option value="0.125" ${rateValue == 0.125 ? 'selected' : ''}>⅛ etatu</option>
                             <option value="custom" ${isCustomRate ? 'selected' : ''}>Własna wartość</option>
                         </select>
-                        <input type="text" class="form-control form-control-sm employment-rate-custom mt-1 ${isCustomRate ? '' : 'd-none'}" name="employment_rate_custom[${rowIndex}]" value="${customRateDisplay}" placeholder="np. 1/16" pattern="[0-9]+\/[0-9]+" title="Wpisz ułamek, np. 1/16" ${employment.contract_type !== 'umowa_o_prace' ? 'disabled' : ''}>
+                        <label class="visually-hidden" for="employment-rate-custom-${rowIndex}">Własny wymiar etatu, jako ułamek</label>
+                        <input type="text" class="form-control form-control-sm employment-rate-custom mt-1 ${isCustomRate ? '' : 'd-none'}" id="employment-rate-custom-${rowIndex}" name="employment_rate_custom[${rowIndex}]" value="${customRateDisplay}" placeholder="np. 1/16" pattern="[0-9]+\/[0-9]+" title="Wpisz ułamek, np. 1/16" ${employment.contract_type !== 'umowa_o_prace' ? 'disabled' : ''}>
                     </div>
                     <div class="col-12 col-md-2">
                         <label class="form-label small mb-1 employment-pay-rate-label" for="employment-pay-rate-${rowIndex}">${wrobelEmployment ? 'Stawka za wóz (zł)' : 'Stawka za godzinę (zł)'}</label>
                         <input type="number" class="form-control form-control-sm" id="employment-pay-rate-${rowIndex}" name="employment_pay_rate[${rowIndex}]" value="${employment.employment_pay_rate ?? ''}" min="0" max="99999999.99" step="0.01" inputmode="decimal" placeholder="np. 35,00">
                     </div>
                     <div class="col-12 col-md-2 d-grid">
-                        <button type="button" class="btn btn-outline-danger btn-sm remove-employment">Usuń</button>
+                        <button type="button" class="btn btn-outline-danger btn-sm remove-employment" aria-label="Usuń wiersz zatrudnienia ${rowIndex + 1}">Usuń</button>
                     </div>
                 `;
                 row.querySelector('.remove-employment').addEventListener('click', () => row.remove());
-                row.querySelector('[name="employment_company[' + rowIndex + ']"]').addEventListener('input', (event) => {
+                row.querySelector(`#employment-company-${rowIndex}`).addEventListener('input', (event) => {
                     row.querySelector('.employment-pay-rate-label').textContent = isWrobel(event.target.value)
                         ? 'Stawka za wóz (zł)'
                         : 'Stawka za godzinę (zł)';

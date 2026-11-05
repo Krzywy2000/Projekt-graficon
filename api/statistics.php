@@ -245,8 +245,11 @@ try {
         'company_hours' => $formatCompanyHours($companyHours),
         'monthly' => [
             'total_hours' => intdiv($monthlySeconds, 3600) . ' godzin ' . intdiv($monthlySeconds % 3600, 60) . ' minut',
+            'total_seconds' => $monthlySeconds,
             'working_days' => $monthlyStatistics['working_days'] . ' dni',
+            'working_days_count' => (int) $monthlyStatistics['working_days'],
             'days_off' => ($daysInMonth - (int) $monthlyStatistics['working_days']) . ' dni',
+            'days_off_count' => $daysInMonth - (int) $monthlyStatistics['working_days'],
             'earliest_start' => $monthlyStatistics['earliest_start'] ? substr($monthlyStatistics['earliest_start'], 0, 5) : '-',
             'latest_end' => $monthlyStatistics['latest_end'] ? substr($monthlyStatistics['latest_end'], 0, 5) : '-',
             'nearest_day_off' => $nearestDayOff ?? '-',

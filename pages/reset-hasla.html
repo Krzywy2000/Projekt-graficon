@@ -34,11 +34,13 @@
                         <input type="hidden" id="token" name="token">
                         <div class="mb-3">
                             <label for="password" class="form-label">Nowe hasło</label>
-                            <input type="password" class="form-control" id="password" name="password" minlength="8" autocomplete="new-password" required>
+                            <input type="password" class="form-control" id="password" name="password" minlength="8" autocomplete="new-password" aria-describedby="password-help" required>
+                            <div id="password-help" class="form-text">Hasło musi mieć co najmniej 8 znaków.</div>
                         </div>
                         <div class="mb-3">
                             <label for="password-confirmation" class="form-label">Powtórz nowe hasło</label>
-                            <input type="password" class="form-control" id="password-confirmation" name="password_confirmation" minlength="8" autocomplete="new-password" required>
+                            <input type="password" class="form-control" id="password-confirmation" name="password_confirmation" minlength="8" autocomplete="new-password" aria-describedby="password-confirmation-feedback" required>
+                            <div id="password-confirmation-feedback" class="invalid-feedback" aria-live="polite">Hasła muszą być identyczne.</div>
                         </div>
                         <button type="submit" class="btn btn-primary w-100">Zmień hasło</button>
                     </form>
@@ -50,6 +52,20 @@
             const queryParams = new URLSearchParams(window.location.search);
             const resetPasswordForm = document.getElementById('reset-password-form');
             const tokenInput = document.getElementById('token');
+            const passwordInput = document.getElementById('password');
+            const passwordConfirmation = document.getElementById('password-confirmation');
+            const validatePasswordMatch = () => {
+                const hasMismatch = passwordConfirmation.value !== '' && passwordConfirmation.value !== passwordInput.value;
+                passwordConfirmation.setCustomValidity(hasMismatch ? 'Hasła muszą być identyczne.' : '');
+                passwordConfirmation.classList.toggle('is-invalid', hasMismatch);
+                if (hasMismatch) {
+                    passwordConfirmation.setAttribute('aria-invalid', 'true');
+                } else {
+                    passwordConfirmation.removeAttribute('aria-invalid');
+                }
+            };
+            passwordInput.addEventListener('input', validatePasswordMatch);
+            passwordConfirmation.addEventListener('input', validatePasswordMatch);
 
             tokenInput.value = queryParams.get('token') ?? '';
 
@@ -77,7 +93,7 @@
         </script>
         <footer class="bg-dark text-white py-3">
             <div class="container">
-                <p class="text-white-50 small text-center mb-0">&copy; 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.06</p>
+                <p class="text-white-50 small text-center mb-0">&copy; 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.08</p>
             </div>
         </footer>
         <script src="../assets/navigation.js"></script>

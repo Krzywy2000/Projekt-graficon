@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="pl" data-bs-theme="dark">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Projekt grafiku - Graficon</title>
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+        <link rel="shortcut icon" href="../assets/Logo.png" type="image/x-icon">
+        <link rel="stylesheet" href="../assets/loading.css">
+        <script src="../assets/loading.js"></script>
+        <link rel="stylesheet" href="../assets/theme.css">
+        <style>
+            #project-grid {
+                display: grid;
+                grid-template-columns: repeat(7, minmax(0, 1fr));
+                gap: 0.25rem;
+            }
+
+            .project-day {
+                min-height: 96px;
+                padding: 0.4rem 0.3rem;
+                border-radius: 0.5rem;
+                text-align: center;
+                display: flex;
+                flex-direction: column;
+                gap: 0.15rem;
+                overflow: hidden;
+                cursor: pointer;
+                background: transparent;
+                color: inherit;
+            }
+
+            .project-day:focus-visible {
+                outline: 2px solid #38bdf8;
+                outline-offset: 2px;
+            }
+
+            .project-day-entry {
+                display: block;
+                font-size: 0.68rem;
+                line-height: 1.2;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+
+            @media (max-width: 576px) {
+                .project-day {
+                    min-height: 64px;
+                    padding: 0.3rem 0.1rem;
+                }
+
+                .project-day-entry {
+                    font-size: 0.6rem;
+                }
+            }
+        </style>
+    </head>
+    <body class="d-flex flex-column min-vh-100 bg-body-tertiary text-light">
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark" aria-label="Główna nawigacja">
+            <div class="container">
+                <a class="navbar-brand" href="../index.html">
+                    <img src="../assets/Logo.png" alt="Graficon" width="64" height="64" class="img-fluid" style="object-fit: contain;">
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavigation" aria-controls="mainNavigation" aria-expanded="false" aria-label="Przełącz nawigację">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="mainNavigation">
+                    <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+                        <li class="nav-item"><a class="nav-link" href="../index.html">Strona główna</a></li>
+                        <li class="nav-item"><a class="nav-link active" aria-current="page" href="grafik.html">Grafik</a></li>
+                        <li class="nav-item"><a class="nav-link" href="dodaj-sluzbe.html">Dodaj służbę</a></li>
+                        <li class="nav-item"><a class="nav-link" href="statystyki.html">Statystyki</a></li>
+                        <li class="nav-item"><a class="nav-link" href="baza-pojazdow.html">Baza pojazdów</a></li>
+                        <li class="nav-item"><a class="nav-link" href="ustawienia.html">Ustawienia</a></li>
+                        <li class="nav-item"><a class="nav-link" href="../api/logout.php">Wyloguj</a></li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+        <main class="container flex-grow-1 py-5">
+            <div id="project-message" class="d-none" role="alert"></div>
+            <section class="card bg-body border-secondary shadow-lg mb-4" aria-labelledby="project-title">
+                <div class="card-body p-4 p-md-5">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+                        <div>
+                            <h1 class="h3 mb-1">Projekt grafiku</h1>
+                            <p class="text-body-secondary small mb-0">Zaplanuj miesiąc z wyprzedzeniem i porównaj godziny z normą w każdej firmie.</p>
+                        </div>
+                        <a class="btn btn-outline-light btn-sm" href="grafik.html">Wróć do grafiku</a>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <button id="project-previous" type="button" class="btn btn-outline-light btn-sm" aria-label="Poprzedni miesiąc">&larr;</button>
+                        <h2 id="project-title" class="h4 mb-0"></h2>
+                        <button id="project-next" type="button" class="btn btn-outline-light btn-sm" aria-label="Następny miesiąc">&rarr;</button>
+                    </div>
+                    <div class="row g-1 mb-1" aria-hidden="true">
+                        <div class="col text-center text-body-secondary small py-2">Pon</div>
+                        <div class="col text-center text-body-secondary small py-2">Wt</div>
+                        <div class="col text-center text-body-secondary small py-2">Śr</div>
+                        <div class="col text-center text-body-secondary small py-2">Czw</div>
+                        <div class="col text-center text-body-secondary small py-2">Pt</div>
+                        <div class="col text-center text-body-secondary small py-2">Sob</div>
+                        <div class="col text-center text-body-secondary small py-2">Nd</div>
+                    </div>
+                    <div id="project-grid"></div>
+                    <div class="d-flex flex-wrap align-items-center gap-2 mt-4">
+                        <button id="project-save" type="button" class="btn btn-success">Zapisz projekt</button>
+                        <button id="project-delete" type="button" class="btn btn-outline-danger">Usuń projekt</button>
+                        <span id="project-dirty" class="badge text-bg-warning d-none">Niezapisane zmiany</span>
+                        <span class="text-body-secondary small ms-lg-auto">Kliknij dzień, aby dodać lub usunąć służbę.</span>
+                    </div>
+                </div>
+            </section>
+            <section class="card bg-body border-secondary shadow-lg" aria-labelledby="project-summary-title">
+                <div class="card-body p-4 p-md-5">
+                    <h2 id="project-summary-title" class="h4 mb-2">Godziny według firm</h2>
+                    <p id="project-nominal" class="form-text mb-3"></p>
+                    <div id="project-no-employments" class="alert alert-info d-none">
+                        Nie dodano jeszcze żadnej firmy zatrudnienia. Dodaj ją w <a class="alert-link" href="ustawienia.html">Ustawieniach</a>, aby zobaczyć normę godzin.
+                    </div>
+                    <div class="row g-2 align-items-end mb-2 compact-filter-controls">
+                        <div class="col-12 col-md-6 filter-search-control">
+                            <div class="d-flex justify-content-between gap-2">
+                                <label for="project-summary-search" class="form-label mb-1">Szukaj w zestawieniu</label>
+                                <button id="project-summary-search-clear" type="button" class="btn btn-link btn-sm p-0 d-none" aria-label="Wyczyść wyszukiwanie zestawienia">Wyczyść</button>
+                            </div>
+                            <input id="project-summary-search" type="search" class="form-control form-control-sm" placeholder="Firma lub umowa..." autocomplete="off">
+                        </div>
+                        <div class="col-8 col-md-4 filter-sort-control">
+                            <label for="project-summary-sort" class="form-label mb-1">Sortuj według</label>
+                            <select id="project-summary-sort" class="form-select form-select-sm">
+                                <option value="default">Domyślna kolejność</option>
+                                <option value="company">Firma</option>
+                                <option value="contract">Umowa</option>
+                                <option value="planned">Zaplanowano</option>
+                                <option value="remaining">Do wypracowania</option>
+                            </select>
+                        </div>
+                        <div class="col-4 col-md-2 d-flex align-items-end filter-direction-control">
+                            <button id="project-summary-sort-direction" type="button" class="btn btn-outline-light sort-direction-button" aria-label="Sortowanie rosnąco. Kliknij, aby zmienić kierunek." title="Sortowanie rosnąco">
+                                <svg class="sort-direction-icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 19V5m0 0-7 7m7-7 7 7"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <p id="project-summary-results-count" class="small text-body-secondary mb-2" aria-live="polite"></p>
+                    <div class="table-responsive">
+                        <table class="table table-dark table-striped align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Firma</th>
+                                    <th scope="col">Umowa</th>
+                                    <th scope="col" class="text-end">Norma</th>
+                                    <th scope="col" class="text-end">Zaplanowano</th>
+                                    <th scope="col" class="text-end">Do wypracowania</th>
+                                </tr>
+                            </thead>
+                            <tbody id="project-summary-body"></tbody>
+                            <tfoot>
+                                <tr class="fw-semibold border-top border-secondary">
+                                    <th scope="row" colspan="2">Razem</th>
+                                    <td id="project-total-norm" class="text-end"></td>
+                                    <td id="project-total-planned" class="text-end"></td>
+                                    <td></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                    <div id="project-overlaps" class="alert alert-warning mt-3 d-none" role="alert"></div>
+                </div>
+            </section>
+        </main>
+        <div class="modal fade" id="project-day-modal" tabindex="-1" aria-labelledby="project-day-title" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2 class="modal-title h5" id="project-day-title"></h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Zamknij"></button>
+                    </div>
+                    <div class="modal-body">
+                        <ul id="project-day-list" class="list-group mb-3"></ul>
+                        <form id="project-entry-form" class="row g-2">
+                            <div class="col-12">
+                                <label class="form-label small mb-1" for="project-entry-company">Firma</label>
+                                <select id="project-entry-company" class="form-select" required></select>
+                                <div id="project-company-hint" class="form-text d-none">Dodaj firmy w <a href="ustawienia.html">Ustawieniach</a>, aby wybrać je z listy.</div>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small mb-1" for="project-entry-shift">Służba</label>
+                                <select id="project-entry-shift" class="form-select" required>
+                                    <option value="RA">RA (4:00 – 12:00)</option>
+                                    <option value="RB">RB (12:00 – 20:00)</option>
+                                    <option value="RC">RC (20:00 – 4:00)</option>
+                                    <option value="RA/B">RA/B (10:00 – 18:00)</option>
+                                    <option value="RB/C">RB/C (17:00 – 1:00)</option>
+                                    <option value="RA/B/C">RA/B/C (12:00 – 20:00)</option>
+                                    <option value="UW">UW (10:00 – 18:00)</option>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small mb-1" for="project-entry-remarks">Uwagi (opcjonalnie)</label>
+                                <textarea id="project-entry-remarks" class="form-control" rows="2" maxlength="500" placeholder="Np. szczególne życzenia dotyczące tej służby"></textarea>
+                            </div>
+                            <div class="col-12 d-grid">
+                                <button type="submit" class="btn btn-success text-white">Dodaj służbę</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <footer class="bg-dark text-white py-3">
+            <div class="container">
+                <p class="text-white-50 small text-center mb-0">&copy; 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.08</p>
+            </div>
+        </footer>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="../assets/polish-holidays.js"></script>
+        <script src="../assets/data-state.js"></script>
+        <script src="../assets/navigation.js"></script>
+        <script>
+            const message = document.getElementById('project-message');
+            const grid = document.getElementById('project-grid');
+            const title = document.getElementById('project-title');
+            const dirtyBadge = document.getElementById('project-dirty');
+            const dayModalElement = document.getElementById('project-day-modal');
+            const dayModal = new bootstrap.Modal(dayModalElement);
+            const entryForm = document.getElementById('project-entry-form');
+            const companyInput = document.getElementById('project-entry-company');
+            const dayList = document.getElementById('project-day-list');
+            const remarksInput = document.getElementById('project-entry-remarks');
+            const dayTitle = document.getElementById('project-day-title');
+            const fullTimeHours = 8;
+            const summarySearch = document.getElementById('project-summary-search');
+            const summaryResultsCount = document.getElementById('project-summary-results-count');
+            const summarySearchClear = document.getElementById('project-summary-search-clear');
+            const summarySort = document.getElementById('project-summary-sort');
+            const summarySortDirectionButton = document.getElementById('project-summary-sort-direction');
+            summarySearch.value = localStorage.getItem('graficon-project-summary-search') || '';
+            const savedSummarySort = localStorage.getItem('graficon-project-summary-sort');
+            if (savedSummarySort && Array.from(summarySort.options).some((option) => option.value === savedSummarySort)) {
+                summarySort.value = savedSummarySort;
+            }
+            const setSummarySortDirection = (direction) => {
+                summarySortDirectionButton.dataset.direction = direction;
+                const isAscending = direction === 'asc';
+                const label = `Sortowanie ${isAscending ? 'rosnąco' : 'malejąco'}`;
+                summarySortDirectionButton.setAttribute('aria-label', `${label}. Kliknij, aby zmienić kierunek.`);
+                summarySortDirectionButton.title = label;
+            };
+            setSummarySortDirection(
+                localStorage.getItem('graficon-project-summary-sort-direction') === 'desc' ? 'desc' : 'asc'
+            );
+
+            const now = new Date();
+            let viewYear = now.getFullYear();
+            let viewMonth = now.getMonth() + 2;
+            if (viewMonth > 12) { viewMonth = 1; viewYear++; }
+            let entries = [];
+            let employments = [];
+            let selectedDate = null;
+            let isDirty = false;
+
+            const pad = (value) => String(value).padStart(2, '0');
+            const monthKey = () => `${viewYear}-${pad(viewMonth)}`;
+            const dateKey = (day) => `${monthKey()}-${pad(day)}`;
+            const showMessage = (type, text) => {
+                message.className = `alert alert-${type}`;
+                message.textContent = text;
+            };
+            const setDirty = (value) => {
+                isDirty = value;
+                document.body.dataset.projectDirty = String(value);
+                dirtyBadge.classList.toggle('d-none', !value);
+            };
+            const toMinutes = (time) => {
+                const [hours, minutes] = time.split(':').map(Number);
+                return hours * 60 + minutes;
+            };
+            const durationMinutes = (entry) => {
+                const duration = toMinutes(entry.end_time) - toMinutes(entry.start_time);
+                return duration > 0 ? duration : duration + 24 * 60;
+            };
+            const formatHours = (minutes) => {
+                const sign = minutes < 0 ? '-' : '';
+                const absolute = Math.abs(Math.round(minutes));
+                const hours = Math.floor(absolute / 60);
+                const rest = absolute % 60;
+                return `${sign}${hours} godz.${rest ? ` ${rest} min` : ''}`;
+            };
+            const normalizeCompany = (name) => name.trim().toLocaleLowerCase('pl-PL');
+
+            // Wymiar czasu pracy: dni od poniedziałku do piątku minus święta przypadające od poniedziałku do soboty, po 8 godzin.
+            const nominalWorkingDays = () => {
+                const holidays = window.getPolishHolidays(viewYear);
+                const daysInMonth = new Date(viewYear, viewMonth, 0).getDate();
+                let days = 0;
+                for (let day = 1; day <= daysInMonth; day++) {
+                    const weekday = new Date(viewYear, viewMonth - 1, day).getDay();
+                    if (weekday >= 1 && weekday <= 5) days++;
+                    if (weekday !== 0 && holidays.has(dateKey(day))) days--;
+                }
+                return days;
+            };
+
+            const findOverlaps = () => {
+                const intervals = entries.map((entry, index) => {
+                    const start = Date.parse(`${entry.date}T00:00:00Z`) / 60000 + toMinutes(entry.start_time);
+                    return { index, entry, start, end: start + durationMinutes(entry) };
+                }).sort((first, second) => first.start - second.start);
+                const overlapping = new Set();
+                const pairs = [];
+                for (let i = 0; i < intervals.length; i++) {
+                    for (let j = i + 1; j < intervals.length && intervals[j].start < intervals[i].end; j++) {
+                        overlapping.add(intervals[i].index);
+                        overlapping.add(intervals[j].index);
+                        pairs.push([intervals[i].entry, intervals[j].entry]);
+                    }
+                }
+                return { indexes: overlapping, pairs };
+            };
+
+            const renderSummary = () => {
+                const body = document.getElementById('project-summary-body');
+                body.replaceChildren();
+                const workingDays = nominalWorkingDays();
+                const nominalMinutes = workingDays * fullTimeHours * 60;
+                document.getElementById('project-nominal').textContent =
+                    `Nominał miesiąca: ${workingDays} dni roboczych × ${fullTimeHours} godz. = ${formatHours(nominalMinutes)} (pełny etat). Norma zależy od umowy o pracę i wymiaru etatu z Ustawień; dla umowy zlecenie norma nie obowiązuje.`;
+                document.getElementById('project-no-employments').classList.toggle('d-none', employments.length > 0);
+
+                const plannedByCompany = new Map();
+                entries.forEach((entry) => {
+                    const key = normalizeCompany(entry.company);
+                    const current = plannedByCompany.get(key) ?? { name: entry.company, minutes: 0 };
+                    current.minutes += durationMinutes(entry);
+                    plannedByCompany.set(key, current);
+                });
+
+                let totalNorm = 0;
+                let totalPlanned = 0;
+                let hasNorm = false;
+                const addRow = (name, contract, normMinutes, plannedMinutes) => {
+                    const row = document.createElement('tr');
+                    row.dataset.company = name;
+                    row.dataset.contract = contract;
+                    row.dataset.planned = String(plannedMinutes);
+                    row.dataset.remaining = normMinutes === null ? '' : String(normMinutes - plannedMinutes);
+                    const nameCell = document.createElement('th');
+                    nameCell.scope = 'row';
+                    nameCell.className = 'fw-normal';
+                    nameCell.textContent = name;
+                    const contractCell = document.createElement('td');
+                    contractCell.textContent = contract;
+                    const normCell = document.createElement('td');
+                    normCell.className = 'text-end';
+                    normCell.textContent = normMinutes === null ? '—' : formatHours(normMinutes);
+                    const plannedCell = document.createElement('td');
+                    plannedCell.className = 'text-end';
+                    plannedCell.textContent = formatHours(plannedMinutes);
+                    const remainingCell = document.createElement('td');
+                    remainingCell.className = 'text-end';
+                    if (normMinutes === null) {
+                        remainingCell.textContent = '—';
+                    } else {
+                        const remaining = normMinutes - plannedMinutes;
+                        remainingCell.textContent = remaining > 0
+                            ? `brakuje ${formatHours(remaining)}`
+                            : remaining < 0 ? `nadwyżka ${formatHours(-remaining)}` : 'norma wypełniona';
+                        remainingCell.className += remaining > 0 ? ' text-warning' : ' text-success';
+                    }
+                    row.append(nameCell, contractCell, normCell, plannedCell, remainingCell);
+                    body.appendChild(row);
+                    totalPlanned += plannedMinutes;
+                    if (normMinutes !== null) {
+                        totalNorm += normMinutes;
+                        hasNorm = true;
+                    }
+                };
+
+                employments.forEach((employment) => {
+                    const key = normalizeCompany(employment.company);
+                    const planned = plannedByCompany.get(key)?.minutes ?? 0;
+                    plannedByCompany.delete(key);
+                    if (employment.contract_type === 'umowa_o_prace') {
+                        const rate = Number(employment.employment_rate ?? 1);
+                        addRow(employment.company, `Umowa o pracę (${Math.round(rate * 1000) / 10}% etatu)`, nominalMinutes * rate, planned);
+                    } else {
+                        addRow(employment.company, 'Umowa zlecenie', null, planned);
+                    }
+                });
+                plannedByCompany.forEach((value) => addRow(value.name, 'Brak w Ustawieniach', null, value.minutes));
+
+                const allRows = Array.from(body.children);
+                const searchValue = summarySearch.value.trim().toLocaleLowerCase('pl-PL');
+                const sortValues = {
+                    company: (row) => row.dataset.company,
+                    contract: (row) => row.dataset.contract,
+                    planned: (row) => Number(row.dataset.planned),
+                    remaining: (row) => row.dataset.remaining === '' ? Number.NEGATIVE_INFINITY : Number(row.dataset.remaining),
+                };
+                const filteredRows = allRows.filter((row) => (
+                    `${row.dataset.company} ${row.dataset.contract}`.toLocaleLowerCase('pl-PL').includes(searchValue)
+                ));
+                const count = filteredRows.length;
+                const remainder = count % 10;
+                const noun = count === 1
+                    ? 'firma'
+                    : remainder >= 2 && remainder <= 4 && (count % 100 < 12 || count % 100 > 14)
+                        ? 'firmy'
+                        : 'firm';
+                summaryResultsCount.textContent = `Wyniki: ${count} ${noun}`;
+                summarySearchClear.classList.toggle('d-none', summarySearch.value.length === 0);
+                const getSortValue = sortValues[summarySort.value];
+                if (getSortValue) {
+                    const directionMultiplier = summarySortDirectionButton.dataset.direction === 'desc' ? -1 : 1;
+                    filteredRows.sort((first, second) => {
+                        if (summarySort.value === 'remaining') {
+                            const firstHasNorm = first.dataset.remaining !== '';
+                            const secondHasNorm = second.dataset.remaining !== '';
+                            if (firstHasNorm !== secondHasNorm) return firstHasNorm ? -1 : 1;
+                        }
+                        const firstValue = getSortValue(first);
+                        const secondValue = getSortValue(second);
+                        const comparison = typeof firstValue === 'number' && typeof secondValue === 'number'
+                            ? firstValue - secondValue
+                            : String(firstValue).localeCompare(String(secondValue), 'pl', { numeric: true, sensitivity: 'base' });
+                        return comparison * directionMultiplier;
+                    });
+                }
+                body.replaceChildren(...filteredRows);
+                if (allRows.length === 0 || filteredRows.length === 0) {
+                    const row = document.createElement('tr');
+                    const cell = document.createElement('td');
+                    cell.colSpan = 5;
+                    cell.textContent = allRows.length === 0
+                        ? 'Brak danych o firmach.'
+                        : 'Brak firm pasujących do wyszukiwania.';
+                    row.appendChild(cell);
+                    body.appendChild(row);
+                }
+                document.getElementById('project-total-norm').textContent = hasNorm ? formatHours(totalNorm) : '—';
+                document.getElementById('project-total-planned').textContent = formatHours(totalPlanned);
+            };
+
+            summarySearch.addEventListener('input', () => {
+                localStorage.setItem('graficon-project-summary-search', summarySearch.value);
+                renderSummary();
+            });
+            summarySearchClear.addEventListener('click', () => {
+                summarySearch.value = '';
+                summarySearch.dispatchEvent(new Event('input', { bubbles: true }));
+                summarySearch.focus();
+            });
+            summarySort.addEventListener('change', () => {
+                localStorage.setItem('graficon-project-summary-sort', summarySort.value);
+                renderSummary();
+            });
+            summarySortDirectionButton.addEventListener('click', () => {
+                const direction = summarySortDirectionButton.dataset.direction === 'asc' ? 'desc' : 'asc';
+                setSummarySortDirection(direction);
+                localStorage.setItem('graficon-project-summary-sort-direction', direction);
+                renderSummary();
+            });
+
+            const renderCalendar = () => {
+                const monthName = new Date(viewYear, viewMonth - 1, 1).toLocaleDateString('pl-PL', { month: 'long', year: 'numeric' });
+                title.textContent = monthName.charAt(0).toUpperCase() + monthName.slice(1);
+                grid.replaceChildren();
+                const holidays = window.getPolishHolidays(viewYear);
+                const overlapResult = findOverlaps();
+                const overlapping = overlapResult.indexes;
+                const overlappingDates = new Set([...overlapping].map((index) => entries[index].date));
+                const firstDay = (new Date(viewYear, viewMonth - 1, 1).getDay() + 6) % 7;
+                const daysInMonth = new Date(viewYear, viewMonth, 0).getDate();
+                for (let index = 0; index < firstDay; index++) {
+                    grid.appendChild(document.createElement('div'));
+                }
+                for (let day = 1; day <= daysInMonth; day++) {
+                    const key = dateKey(day);
+                    const weekday = new Date(viewYear, viewMonth - 1, day).getDay();
+                    const holidayName = holidays.get(key);
+                    const dayEntries = entries.filter((entry) => entry.date === key);
+                    const borderClass = overlappingDates.has(key) ? 'border-warning border-2'
+                        : weekday === 0 || holidayName ? 'border-danger'
+                        : weekday === 6 ? 'border-warning' : 'border-secondary';
+                    const cell = document.createElement('button');
+                    cell.type = 'button';
+                    cell.className = `project-day border ${borderClass}${dayEntries.length ? ' bg-info bg-opacity-25' : ''}`;
+                    cell.setAttribute('aria-label', `${key}${holidayName ? `, ${holidayName}` : ''}, służb: ${dayEntries.length}`);
+                    const label = document.createElement('div');
+                    label.className = 'fw-bold';
+                    label.textContent = String(day);
+                    cell.appendChild(label);
+                    dayEntries.slice(0, 2).forEach((entry) => {
+                        const line = document.createElement('small');
+                        line.className = 'project-day-entry text-info';
+                        line.textContent = entry.note || `${entry.start_time}–${entry.end_time}`;
+                        line.title = `${entry.company} ${entry.start_time}–${entry.end_time}${entry.remarks ? ` — ${entry.remarks}` : ''}`;
+                        cell.appendChild(line);
+                        const company = document.createElement('small');
+                        company.className = 'project-day-entry text-body-secondary';
+                        company.textContent = entry.company;
+                        company.title = line.title;
+                        cell.appendChild(company);
+                    });
+                    if (dayEntries.length > 2) {
+                        const more = document.createElement('small');
+                        more.className = 'project-day-entry text-body-secondary';
+                        more.textContent = `+${dayEntries.length - 2} więcej`;
+                        cell.appendChild(more);
+                    }
+                    cell.addEventListener('click', () => openDay(key));
+                    grid.appendChild(cell);
+                }
+
+                const overlapBox = document.getElementById('project-overlaps');
+                overlapBox.classList.toggle('d-none', overlapResult.pairs.length === 0);
+                overlapBox.replaceChildren();
+                if (overlapResult.pairs.length) {
+                    const describe = (entry) => {
+                        const [, month, day] = entry.date.split('-');
+                        return `${Number(day)}.${month} ${entry.note || `${entry.start_time}–${entry.end_time}`} (${entry.company}, ${entry.start_time}–${entry.end_time})`;
+                    };
+                    const heading = document.createElement('div');
+                    heading.className = 'fw-semibold';
+                    heading.textContent = overlapResult.pairs.length === 1
+                        ? 'Dwie służby nakładają się czasowo:'
+                        : `Nakładające się służby (${overlapResult.pairs.length}):`;
+                    overlapBox.appendChild(heading);
+                    const list = document.createElement('ul');
+                    list.className = 'mb-0 ps-3';
+                    overlapResult.pairs.forEach(([first, second]) => {
+                        const item = document.createElement('li');
+                        item.textContent = `${describe(first)} i ${describe(second)}`;
+                        list.appendChild(item);
+                    });
+                    overlapBox.appendChild(list);
+                }
+                renderSummary();
+            };
+
+            const renderDayList = () => {
+                dayList.replaceChildren();
+                const dayEntries = entries.filter((entry) => entry.date === selectedDate);
+                if (dayEntries.length === 0) {
+                    const empty = document.createElement('li');
+                    empty.className = 'list-group-item text-body-secondary';
+                    empty.textContent = 'Brak zaplanowanych służb tego dnia.';
+                    dayList.appendChild(empty);
+                    return;
+                }
+                dayEntries.forEach((entry) => {
+                    const item = document.createElement('li');
+                    item.className = 'list-group-item d-flex justify-content-between align-items-center gap-2';
+                    const details = document.createElement('div');
+                    const text = document.createElement('span');
+                    text.textContent = `${entry.start_time}–${entry.end_time} · ${entry.company}${entry.note ? ` · ${entry.note}` : ''} (${formatHours(durationMinutes(entry))})`;
+                    details.appendChild(text);
+                    if (entry.remarks) {
+                        const remarks = document.createElement('small');
+                        remarks.className = 'd-block text-body-secondary';
+                        remarks.textContent = `Uwagi: ${entry.remarks}`;
+                        details.appendChild(remarks);
+                    }
+                    const remove = document.createElement('button');
+                    remove.type = 'button';
+                    remove.className = 'btn btn-sm btn-outline-danger';
+                    remove.textContent = 'Usuń';
+                    remove.addEventListener('click', () => {
+                        entries.splice(entries.indexOf(entry), 1);
+                        setDirty(true);
+                        renderDayList();
+                        renderCalendar();
+                    });
+                    item.append(details, remove);
+                    dayList.appendChild(item);
+                });
+            };
+
+            const openDay = (key) => {
+                selectedDate = key;
+                const date = new Date(`${key}T00:00:00`);
+                dayTitle.textContent = date.toLocaleDateString('pl-PL', { weekday: 'long', day: 'numeric', month: 'long' });
+                renderDayList();
+                dayModal.show();
+            };
+
+            const projectShifts = {
+                'RA': ['04:00', '12:00'],
+                'RB': ['12:00', '20:00'],
+                'RC': ['20:00', '04:00'],
+                'RA/B': ['10:00', '18:00'],
+                'RB/C': ['17:00', '01:00'],
+                'RA/B/C': ['12:00', '20:00'],
+                'UW': ['10:00', '18:00'],
+            };
+
+            entryForm.addEventListener('submit', (event) => {
+                event.preventDefault();
+                const shiftName = document.getElementById('project-entry-shift').value;
+                const shift = projectShifts[shiftName];
+                if (!shift) {
+                    return;
+                }
+                const entry = {
+                    date: selectedDate,
+                    company: companyInput.value.trim(),
+                    start_time: shift[0],
+                    end_time: shift[1],
+                    note: shiftName,
+                    remarks: remarksInput.value.trim(),
+                };
+                if (!entry.company) {
+                    return;
+                }
+                entries.push(entry);
+                entries.sort((first, second) => `${first.date} ${first.start_time}`.localeCompare(`${second.date} ${second.start_time}`));
+                remarksInput.value = '';
+                setDirty(true);
+                renderDayList();
+                renderCalendar();
+            });
+
+            const loadProject = async () => {
+                message.className = 'd-none';
+                window.graficonDataState.showPanelLoading(grid, 'Ładowanie projektu grafiku...');
+                try {
+                    const response = await fetch(`../api/projekt-grafiku.php?month=${monthKey()}&timestamp=${Date.now()}`);
+                    if (response.status === 401) {
+                        window.location.href = 'logowanie.html';
+                        return;
+                    }
+                    if (!response.ok) throw new Error();
+                    const data = await response.json();
+                    entries = data.entries.map((entry) => ({
+                        date: entry.service_date,
+                        company: entry.company,
+                        start_time: entry.start_time,
+                        end_time: entry.end_time,
+                        note: entry.note,
+                        remarks: entry.remarks ?? '',
+                    }));
+                    employments = data.employments;
+                    const previousCompany = companyInput.value;
+                    companyInput.replaceChildren(...employments.map((employment) => {
+                        const option = document.createElement('option');
+                        option.value = employment.company;
+                        option.textContent = employment.company;
+                        return option;
+                    }));
+                    if (employments.some((employment) => employment.company === previousCompany)) {
+                        companyInput.value = previousCompany;
+                    }
+                    const hasEmployments = employments.length > 0;
+                    companyInput.disabled = !hasEmployments;
+                    entryForm.querySelector('button[type="submit"]').disabled = !hasEmployments;
+                    document.getElementById('project-company-hint').classList.toggle('d-none', hasEmployments);
+                    setDirty(false);
+                    window.graficonDataState.setBusy(grid, false);
+                    renderCalendar();
+                } catch (error) {
+                    window.graficonDataState.showPanelError(
+                        grid,
+                        'Nie udało się pobrać projektu grafiku.',
+                        loadProject
+                    );
+                }
+            };
+
+            const changeMonth = async (direction) => {
+                if (isDirty && !await window.graficonConfirm({
+                    title: 'Niezapisane zmiany',
+                    message: 'Masz niezapisane zmiany. Zmienić miesiąc bez zapisywania?',
+                    confirmText: 'Zmień miesiąc',
+                    confirmClass: 'btn-danger',
+                })) {
+                    return;
+                }
+                const date = new Date(viewYear, viewMonth - 1 + direction, 1);
+                viewYear = date.getFullYear();
+                viewMonth = date.getMonth() + 1;
+                loadProject();
+            };
+            document.getElementById('project-previous').addEventListener('click', () => changeMonth(-1));
+            document.getElementById('project-next').addEventListener('click', () => changeMonth(1));
+
+            document.getElementById('project-save').addEventListener('click', async () => {
+                const saveButton = document.getElementById('project-save');
+                if (!window.graficonSetButtonBusy(saveButton, 'Zapisywanie...')) return;
+                try {
+                    const response = await fetch('../api/projekt-grafiku.php', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ month: monthKey(), entries }),
+                    });
+                    const data = await response.json();
+                    if (!response.ok) {
+                        showMessage('danger', data.message ?? 'Nie udało się zapisać projektu.');
+                        return;
+                    }
+                    setDirty(false);
+                    showMessage('success', 'Projekt został zapisany.');
+                } catch (error) {
+                    showMessage('danger', 'Nie udało się zapisać projektu.');
+                } finally {
+                    window.graficonResetButton(saveButton);
+                }
+            });
+
+            document.getElementById('project-delete').addEventListener('click', async () => {
+                if (!await window.graficonConfirm({
+                    title: 'Usuwanie projektu',
+                    message: 'Usunąć cały projekt tego miesiąca? Tej czynności nie można cofnąć.',
+                    confirmText: 'Usuń projekt',
+                    confirmClass: 'btn-danger',
+                })) {
+                    return;
+                }
+                const deleteButton = document.getElementById('project-delete');
+                if (!window.graficonSetButtonBusy(deleteButton, 'Usuwanie...')) return;
+                try {
+                    const response = await fetch(`../api/projekt-grafiku.php?month=${monthKey()}`, { method: 'DELETE' });
+                    if (!response.ok) throw new Error();
+                    entries = [];
+                    setDirty(false);
+                    renderCalendar();
+                    showMessage('success', 'Projekt został usunięty.');
+                } catch (error) {
+                    showMessage('danger', 'Nie udało się usunąć projektu.');
+                } finally {
+                    window.graficonResetButton(deleteButton);
+                }
+            });
+
+            loadProject();
+        </script>
+    </body>
+</html>
