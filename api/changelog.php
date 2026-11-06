@@ -13,10 +13,19 @@ if (!isset($_SESSION['user_id'])) {
     exit;
 }
 
-const CURRENT_APP_VERSION = '1.1';
+const CURRENT_APP_VERSION = '1.11';
 
 // Historia zmian pokazywana w oknie pop-up po zalogowaniu (najnowsza wersja pierwsza).
 const CHANGELOG_HISTORY = [
+    [
+        'version' => '1.11',
+        'date' => '2026-11-06',
+        'items' => [
+            'Poprawiono mobilny widok komunikatów GAiT; sekcja jest dostępna tylko przy włączonej synchronizacji i zapisanych danych logowania GAiT.',
+            'Najbliższa służba innego użytkownika jest czytelniejsza na telefonie, a aktywna służba ma wyróżnienie kolorystyczne i pasek postępu.',
+            'Dni z zaplanowanymi służbami są lepiej widoczne w kalendarzu; mobilne karty służb mają jednolite tło.',
+        ],
+    ],
     [
         'version' => '1.1',
         'date' => '2026-11-06',
