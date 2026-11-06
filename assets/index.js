@@ -862,14 +862,17 @@ const renderGaitAnnouncementsPage = () => {
 
             const dateCell = document.createElement('td');
             dateCell.textContent = formatDate(announcement.date);
+            dateCell.setAttribute('data-label', 'Data');
             row.appendChild(dateCell);
 
             const nameCell = document.createElement('td');
             nameCell.textContent = announcement.name || '-';
+            nameCell.setAttribute('data-label', 'Nazwa polecenia');
             row.appendChild(nameCell);
 
             const numberCell = document.createElement('td');
             numberCell.textContent = announcement.number || '-';
+            numberCell.setAttribute('data-label', 'Numer polecenia');
             row.appendChild(numberCell);
 
             const linkCell = document.createElement('td');
@@ -885,6 +888,7 @@ const renderGaitAnnouncementsPage = () => {
             } else {
                 linkCell.textContent = '-';
             }
+            linkCell.setAttribute('data-label', 'Plik');
             row.appendChild(linkCell);
 
             gaitAnnouncementsBody.appendChild(row);
