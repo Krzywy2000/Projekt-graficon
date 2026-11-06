@@ -13,10 +13,22 @@ if (!isset($_SESSION['user_id'])) {
     exit;
 }
 
-const CURRENT_APP_VERSION = '1.08';
+const CURRENT_APP_VERSION = '1.1';
 
 // Historia zmian pokazywana w oknie pop-up po zalogowaniu (najnowsza wersja pierwsza).
 const CHANGELOG_HISTORY = [
+    [
+        'version' => '1.1',
+        'date' => '2026-11-06',
+        'items' => [
+            'Cała aplikacja dostała nowy, ciemny wygląd w kolorach Graficon (granat, zieleń i jasny szary) oraz czcionkę Montserrat; poprawiono czytelność przycisków i kolory wykresów kołowych w statystykach.',
+            'Na stronie głównej pod powitaniem pojawia się pasek z aktualnie trwającą służbą (z postępem i czasem do końca); przycisk „Szczegóły” otwiera okno z danymi służby. Gdy żadna służba nie trwa, pasek jest ukryty.',
+            'Nowe logo Graficon: poziome w pasku nawigacji (stałego rozmiaru także przy przewijaniu) oraz nowa ikona w karcie przeglądarki, na ekranie ładowania i po dodaniu aplikacji do ekranu głównego telefonu.',
+            'Navbar i stopka wyróżniają się od tła, a navbar staje się bardziej przezroczysty podczas przewijania.',
+            'Poprawiono polskie znaki na stronie „O Graficonie”.',
+            'Zwiększono bezpieczeństwo i szybkość: czcionka jest hostowana lokalnie, a zewnętrzne biblioteki są weryfikowane sumami kontrolnymi.',
+        ],
+    ],
     [
         'version' => '1.08',
         'date' => '2026-11-05',
@@ -177,7 +189,7 @@ try {
             static fn (array $entry): bool => $entry['items'] !== []
                 && ($seenVersion === false
                     || $seenVersion === null
-                    || version_compare($entry['version'], (string) $seenVersion, '>'))
+                    || (float) $entry['version'] > (float) $seenVersion)
         ));
 
         echo json_encode([

@@ -10,15 +10,15 @@ html:not(.page-ready)::before {
     display: flex;
     align-items: center;
     justify-content: center;
-    background-color: #212529;
-    background-image: url('Logo.png'), radial-gradient(circle at 50% 42%, rgba(124, 77, 255, 0.2), transparent 18rem);
+    background-color: #202a35;
+    background-image: url('Logo.png'), radial-gradient(circle at 50% 42%, rgba(166, 217, 87, 0.16), transparent 18rem);
     background-position: center calc(50% - 4.9rem), center;
     background-repeat: no-repeat;
     background-size: 6rem, auto;
-    color: #f8f9fa;
+    color: #eef1eb;
     font-size: 1rem;
     font-weight: 600;
-    font-family: var(--bs-body-font-family, system-ui, -apple-system, "Segoe UI", sans-serif);
+    font-family: var(--bs-body-font-family, 'Montserrat', sans-serif);
     letter-spacing: 0;
     line-height: 1.5;
     text-align: center;
@@ -32,13 +32,13 @@ html:not(.page-ready)::after {
     z-index: 10000;
     width: 2.2rem;
     height: 2.2rem;
-    border: 0.2rem solid rgba(255, 255, 255, 0.2);
-    border-top-color: #38bdf8;
-    border-right-color: #7c4dff;
+    border: 0.2rem solid rgba(238, 241, 235, 0.2);
+    border-top-color: #a6d957;
+    border-right-color: #465566;
     border-radius: 50%;
-    box-shadow: 0 0 1.5rem rgba(124, 77, 255, 0.35);
+    box-shadow: 0 0 1.5rem rgba(166, 217, 87, 0.25);
     animation: page-loading-spin 0.9s linear infinite;
-    font-family: var(--bs-body-font-family, system-ui, -apple-system, "Segoe UI", sans-serif);
+    font-family: var(--bs-body-font-family, 'Montserrat', sans-serif);
 }
 
 @keyframes page-loading-spin {

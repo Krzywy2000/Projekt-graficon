@@ -5,17 +5,21 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="description" content="Graficon pomaga porządkować grafik pracy, importować służby i szybko sprawdzać najważniejsze informacje.">
         <title>O Graficonie - Twój grafik pod kontrolą</title>
-        <link rel="icon" href="../assets/Logo.png" type="image/png">
+        <link rel="icon" href="../assets/favicon/favicon.svg?v=2" type="image/svg+xml">
+        <link rel="icon" href="../assets/favicon/favicon-32.png?v=2" type="image/png" sizes="32x32">
+        <link rel="apple-touch-icon" href="../assets/favicon/apple-touch-icon.png?v=2">
+        <link rel="manifest" href="../manifest.webmanifest">
         <link rel="stylesheet" href="../assets/loading.css">
         <script src="../assets/loading.js"></script>
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+        <meta name="theme-color" content="#202a35">
         <link rel="stylesheet" href="../assets/theme.css">
         <style>
             :root {
-                --promo-ink: #101820;
-                --promo-blue: #0d6efd;
-                --promo-cyan: #58c4dd;
-                --promo-line: rgba(255, 255, 255, 0.12);
+                --promo-ink: #202a35;
+                --promo-blue: #a6d957;
+                --promo-cyan: #a6d957;
+                --promo-line: rgba(238, 241, 235, 0.14);
             }
 
             body {
@@ -24,14 +28,14 @@
             }
 
             .promo-nav {
-                background: rgba(16, 24, 32, 0.9);
+                background: rgba(43, 54, 66, 0.96);
                 border-bottom: 1px solid var(--promo-line);
                 backdrop-filter: blur(14px);
             }
 
             .promo-brand img {
-                width: 3.6rem;
-                height: 3.6rem;
+                width: auto;
+                height: 2.75rem;
                 object-fit: contain;
             }
 
@@ -41,7 +45,7 @@
                 align-items: center;
                 position: relative;
                 overflow: hidden;
-                background: radial-gradient(circle at 82% 30%, rgba(13, 110, 253, 0.28), transparent 24rem), linear-gradient(135deg, #101820 0%, #162d3a 58%, #123d52 100%);
+                background: radial-gradient(circle at 82% 30%, rgba(166, 217, 87, 0.16), transparent 24rem), linear-gradient(135deg, #202a35 0%, #2b3642 58%, #465566 100%);
             }
 
             .promo-hero::after {
@@ -51,9 +55,9 @@
                 height: 34rem;
                 right: -12rem;
                 bottom: -16rem;
-                border: 1px solid rgba(88, 196, 221, 0.25);
+                border: 1px solid rgba(166, 217, 87, 0.25);
                 border-radius: 50%;
-                box-shadow: 0 0 0 3rem rgba(88, 196, 221, 0.05), 0 0 0 7rem rgba(88, 196, 221, 0.04);
+                box-shadow: 0 0 0 3rem rgba(166, 217, 87, 0.05), 0 0 0 7rem rgba(166, 217, 87, 0.04);
             }
 
             .promo-hero-content {
@@ -92,8 +96,8 @@
             }
 
             .promo-section-alt {
-                background: #f4f7f9;
-                color: #17212b;
+                background: #2b3642;
+                color: #eef1eb;
             }
 
             .promo-feature {
@@ -111,23 +115,23 @@
             }
 
             .promo-step {
-                border-top: 1px solid #cbd5dc;
+                border-top: 1px solid rgba(238, 241, 235, 0.14);
                 padding-top: 1.25rem;
             }
 
             .promo-cta {
-                background: linear-gradient(110deg, #0d6efd, #168ca9);
+                background: linear-gradient(110deg, #465566, #202a35);
             }
 
             .promo-tour {
-                background: #101820;
+                background: #202a35;
             }
 
             .promo-app-preview {
                 overflow: visible;
-                border: 1px solid rgba(142, 164, 220, 0.35);
+                border: 1px solid rgba(238, 241, 235, 0.14);
                 border-radius: 0.5rem;
-                background: #2b3035;
+                background: #2b3642;
                 box-shadow: 0 1.5rem 4rem rgba(0, 0, 0, 0.35);
             }
 
@@ -136,27 +140,27 @@
             }
 
             .promo-app-preview .navbar-brand img {
-                width: 64px;
-                height: 64px;
+                width: auto;
+                height: 44px;
                 object-fit: contain;
             }
 
             .promo-preview-main {
                 min-height: 34rem;
                 padding: 1.5rem;
-                background: #2b3035;
+                background: #2b3642;
             }
 
             .promo-preview-panel .welcome-header {
                 margin-bottom: 1.5rem;
                 padding: 0.9rem 1rem;
-                border-left: 3px solid #0d6efd;
-                border-bottom: 1px solid #495057;
-                background: rgba(33, 37, 41, 0.65);
+                border-left: 3px solid #a6d957;
+                border-bottom: 1px solid rgba(238, 241, 235, 0.14);
+                background: rgba(70, 85, 102, 0.22);
             }
 
             .promo-preview-panel .welcome-header h1 {
-                color: #f8f9fa;
+                color: #eef1eb;
                 font-size: 1.5rem;
                 font-weight: 500;
             }
@@ -174,9 +178,9 @@
             .promo-preview-calendar .calendar-day {
                 min-height: 110px;
                 padding: 0.5rem 0.35rem;
-                border: 1px solid rgba(142, 164, 220, 0.28);
+                border: 1px solid rgba(238, 241, 235, 0.14);
                 border-radius: 0.5rem;
-                background: #212529;
+                background: #202a35;
                 text-align: center;
                 display: flex;
                 flex-direction: column;
@@ -186,7 +190,7 @@
             }
 
             .promo-preview-calendar .calendar-day:focus-visible {
-                outline: 2px solid #38bdf8;
+                outline: 2px solid #a6d957;
                 outline-offset: 2px;
             }
 
@@ -199,7 +203,7 @@
             .promo-preview-calendar .calendar-day-service {
                 display: block;
                 overflow: hidden;
-                color: #aeb9d4;
+                color: #c2c9cf;
                 font-size: 0.68rem;
                 line-height: 1.2;
                 text-overflow: ellipsis;
@@ -214,15 +218,15 @@
             }
 
             .promo-preview-caption {
-                color: #aeb9d4;
+                color: #c2c9cf;
                 font-size: 0.9rem;
                 line-height: 1.6;
             }
 
             .promo-preview-note {
-                border-left: 3px solid #38bdf8;
-                background: rgba(56, 189, 248, 0.08);
-                color: #c5d0e8;
+                border-left: 3px solid #a6d957;
+                background: rgba(166, 217, 87, 0.08);
+                color: #eef1eb;
                 padding: 0.75rem 1rem;
             }
 
@@ -246,8 +250,8 @@
                 }
 
                 .promo-app-preview .navbar-brand img {
-                    width: 48px;
-                    height: 48px;
+                    width: auto;
+                    height: 36px;
                 }
             }
 
@@ -277,18 +281,13 @@
             }
 
             .promo-nav .promo-brand img {
-                transition: height 220ms ease, width 220ms ease;
-            }
-
-            .promo-nav.navbar-compact .promo-brand img {
-                height: 40px;
-                width: 40px;
+                transition: none;
             }
 
             .promo-nav.navbar-compact {
-                background-color: rgba(16, 24, 32, 0.7);
-                -webkit-backdrop-filter: blur(8px);
-                backdrop-filter: blur(8px);
+                background-color: rgba(43, 54, 66, 0.6);
+                -webkit-backdrop-filter: blur(12px);
+                backdrop-filter: blur(12px);
                 box-shadow: 0 0.35rem 1rem rgba(0, 0, 0, 0.3);
             }
 
@@ -303,9 +302,8 @@
     <body class="d-flex flex-column min-vh-100 text-light">
         <nav class="navbar navbar-expand-lg navbar-dark promo-nav sticky-top" aria-label="Główna nawigacja">
             <div class="container py-2">
-                <a class="navbar-brand promo-brand d-flex align-items-center gap-2" href="../index.html">
-                    <img src="../assets/Logo.png" alt="Graficon">
-                    <span>Graficon</span>
+                <a class="navbar-brand promo-brand d-flex align-items-center" href="../index.html">
+                    <img src="../assets/logo-nowe/logo-poziome.png" alt="Graficon" width="152" height="44">
                 </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#promoNavigation" aria-controls="promoNavigation" aria-expanded="false" aria-label="Przełącz nawigację">
                     <span class="navbar-toggler-icon"></span>
@@ -363,7 +361,7 @@
                         <nav class="navbar navbar-expand-lg navbar-dark bg-dark" aria-label="Nawigacja przykładowego widoku aplikacji">
                             <div class="container-fluid">
                                 <a class="navbar-brand" href="#podglad-aplikacji" aria-label="Graficon — podgląd">
-                                    <img src="../assets/Logo.png" alt="Graficon">
+                                    <img src="../assets/logo-nowe/logo-poziome.png" alt="Graficon">
                                 </a>
                                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#previewNavigation" aria-controls="previewNavigation" aria-expanded="false" aria-label="Przełącz nawigację podglądu">
                                     <span class="navbar-toggler-icon"></span>
@@ -533,9 +531,9 @@
                                         </tbody></table></div></div></section></div>
                                         <div class="col-12 col-lg-6"><section class="card h-100 bg-body border-secondary shadow-lg"><div class="card-body p-4"><h2 class="h3 mb-4">Godziny według firm — miesiąc</h2><div class="row align-items-center g-3">
                                             <div class="col-12 col-md-5"><div class="company-chart-wrapper promo-preview-chart"><canvas id="preview-company-monthly-chart" aria-label="Wykres godzin według firm — miesiąc"></canvas></div></div>
-                                            <div class="col-12 col-md-7"><div class="table-responsive"><table class="table table-dark table-striped table-hover align-middle mb-0"><thead><tr><th>Firma</th><th class="text-end">Godziny</th><th class="text-end">Udział</th></tr></thead><tbody><tr><th class="fw-normal"><span class="d-inline-block rounded-circle me-2" style="width:.65rem;height:.65rem;background:#3b82f6"></span>GAiT</th><td class="text-end">52 godz. 30 min</td><td class="text-end">62,1%</td></tr><tr><th class="fw-normal"><span class="d-inline-block rounded-circle me-2" style="width:.65rem;height:.65rem;background:#7c4dff"></span>Przewoźnik B</th><td class="text-end">32 godz.</td><td class="text-end">37,9%</td></tr></tbody><tfoot><tr class="fw-semibold border-top border-secondary"><th>Suma</th><td class="text-end">84 godz. 30 min</td><td class="text-end">100%</td></tr></tfoot></table></div></div>
+                                            <div class="col-12 col-md-7"><div class="table-responsive"><table class="table table-dark table-striped table-hover align-middle mb-0"><thead><tr><th>Firma</th><th class="text-end">Godziny</th><th class="text-end">Udział</th></tr></thead><tbody><tr><th class="fw-normal"><span class="d-inline-block rounded-circle me-2" style="width:.65rem;height:.65rem;background:#a6d957"></span>GAiT</th><td class="text-end">52 godz. 30 min</td><td class="text-end">62,1%</td></tr><tr><th class="fw-normal"><span class="d-inline-block rounded-circle me-2" style="width:.65rem;height:.65rem;background:#7f9bb8"></span>Przewoźnik B</th><td class="text-end">32 godz.</td><td class="text-end">37,9%</td></tr></tbody><tfoot><tr class="fw-semibold border-top border-secondary"><th>Suma</th><td class="text-end">84 godz. 30 min</td><td class="text-end">100%</td></tr></tfoot></table></div></div>
                                         </div></div></section></div>
-                                        <div class="col-12 col-lg-6"><section class="card h-100 bg-body border-secondary shadow-lg"><div class="card-body p-4"><h2 class="h3 mb-4">Godziny według firm — ogółem</h2><div class="company-chart-wrapper promo-preview-chart"><canvas id="preview-company-general-chart" aria-label="Wykres godzin według firm — ogółem"></canvas></div><div class="table-responsive"><table class="table table-dark table-striped table-hover align-middle mb-0"><thead><tr><th>Firma</th><th class="text-end">Godziny</th><th class="text-end">Udział</th></tr></thead><tbody><tr><th class="fw-normal"><span class="d-inline-block rounded-circle me-2" style="width:.65rem;height:.65rem;background:#3b82f6"></span>GAiT</th><td class="text-end">782 godz. 00 min</td><td class="text-end">62,8%</td></tr><tr><th class="fw-normal"><span class="d-inline-block rounded-circle me-2" style="width:.65rem;height:.65rem;background:#7c4dff"></span>Przewoźnik B</th><td class="text-end">464 godz. 12 min</td><td class="text-end">37,2%</td></tr></tbody><tfoot><tr class="fw-semibold border-top border-secondary"><th>Suma</th><td class="text-end">1 246 godz. 12 min</td><td class="text-end">100%</td></tr></tfoot></table></div></div></section></div>
+                                        <div class="col-12 col-lg-6"><section class="card h-100 bg-body border-secondary shadow-lg"><div class="card-body p-4"><h2 class="h3 mb-4">Godziny według firm — ogółem</h2><div class="company-chart-wrapper promo-preview-chart"><canvas id="preview-company-general-chart" aria-label="Wykres godzin według firm — ogółem"></canvas></div><div class="table-responsive"><table class="table table-dark table-striped table-hover align-middle mb-0"><thead><tr><th>Firma</th><th class="text-end">Godziny</th><th class="text-end">Udział</th></tr></thead><tbody><tr><th class="fw-normal"><span class="d-inline-block rounded-circle me-2" style="width:.65rem;height:.65rem;background:#a6d957"></span>GAiT</th><td class="text-end">782 godz. 00 min</td><td class="text-end">62,8%</td></tr><tr><th class="fw-normal"><span class="d-inline-block rounded-circle me-2" style="width:.65rem;height:.65rem;background:#7f9bb8"></span>Przewoźnik B</th><td class="text-end">464 godz. 12 min</td><td class="text-end">37,2%</td></tr></tbody><tfoot><tr class="fw-semibold border-top border-secondary"><th>Suma</th><td class="text-end">1 246 godz. 12 min</td><td class="text-end">100%</td></tr></tfoot></table></div></div></section></div>
                                         <div class="col-12 col-lg-6"><section class="card h-100 bg-body border-secondary shadow-lg"><div class="card-body p-4"><h2 class="h3 mb-2">Przewidywane kwoty — miesiąc</h2><p class="form-text mb-4">Szacunek na podstawie zapisanych stawek.</p><div class="table-responsive"><table class="table table-dark table-striped table-hover align-middle mb-0"><thead><tr><th>Firma</th><th class="text-end">Podstawa</th><th class="text-end">Stawka</th><th class="text-end">Kwota</th></tr></thead><tbody><tr><th class="fw-normal">GAiT</th><td class="text-end">52,5 godz.</td><td class="text-end">38,00 zł / godz.</td><td class="text-end">1 995,00 zł</td></tr><tr><th class="fw-normal">Przewoźnik B</th><td class="text-end">32 godz.</td><td class="text-end">42,00 zł / godz.</td><td class="text-end">1 344,00 zł</td></tr></tbody><tfoot><tr class="fw-semibold border-top border-secondary"><th>Suma stawek podanych</th><td></td><td></td><td class="text-end">3 339,00 zł</td></tr></tfoot></table></div></div></section></div>
                                         <div class="col-12 col-lg-6"><section class="card h-100 bg-body border-secondary shadow-lg"><div class="card-body p-4"><h2 class="h3 mb-2">Przewidywane kwoty — ogółem</h2><p class="form-text mb-4">Szacunek na podstawie zapisanych stawek.</p><div class="table-responsive"><table class="table table-dark table-striped table-hover align-middle mb-0"><thead><tr><th>Firma</th><th class="text-end">Podstawa</th><th class="text-end">Stawka</th><th class="text-end">Kwota</th></tr></thead><tbody><tr><th class="fw-normal">GAiT</th><td class="text-end">782 godz.</td><td class="text-end">38,00 zł / godz.</td><td class="text-end">29 716,00 zł</td></tr><tr><th class="fw-normal">Przewoźnik B</th><td class="text-end">464 godz.</td><td class="text-end">42,00 zł / godz.</td><td class="text-end">19 488,00 zł</td></tr></tbody><tfoot><tr class="fw-semibold border-top border-secondary"><th>Suma stawek podanych</th><td></td><td></td><td class="text-end">49 204,00 zł</td></tr></tfoot></table></div></div></section></div>
                                         <div class="col-12 col-lg-6"><section class="card h-100 bg-body border-secondary shadow-lg"><div class="card-body p-4"><h2 class="h3 mb-4">Prowadzone wozy</h2><div class="table-responsive" style="max-height:420px;overflow-y:auto;"><table class="table table-dark table-striped table-hover align-middle mb-0"><thead class="sticky-top"><tr><th>Numer pojazdu</th><th>Liczba służb</th></tr></thead><tbody><tr><td>1234</td><td>48</td></tr><tr><td>1235</td><td>31</td></tr><tr><td>1240</td><td>22</td></tr></tbody></table></div></div></section></div>
@@ -589,7 +587,7 @@
                         </div>
                         <footer class="bg-dark text-white py-3">
                             <div class="container">
-                                <p class="text-white-50 small text-center mb-0">© 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.08</p>
+                                <p class="text-white-50 small text-center mb-0">© 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.1</p>
                             </div>
                         </footer>
                         <div class="modal fade" id="preview-vehicle-modal" tabindex="-1" aria-labelledby="preview-vehicle-title" aria-hidden="true">
@@ -707,12 +705,12 @@
         <footer class="border-top border-secondary py-4">
             <div class="container d-flex flex-wrap justify-content-between gap-3 text-white-50 small">
                 <span>Graficon · Twój pomocnik w tworzeniu grafiku pracy.</span>
-                <span>Wersja 1.08</span>
+                <span>Wersja 1.1</span>
             </div>
         </footer>
         <script src="../assets/navigation.js"></script>
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js" integrity="sha384-Sse/HDqcypGpyTDpvZOJNnG0TT3feGQUkF9H+mnRvic+LjR+K1NhTt8f51KIQ3v3" crossorigin="anonymous"></script>
         <script>
             const previewTabs = [...document.querySelectorAll('[data-preview-target]')];
             const previewPanels = [...document.querySelectorAll('.promo-preview-panel')];
@@ -731,7 +729,7 @@
                     return;
                 }
 
-                const colors = ['#3b82f6', '#7c4dff'];
+                const colors = ['#a6d957', '#7f9bb8'];
                 const chartOptions = {
                     responsive: true,
                     maintainAspectRatio: false,
@@ -753,7 +751,7 @@
                             datasets: [{
                                 data,
                                 backgroundColor: colors,
-                                borderColor: '#212529',
+                                borderColor: '#2b3642',
                                 borderWidth: 2,
                             }],
                         },

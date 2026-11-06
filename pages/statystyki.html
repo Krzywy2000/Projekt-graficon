@@ -4,18 +4,21 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Statystyki - Graficon</title>
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-        <link rel="shortcut icon" href="../assets/Logo.png" type="image/x-icon">
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+        <link rel="icon" href="../assets/favicon/favicon.svg?v=2" type="image/svg+xml">
+        <link rel="icon" href="../assets/favicon/favicon-32.png?v=2" type="image/png" sizes="32x32">
+        <link rel="apple-touch-icon" href="../assets/favicon/apple-touch-icon.png?v=2">
+        <link rel="manifest" href="../manifest.webmanifest">
         <link rel="stylesheet" href="../assets/loading.css">
         <script src="../assets/loading.js"></script>
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+        <meta name="theme-color" content="#202a35">
         <link rel="stylesheet" href="../assets/theme.css">
     </head>
     <body class="d-flex flex-column min-vh-100 bg-body-tertiary text-light">
         <nav class="navbar navbar-expand-lg navbar-dark bg-dark" aria-label="Główna nawigacja">
             <div class="container">
                 <a class="navbar-brand" href="../index.html">
-                    <img src="../assets/Logo.png" alt="Graficon" width="64" height="64" class="img-fluid" style="object-fit: contain;">
+                    <img src="../assets/logo-nowe/logo-poziome.png" alt="Graficon" width="152" height="44" class="img-fluid" style="object-fit: contain;">
                 </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavigation" aria-controls="mainNavigation" aria-expanded="false" aria-label="Przełącz nawigację">
                     <span class="navbar-toggler-icon"></span>
@@ -279,10 +282,10 @@
         </main>
         <footer class="bg-dark text-white py-3">
             <div class="container">
-                <p class="text-white-50 small text-center mb-0">&copy; 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.08</p>
+                <p class="text-white-50 small text-center mb-0">&copy; 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.1</p>
             </div>
         </footer>
-        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js" integrity="sha384-Sse/HDqcypGpyTDpvZOJNnG0TT3feGQUkF9H+mnRvic+LjR+K1NhTt8f51KIQ3v3" crossorigin="anonymous"></script>
         <script src="../assets/data-state.js"></script>
         <script>
             const statisticsMessage = document.getElementById('statistics-message');
@@ -323,7 +326,7 @@
             monthInput.value = formatMonthInput(currentMonth);
             comparisonMonthInput.value = formatMonthInput(new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1, 1));
 
-            const companyChartColors = ['#3b82f6', '#7c4dff', '#38bdf8', '#2dd4a8', '#ffab3d', '#f472b6', '#a3e635', '#facc15', '#f87171'];
+            const companyChartColors = ['#a6d957', '#7f9bb8', '#eef1eb', '#5f8f3a', '#c9e99a', '#5d7488', '#d9dfd3', '#8fb94f', '#a9b8c6'];
             const companyCharts = {};
 
             const formatCompanyHours = (seconds) => {
@@ -459,7 +462,7 @@
                         datasets: [{
                             data: companyHours.map((entry) => Math.round((entry.seconds / 3600) * 100) / 100),
                             backgroundColor: labels.map((label) => colorMap.get(label)),
-                            borderColor: '#212529',
+                            borderColor: '#2b3642',
                             borderWidth: 2,
                         }],
                     },
@@ -662,6 +665,6 @@
             comparisonMonthInput.addEventListener('change', loadStatistics);
         </script>
         <script src="../assets/navigation.js"></script>
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
     </body>
 </html>
