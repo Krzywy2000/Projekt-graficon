@@ -367,6 +367,116 @@ fetch(`api/changelog.php?timestamp=${Date.now()}`)
     .catch(() => {});
 
 
+const currentServiceBar = document.getElementById('current-service-bar');
+let currentServiceCandidates = [];
+const parseServiceBounds = (service) => {
+    if (!service.Data || !service.godzina_rozpoczecia || !service.godzina_zakoczenia) return null;
+    const date = service.Data.slice(0, 10);
+    const start = new Date(`${date}T${service.godzina_rozpoczecia.slice(0, 8)}`);
+    const end = new Date(`${date}T${service.godzina_zakoczenia.slice(0, 8)}`);
+    if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return null;
+    if (end <= start) end.setDate(end.getDate() + 1);
+    return { start, end };
+};
+const currentServiceDetailFields = [
+    ['Data', 'Data'],
+    ['Nazwa służby', 'nazwa_sluzby'],
+    ['Godzina rozpoczęcia', 'godzina_rozpoczecia'],
+    ['Miejsce rozpoczęcia', 'miejsce_rozpoczecia'],
+    ['Godzina zakończenia', 'godzina_zakoczenia'],
+    ['Miejsce zakończenia', 'miejsce_zakonczenia'],
+    ['Firma', 'firma'],
+    ['Numer taborowy pojazdu', 'numer_taborowy'],
+    ['Uwagi', 'uwagi'],
+];
+const openCurrentServiceDetails = (id) => {
+    const modalElement = document.getElementById('current-service-modal');
+    const list = document.getElementById('current-service-modal-list');
+    const message = document.getElementById('current-service-modal-message');
+    document.getElementById('current-service-edit-link').href = `pages/edytuj-sluzbe.html?id=${encodeURIComponent(id)}`;
+    list.replaceChildren();
+    message.textContent = 'Ładowanie szczegółów...';
+    message.className = 'small text-body-secondary';
+    bootstrap.Modal.getOrCreateInstance(modalElement).show();
+
+    fetch(`api/edytuj-sluzbe.php?id=${encodeURIComponent(id)}&timestamp=${Date.now()}`)
+        .then((response) => {
+            if (response.status === 401) {
+                window.location.href = 'pages/logowanie.html';
+                return Promise.reject(new Error('Wymagane logowanie.'));
+            }
+            if (!response.ok) throw new Error('Nie znaleziono służby.');
+            return response.json();
+        })
+        .then((service) => {
+            message.textContent = '';
+            currentServiceDetailFields.forEach(([labelText, key]) => {
+                const label = document.createElement('dt');
+                label.className = 'col-sm-5 text-body-secondary';
+                label.textContent = labelText;
+                const value = document.createElement('dd');
+                value.className = 'col-sm-7';
+                value.textContent = key === 'Data'
+                    ? formatDate(service[key])
+                    : key.includes('godzina') ? formatTime(service[key]) : (service[key] || '-');
+                list.append(label, value);
+            });
+        })
+        .catch(() => {
+            message.className = 'alert alert-danger mb-0';
+            message.textContent = 'Nie udało się pobrać szczegółów służby.';
+        });
+};
+
+const renderCurrentService = () => {
+    if (!currentServiceBar) return;
+    const now = new Date();
+    const current = currentServiceCandidates.find((service) => {
+        const bounds = parseServiceBounds(service);
+        return bounds && bounds.start <= now && now < bounds.end;
+    });
+    if (!current) {
+        currentServiceBar.hidden = true;
+        currentServiceBar.replaceChildren();
+        return;
+    }
+    const part = (text, className) => {
+        const span = document.createElement('span');
+        if (className) span.className = className;
+        span.textContent = text;
+        return span;
+    };
+    currentServiceBar.replaceChildren(
+        part('Trwa służba', 'badge'),
+        part(current.nazwa_sluzby || '-', 'fw-bold'),
+        part(`${formatTime(current.godzina_rozpoczecia)}–${formatTime(current.godzina_zakoczenia)}`),
+        part(`${current.miejsce_rozpoczecia || '-'} → ${current.miejsce_zakonczenia || '-'}`),
+    );
+    if (current.id) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'current-service-link ms-lg-auto';
+        button.textContent = 'Szczegóły →';
+        button.addEventListener('click', () => openCurrentServiceDetails(current.id));
+        currentServiceBar.appendChild(button);
+    }
+    const bounds = parseServiceBounds(current);
+    const percent = Math.min(100, Math.max(0, ((now - bounds.start) / (bounds.end - bounds.start)) * 100));
+    const progress = document.createElement('div');
+    progress.className = 'current-service-progress';
+    progress.setAttribute('role', 'progressbar');
+    progress.setAttribute('aria-label', 'Postęp służby');
+    progress.setAttribute('aria-valuemin', '0');
+    progress.setAttribute('aria-valuemax', '100');
+    progress.setAttribute('aria-valuenow', String(Math.round(percent)));
+    const progressFill = document.createElement('div');
+    progressFill.style.width = `${percent}%`;
+    progress.appendChild(progressFill);
+    currentServiceBar.appendChild(progress);
+    currentServiceBar.hidden = false;
+};
+setInterval(renderCurrentService, 30000);
+
 const loadUpcomingServices = () => {
     dataState.showTableLoading(servicesBody, 9, 'Ładowanie nadchodzących służb...');
     return fetch(`api/services.php?timestamp=${Date.now()}`)
@@ -383,6 +493,8 @@ const loadUpcomingServices = () => {
     .then((services) => {
         dataState.setBusy(servicesBody, false);
         servicesBody.replaceChildren();
+        currentServiceCandidates = services;
+        renderCurrentService();
 
         if (services.length === 0) {
             servicesBody.innerHTML = '<tr><td colspan="9">Brak najbliższych służb.</td></tr>';
