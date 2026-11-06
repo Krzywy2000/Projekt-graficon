@@ -566,9 +566,10 @@ const createCalendarDay = (date, servicesByDate, holidayDates, projectByDate = {
     const isRedDay = date.getDay() === 0 || Boolean(holidayName);
     const dayBorderClass = isRedDay ? 'border-danger' : isSaturday ? 'border-warning' : 'border-secondary';
     const cell = document.createElement('div');
-    cell.className = services.length
-        ? `calendar-day border ${dayBorderClass} bg-info bg-opacity-25`
-        : `calendar-day border ${dayBorderClass}`;
+    cell.className = `calendar-day border ${dayBorderClass}`;
+    if (services.length) {
+        cell.classList.add('calendar-day-has-services');
+    }
     cell.dataset.date = dateKey;
     if (projected.length) {
         cell.classList.add('calendar-day-project');

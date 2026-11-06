@@ -18,11 +18,17 @@ try {
     $connection = databaseConnection();
     ensureGaitAnnouncementsTable($connection);
 
-    $settingsStatement = $connection->prepare('SELECT gait_auto_sync FROM users WHERE id = :id LIMIT 1');
+    $settingsStatement = $connection->prepare(
+        'SELECT gait_auto_sync, gait_login, gait_password FROM users WHERE id = :id LIMIT 1'
+    );
     $settingsStatement->execute(['id' => $_SESSION['user_id']]);
-    $autoSyncEnabled = $settingsStatement->fetchColumn() === 'yes';
+    $settings = $settingsStatement->fetch();
+    $gaitSyncEnabled = $settings !== false
+        && $settings['gait_auto_sync'] === 'yes'
+        && !empty($settings['gait_login'])
+        && !empty($settings['gait_password']);
 
-    if (!$autoSyncEnabled) {
+    if (!$gaitSyncEnabled) {
         echo json_encode(['enabled' => false, 'announcements' => []], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
         exit;
     }

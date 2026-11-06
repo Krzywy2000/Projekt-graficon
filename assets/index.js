@@ -703,6 +703,10 @@ const loadScheduleNotes = () => {
 loadScheduleNotes();
 
 const loadSharedService = () => {
+    if (sharedServiceProgressTimer !== null) {
+        clearInterval(sharedServiceProgressTimer);
+        sharedServiceProgressTimer = null;
+    }
     dataState.showPanelLoading(otherUsersService, 'Pobieranie udostępnionej służby...');
     return fetch(`api/shared-service.php?timestamp=${Date.now()}`)
     .then((response) => {
@@ -725,7 +729,7 @@ const loadSharedService = () => {
 
         const includesVehicleCount = hasVehicleCount(service);
         const table = document.createElement('div');
-        table.className = 'table-responsive';
+        table.className = 'table-responsive home-shared-service-table-responsive';
         const headers = ['Osoba', 'Data', 'Nazwa służby'];
         if (includesVehicleCount) headers.push('Liczba pojazdów');
         headers.push('Godziny', 'Miejsce', 'Firma');
@@ -746,30 +750,64 @@ const loadSharedService = () => {
         tableElement.appendChild(tableBody);
         table.appendChild(tableElement);
         if (Number(service.is_active) === 1) {
-            row.classList.add('table-success');
+            row.classList.add('home-shared-service-active');
         }
         const values = [
-            `${service.imie || ''} ${service.nazwisko || ''}`.trim() || '-',
-            formatDate(service.Data),
-            service.nazwa_sluzby || '-',
+            ['person', 'Osoba', `${service.imie || ''} ${service.nazwisko || ''}`.trim() || '-'],
+            ['date', 'Data', formatDate(service.Data)],
+            ['service-name', 'Nazwa służby', service.nazwa_sluzby || '-'],
         ];
-        if (includesVehicleCount) values.push(service.liczba_pojazdow);
+        if (includesVehicleCount) values.push(['vehicle-count', 'Liczba pojazdów', service.liczba_pojazdow]);
         values.push(
-            `${formatTime(service.godzina_rozpoczecia)}-${formatTime(service.godzina_zakoczenia)}`,
-            `${service.miejsce_rozpoczecia || '-'} - ${service.miejsce_zakonczenia || '-'}`,
-            service.firma || '-',
+            ['hours', 'Godziny', `${formatTime(service.godzina_rozpoczecia)}-${formatTime(service.godzina_zakoczenia)}`],
+            ['location', 'Miejsce', `${service.miejsce_rozpoczecia || '-'} - ${service.miejsce_zakonczenia || '-'}`],
+            ['company', 'Firma', service.firma || '-'],
         );
-        values.forEach((value) => {
+        values.forEach(([field, label, value]) => {
             const cell = document.createElement('td');
             cell.textContent = value;
+            cell.setAttribute('data-field', field);
+            cell.setAttribute('data-label', label);
             row.appendChild(cell);
         });
+        if (Number(service.is_active) === 1) {
+            const progressRow = document.createElement('tr');
+            progressRow.className = 'home-shared-service-active home-shared-service-progress-row';
+            const progressCell = document.createElement('td');
+            progressCell.colSpan = headers.length;
+            progressCell.setAttribute('data-field', 'progress');
+            progressCell.setAttribute('data-label', 'Postęp służby');
+
+            const progress = document.createElement('div');
+            progress.className = 'current-service-progress home-shared-service-progress';
+            progress.setAttribute('role', 'progressbar');
+            progress.setAttribute('aria-label', 'Postęp udostępnionej służby');
+            progress.setAttribute('aria-valuemin', '0');
+            progress.setAttribute('aria-valuemax', '100');
+            const progressFill = document.createElement('div');
+            progress.appendChild(progressFill);
+            progressCell.appendChild(progress);
+            progressRow.appendChild(progressCell);
+            tableBody.appendChild(progressRow);
+
+            const updateSharedServiceProgress = () => {
+                const bounds = parseServiceBounds(service);
+                if (!bounds) return;
+                const now = new Date();
+                const percent = Math.min(100, Math.max(0, ((now - bounds.start) / (bounds.end - bounds.start)) * 100));
+                progress.setAttribute('aria-valuenow', String(Math.round(percent)));
+                progressFill.style.width = `${percent}%`;
+            };
+            updateSharedServiceProgress();
+            sharedServiceProgressTimer = setInterval(updateSharedServiceProgress, 30000);
+        }
         otherUsersService.replaceChildren(table);
     })
     .catch(() => {
         dataState.showPanelError(otherUsersService, 'Nie udało się pobrać udostępnionej służby.', loadSharedService);
     });
 };
+let sharedServiceProgressTimer = null;
 loadSharedService();
 
 const ztmAnnouncementsBody = document.getElementById('ztm-announcements-body');
@@ -915,7 +953,6 @@ nextGaitAnnouncementsPage.addEventListener('click', () => {
 });
 
 const loadGaitAnnouncements = () => {
-    gaitAnnouncementsSection.hidden = false;
     dataState.showTableLoading(gaitAnnouncementsBody, 4, 'Ładowanie komunikatów GAiT...');
     return fetch(`api/komunikaty.php?timestamp=${Date.now()}`)
     .then((response) => {
