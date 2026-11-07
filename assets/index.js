@@ -911,22 +911,11 @@ const loadZtmAnnouncements = () => {
             textWrap.append(date, title);
             wrapper.appendChild(textWrap);
 
-            const badgeWrap = document.createElement('div');
-            badgeWrap.className = 'd-flex gap-2';
-
             const badge = document.createElement('span');
             badge.className = 'badge text-bg-warning text-dark';
-            badge.textContent = 'ZTM';
-            badgeWrap.appendChild(badge);
+            badge.textContent = item.city ? `ZTM ${item.city}` : 'ZTM';
 
-            if (item.city) {
-                const cityBadge = document.createElement('span');
-                cityBadge.className = 'badge text-bg-info text-dark';
-                cityBadge.textContent = item.city;
-                badgeWrap.appendChild(cityBadge);
-            }
-
-            wrapper.appendChild(badgeWrap);
+            wrapper.appendChild(badge);
             link.appendChild(wrapper);
             ztmAnnouncementsBody.appendChild(link);
         });
