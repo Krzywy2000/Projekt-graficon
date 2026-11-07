@@ -1,0 +1,205 @@
+-- ============================================================================
+-- INSTRUKCJA WDRAŻANIA MIGRACJI GRAFICON v1.2
+-- ============================================================================
+
+QUICK START (5 minut):
+==============================
+
+1. BACKUP BAZY DANYCH (obowiązkowe!)
+   
+   W terminalu:
+   $ mysqldump -u root -p graficon > graficon_backup_before_v1.2.sql
+   
+   (Zostaniesz poproszony o hasło, wpisz je)
+
+
+2. ZASTOSUJ MIGRACJE
+   
+   Opcja A - Z terminalu:
+   $ mysql -u root -p graficon < MIGRATIONS_1.2.sql
+   
+   Opcja B - W PhpMyAdmin:
+   - Zaloguj się do PhpMyAdmin
+   - Wybierz bazę "graficon"
+   - Przejdź do zakładki "SQL"
+   - Skopiuj całą zawartość MIGRATIONS_1.2.sql
+   - Wklej w pole tekstowe
+   - Kliknij "OK" lub "Execute"
+   
+   Opcja C - W MySQL Workbench:
+   - File → Open SQL Script
+   - Zaznacz MIGRATIONS_1.2.sql
+   - Wykonaj (Execute)
+
+
+3. SPRAWDZENIE STATUS
+
+   Uruchom w MySQL (PhpMyAdmin > SQL):
+   
+   SELECT TABLE_NAME FROM information_schema.TABLES 
+   WHERE TABLE_SCHEMA = 'graficon' 
+   ORDER BY TABLE_NAME;
+   
+   Powinieneś zobaczyć te nowe tabele:
+   ✓ cristalbus_sluzby (legacy)
+   ✓ gdansk_sluzby (nowa)
+   ✓ grafik_projekt_sluzby (nowa)
+   ✓ ztm_pojazdy (nowa)
+   ✓ ztm_pojazdy_uwagi (nowa)
+   ✓ ztm_pojazdy_zdjecia (nowa)
+   ✓ user_employments (nowa)
+   
+   Sprawdzenie kolumn w istniejących tabelach:
+   SHOW COLUMNS FROM users;
+   SHOW COLUMNS FROM grafik_biezacy;
+   
+   Powinieneś zobaczyć nowe kolumny:
+   - users: changelog_version_seen, default_vehicle_code
+   - grafik_biezacy: uwagi_grafikowe, gait_ostatnia_aktualizacja, 
+                     gait_nieaktualna, liczba_pojazdow
+
+
+4. WDRAŻANIE APLIKACJI v1.2
+
+   - Ekstruj Projekt-graficon-1.2.zip
+   - Skopiuj pliki na serwer produkcyjny
+   - Odśwież stronę aplikacji
+   - Zaloguj się - powinieneś zobaczyć popup z wersją 1.2
+
+
+5. JEŚLI COŚ POSZŁO ŹLE
+
+   Przywróć z backupu:
+   $ mysql -u root -p graficon < graficon_backup_before_v1.2.sql
+   
+   Sprawdź logi błędów MySQL:
+   $ tail -100 /var/log/mysql/error.log
+
+
+SZCZEGÓŁY ZMIAN:
+==============================
+
+KOLUMNY W USERS:
+  - changelog_version_seen (VARCHAR 20)
+    Przechowuje numer ostatniej widocznej wersji changelogu
+    Pozwala nie pokazywać popupu wielokrotnie
+  
+  - default_vehicle_code (VARCHAR 50)
+    Ostatnio wybrany pojazd przez użytkownika
+    Dla szybszego dostępu w następnej sesji
+
+KOLUMNY W GRAFIK_BIEZACY:
+  - uwagi_grafikowe (TEXT)
+    Dodatkowe notatki dotyczące grafiku
+  
+  - gait_ostatnia_aktualizacja (DATETIME)
+    Kiedy ostatnio pobrano dane z GAiT
+  
+  - gait_nieaktualna (TINYINT)
+    Flaga: czy ta służba GAiT już nie istnieje (zniknęła z podziałów)
+  
+  - liczba_pojazdow (SMALLINT UNSIGNED)
+    Ile pojazdów przydzielono do tej służby
+
+NOWE TABELE:
+
+1. ztm_pojazdy (140 wierszy ze synchronizacji)
+   - Pojazdy z otwartych danych ZTM Gdańsk
+   - Zawiera markę, model, rok, typ transportu
+   - Synchronizuje się automatycznie 1x dziennie
+   
+2. cristalbus_sluzby (LEGACY - zachowana dla kompatybilności)
+   - Stara historia z Cristalbus
+   - Nie jest już używana, ale zachowana dla bezpieczeństwa
+   - Nie jest synchronizowana
+   
+3. gdansk_sluzby (NOWA - zastępuje Cristalbus)
+   - Nowa historia z otwartych danych Gdańska
+   - Wygenerowana na podstawie profili pojazdów
+   - Aktualizuje się codziennie
+   
+4. ztm_pojazdy_uwagi
+   - Uwagi użytkowników do pojazdów
+   - Może zawierać problemy, usterki, notatki
+   - Można je oznaczać jako rozwiązane
+   
+5. ztm_pojazdy_zdjecia
+   - Zdjęcia pojazdów wgrywane przez użytkowników
+   - Przechowuje dane binarne (LONGBLOB)
+   - Jedno zdjęcie na pojazd
+   
+6. user_employments
+   - Dane o zatrudnieniu użytkownika
+   - Firmy, typy umów, wymiary etatu
+   - Nowe w v1.2 - obsługa wielokrotnego zatrudnienia
+   
+7. grafik_projekt_sluzby
+   - Projekt grafiku na następny miesiąc
+   - Pozwala planować służby z wyprzedzeniem
+   - Generuje ostrzeżenia o konfliktach
+
+
+WIELKOŚĆ BAZY DANYCH:
+
+Przed v1.2:     ~2-5 MB
+Po v1.2:        ~5-10 MB (w zależności od liczby danych ZTM i zdjęć)
+
+Nowe tabele zajmą:
+  - ztm_pojazdy: ~1 MB (140 pojazdów + JSON)
+  - ztm_pojazdy_zdjecia: Zależy od liczby zdjęć (~500 KB - 5 MB na zdjęcie)
+  - Pozostałe: Zależy od danych użytkownika
+
+
+OPTYMALIZACJA (opcjonalnie po miesiącu):
+
+Jeśli baza rośnie szybko, możesz archiwizować stare dane:
+
+  -- Archiwizuj usługi starsze niż 3 miesiące
+  ALTER TABLE gdansk_sluzby ADD COLUMN archived TINYINT(1) DEFAULT 0;
+  UPDATE gdansk_sluzby SET archived = 1 
+  WHERE service_date < DATE_SUB(CURDATE(), INTERVAL 3 MONTH);
+  
+  -- Czyszczenie starych zdjęć (archiwizacja)
+  DELETE FROM ztm_pojazdy_zdjecia 
+  WHERE uploaded_at < DATE_SUB(CURDATE(), INTERVAL 6 MONTH);
+
+
+WSPARCIE:
+
+Jeśli pojawią się błędy:
+
+1. Sprawdź czy baza "graficon" istnieje
+   SHOW DATABASES;
+
+2. Sprawdź czy masz uprawnienia do ALTER TABLE
+   SHOW GRANTS FOR 'root'@'localhost';
+
+3. Wczytaj MIGRATIONS_1.2.sql linią po linii
+   Znajdź linię które powoduje błąd
+   Zgłoś dokładny błąd
+
+4. Kontakt: wiktorwiese2000@gmail.com
+
+
+ROLLBACK (powrót do v1.1):
+
+Jeśli chcesz powrócić do v1.1:
+
+  mysql -u root -p graficon < graficon_backup_before_v1.2.sql
+
+Uwaga: Straci się dane wpisane w nowych tabelach po wdrażaniu v1.2!
+
+
+PODSUMOWANIE:
+
+✅ Migracje są BEZPIECZNE - utworzą tylko nowe kolumny/tabele
+✅ Nie modyfikują istniejące dane
+✅ Można je uruchamiać wielokrotnie (IF NOT EXISTS)
+✅ Backup zawsze można przywrócić
+✅ Czas wykonania: < 5 sekund
+✅ Baza po migracji będzie kompatybilna z v1.2
+
+Gotowy?
+👉 Najpierw zrób BACKUP! 
+👉 Potem uruchom MIGRATIONS_1.2.sql
+👉 Wdrąż Projekt-graficon-1.2.zip
