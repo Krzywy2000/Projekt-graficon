@@ -7,6 +7,7 @@ const serviceColumnLabels = [
     'Godzina rozpoczęcia',
     'Miejsce rozpoczęcia',
     'Godzina zakończenia',
+    'Czas pracy',
     'Miejsce zakończenia',
     'Firma',
 ];
@@ -30,7 +31,7 @@ const defaultVehicleNotesList = document.getElementById('default-vehicle-notes-l
 const dataState = window.graficonDataState;
 let defaultVehicleData = null;
 
-dataState.showTableLoading(servicesBody, 9, 'Ładowanie nadchodzących służb...');
+dataState.showTableLoading(servicesBody, 10, 'Ładowanie nadchodzących służb...');
 dataState.showTableLoading(document.getElementById('statistics-body'), 2, 'Ładowanie statystyk...');
 dataState.showPanelLoading(scheduleNotes, 'Sprawdzanie grafiku...');
 dataState.showPanelLoading(otherUsersService, 'Pobieranie udostępnionej służby...');
@@ -206,6 +207,20 @@ const formatDate = (value) => {
     }
     const parts = value.slice(0, 10).split('-');
     return parts.length === 3 ? `${parts[2]}.${parts[1]}.${parts[0]}` : value;
+};
+const calculateServiceDuration = (service) => {
+    if (!service.godzina_rozpoczecia || !service.godzina_zakoczenia) return '-';
+    try {
+        const [startH, startM] = service.godzina_rozpoczecia.slice(0, 5).split(':').map(Number);
+        const [endH, endM] = service.godzina_zakoczenia.slice(0, 5).split(':').map(Number);
+        let minutes = (endH * 60 + endM) - (startH * 60 + startM);
+        if (minutes < 0) minutes += 24 * 60;
+        const hours = Math.floor(minutes / 60);
+        const mins = minutes % 60;
+        return mins > 0 ? `${hours}h ${mins}m` : `${hours}h`;
+    } catch {
+        return '-';
+    }
 };
 const hasVehicleCount = (service) =>
     service.liczba_pojazdow !== null &&
@@ -516,7 +531,7 @@ const renderUpcomingServices = () => {
     renderedUpcomingServiceItems = upcomingServices;
     servicesBody.replaceChildren();
     if (upcomingServices.length === 0) {
-        servicesBody.innerHTML = '<tr><td colspan="9">Brak najbliższych służb.</td></tr>';
+        servicesBody.innerHTML = '<tr><td colspan="10">Brak najbliższych służb.</td></tr>';
         return;
     }
 
@@ -530,6 +545,7 @@ const renderUpcomingServices = () => {
             formatTime(service.godzina_rozpoczecia),
             service.miejsce_rozpoczecia || '-',
             formatTime(service.godzina_zakoczenia),
+            calculateServiceDuration(service),
             service.miejsce_zakonczenia || '-',
             service.firma || '-',
         ].forEach((value, index) => {
@@ -547,7 +563,7 @@ setInterval(renderUpcomingServices, 1000);
 setInterval(updateCurrentServiceCountdown, 1000);
 
 const loadUpcomingServices = () => {
-    dataState.showTableLoading(servicesBody, 9, 'Ładowanie nadchodzących służb...');
+    dataState.showTableLoading(servicesBody, 10, 'Ładowanie nadchodzących służb...');
     return fetch(`api/services.php?timestamp=${Date.now()}`)
     .then((response) => {
         if (response.status === 401) {
@@ -570,7 +586,7 @@ const loadUpcomingServices = () => {
         }
     })
     .catch(() => {
-        dataState.showTableError(servicesBody, 9, 'Nie udało się pobrać służb.', loadUpcomingServices);
+        dataState.showTableError(servicesBody, 10, 'Nie udało się pobrać służb.', loadUpcomingServices);
     });
 };
 loadUpcomingServices();
