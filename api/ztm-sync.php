@@ -246,28 +246,25 @@ function extractCristalbusServices(string $html, string $date, array $vehicleCod
             $lineNumber = $matches[1];
         }
 
-        // Szukaj wszystkich TD i wybierz te bez klasy lub z konkretną klasą (aby złapać czasami)
+        // Wydobywaj wszystkie TD i szukaj godzin (format HH:MM)
         $allCells = $xpath->query('./td', $row);
         $times = [];
         
         foreach ($allCells as $cell) {
-            $class = $cell->getAttribute('class');
-            // Wybieramy TD które są czasami - te bez klasy LUB ostatnie TD (które ma klasę ServiceSingle)
-            if ($class === '' || ($class === 'ServiceSingle' && strpos($cell->textContent, ':') !== false)) {
-                $times[] = trim($cell->textContent);
+            $text = trim($cell->textContent);
+            // Szukaj godzin w formacie HH:MM
+            if (preg_match('/^\d{2}:\d{2}$/', $text)) {
+                $times[] = $text;
             }
         }
 
-        if (count($times) < 2) {
+        // Potrzebujemy conajmniej 2 godziny (start i end)
+        if (count($times) < 2 || $lineNumber === '') {
             continue;
         }
 
         $startTime = $times[0];
         $endTime = $times[count($times) - 1];
-
-        if ($lineNumber === '' || $startTime === '' || $endTime === '') {
-            continue;
-        }
 
         $services[] = [
             'vehicle_code' => $vehicleCode,
