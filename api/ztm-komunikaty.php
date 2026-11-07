@@ -252,17 +252,20 @@ try {
     $userCities = $normalizedCities;
     $allItems = [];
 
+    // Don't show ZTM communications if user has no supported cities
+    // (i.e., if they only have "Inne" or empty cities)
     if (empty($userCities)) {
-        $userCities = ['Gdańsk'];
+        echo json_encode(['items' => [], 'cities' => []], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
+        exit;
     }
 
     foreach ($userCities as $city) {
         $cityLower = mb_strtolower($city);
         
         // Obsługuj zarówno "Gdańsk" jak i "Gda?sk" i inne warianty
-        if (strpos($cityLower, 'gdan') !== false || strpos($cityLower, 'gda') !== false) {
+        if (strpos($cityLower, 'gda') !== false) {
             $allItems = array_merge($allItems, fetchGdanskKomunikaty());
-        } elseif (strpos($cityLower, 'pozna') !== false) {
+        } elseif (strpos($cityLower, 'pozn') !== false) {
             $allItems = array_merge($allItems, fetchPoznanKomunikaty());
         }
     }

@@ -898,6 +898,23 @@ const loadZtmAnnouncements = () => {
     .then((data) => {
         dataState.setBusy(ztmAnnouncementsBody, false);
         ztmAnnouncementsBody.replaceChildren();
+        
+        const ztmSection = document.getElementById('ztm-section');
+        const cities = data.cities || [];
+        
+        // If user has no supported cities (Gdańsk/Poznań), hide entire ZTM section
+        if (!cities || cities.length === 0) {
+            if (ztmSection) {
+                ztmSection.style.display = 'none';
+            }
+            return;
+        }
+        
+        // Show section if there are supported cities
+        if (ztmSection) {
+            ztmSection.style.display = '';
+        }
+        
         if (!data.items || data.items.length === 0) {
             ztmAnnouncementsBody.innerHTML = '<div class="text-body-secondary">Brak komunikatów ZTM.</div>';
             return;
