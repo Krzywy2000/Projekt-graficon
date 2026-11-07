@@ -239,8 +239,9 @@ try {
     $normalizedCities = [];
     foreach ($userCities as $city) {
         $cityLower = mb_strtolower($city);
-        $isGdansk = strpos($cityLower, 'gdan') !== false || strpos($cityLower, 'gda') !== false;
-        $isPoznan = strpos($cityLower, 'pozna') !== false;
+        // Use shorter strings that work with Polish characters
+        $isGdansk = strpos($cityLower, 'gda') !== false;
+        $isPoznan = strpos($cityLower, 'pozn') !== false;
         
         if ($isGdansk && !in_array('Gdańsk', $normalizedCities)) {
             $normalizedCities[] = 'Gdańsk';

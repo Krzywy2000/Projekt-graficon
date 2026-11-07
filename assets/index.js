@@ -963,20 +963,22 @@ const loadZtmAnnouncements = () => {
                 console.log(`Processing city: "${city}" -> lowercase: "${cityLower}"`);
                 
                 let url = null;
-                let displayName = city;
+                let displayName = null;
                 
-                // Obsługuj różne warianty miasta z encoding issues
-                if (cityLower.includes('gdan')) {
+                // Match normalized city names regardless of encoding
+                if (cityLower === 'gdańsk' || cityLower === 'gdansk' || cityLower.startsWith('gda')) {
                     url = cityUrlMap['gdańsk'];
                     displayName = 'Gdańsk';
                     console.log(`  -> Matched GDAŃSK`);
-                } else if (cityLower.includes('pozna')) {
+                } else if (cityLower === 'poznań' || cityLower === 'poznan' || cityLower.startsWith('pozn')) {
                     url = cityUrlMap['poznań'];
                     displayName = 'Poznań';
                     console.log(`  -> Matched POZNAŃ`);
+                } else {
+                    console.log(`  -> NO MATCH for "${city}"`);
                 }
                 
-                if (url) {
+                if (url && displayName) {
                     const btn = document.createElement('a');
                     btn.href = url;
                     btn.target = '_blank';
