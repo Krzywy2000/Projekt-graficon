@@ -190,6 +190,160 @@ function ensureGdanskServicesHistoryTable(PDO $connection): void
     );
 }
 
+function fetchCristalbusHistoryPage(string $date): string
+{
+    $url = 'https://cristalbus.pl/History.php?Date=' . urlencode($date);
+    
+    $curl = curl_init($url);
+    $options = ztmCurlOptions($url);
+    $options[CURLOPT_SSL_VERIFYPEER] = false;
+    $options[CURLOPT_SSL_VERIFYHOST] = 0;
+    curl_setopt_array($curl, $options);
+    $response = curl_exec($curl);
+    $error = curl_error($curl);
+    $status = (int) curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
+    curl_close($curl);
+
+    if (!is_string($response) || $response === '' || $status >= 400) {
+        throw new RuntimeException('Nie udało się pobrać historii z Cristalbus.' . ($error !== '' ? ' ' . $error : ''));
+    }
+
+    return $response;
+}
+
+function extractCristalbusServices(string $html, string $date, array $vehicleCodes): array
+{
+    $document = new DOMDocument();
+    @$document->loadHTML($html, LIBXML_NOERROR | LIBXML_NOWARNING);
+    $xpath = new DOMXPath($document);
+    $rows = $xpath->query('//tr[contains(@class, "Service")]');
+    $services = [];
+
+    foreach ($rows as $row) {
+        $vehicleCell = $xpath->query('./td[@class="Vehicle"]', $row)->item(0);
+        $modelCell = $xpath->query('./td[@class="VehicleModel"]', $row)->item(0);
+        $yearCell = $xpath->query('./td[@class="VehicleYear"]', $row)->item(0);
+
+        if (!$vehicleCell instanceof DOMElement) {
+            continue;
+        }
+
+        $vehicleCode = trim($vehicleCell->textContent);
+        if (!isset($vehicleCodes[$vehicleCode])) {
+            continue;
+        }
+
+        $model = $modelCell instanceof DOMElement ? trim($modelCell->textContent) : '';
+        $year = $yearCell instanceof DOMElement ? trim($yearCell->textContent) : '';
+        
+        $lineLink = $xpath->query('.//a[@href]', $row)->item(0);
+        if (!$lineLink instanceof DOMElement) {
+            continue;
+        }
+
+        $lineNumber = '';
+        if (preg_match('/Service=([^&\'"]+)/', $lineLink->getAttribute('href'), $matches)) {
+            $lineNumber = $matches[1];
+        }
+
+        // Szukaj wszystkich TD i wybierz te bez klasy lub z konkretną klasą (aby złapać czasami)
+        $allCells = $xpath->query('./td', $row);
+        $times = [];
+        
+        foreach ($allCells as $cell) {
+            $class = $cell->getAttribute('class');
+            // Wybieramy TD które są czasami - te bez klasy LUB ostatnie TD (które ma klasę ServiceSingle)
+            if ($class === '' || ($class === 'ServiceSingle' && strpos($cell->textContent, ':') !== false)) {
+                $times[] = trim($cell->textContent);
+            }
+        }
+
+        if (count($times) < 2) {
+            continue;
+        }
+
+        $startTime = $times[0];
+        $endTime = $times[count($times) - 1];
+
+        if ($lineNumber === '' || $startTime === '' || $endTime === '') {
+            continue;
+        }
+
+        $services[] = [
+            'vehicle_code' => $vehicleCode,
+            'date' => $date,
+            'service' => $lineNumber,
+            'from' => $startTime,
+            'to' => $endTime,
+            'model' => $model,
+            'production_year' => $year,
+        ];
+    }
+
+    return $services;
+}
+
+function syncCristalbusServices(PDO $connection): array
+{
+    ensureGdanskServicesHistoryTable($connection);
+    
+    $vehicleRows = $connection->query(
+        'SELECT vehicle_code FROM ztm_pojazdy'
+    )->fetchAll(PDO::FETCH_COLUMN);
+    $vehicleCodes = array_fill_keys(array_map('strval', $vehicleRows), true);
+
+    if ($vehicleCodes === []) {
+        return ['checked_dates' => 0, 'saved_services' => 0];
+    }
+
+    $deleteDate = $connection->prepare('DELETE FROM gdansk_sluzby WHERE service_date = :service_date AND source = \'cristalbus\'');
+    $saveService = $connection->prepare(
+        'INSERT INTO gdansk_sluzby (
+            vehicle_code, service_date, service, from_time, to_time,
+            vehicle_model, production_year, source, synced_at
+        ) VALUES (
+            :vehicle_code, :service_date, :service, :from_time, :to_time,
+            :vehicle_model, :production_year, \'cristalbus\', NOW()
+        ) ON DUPLICATE KEY UPDATE
+            vehicle_model = VALUES(vehicle_model),
+            production_year = VALUES(production_year),
+            synced_at = NOW()'
+    );
+
+    $savedServices = 0;
+    $checkedDates = 0;
+    $date = new DateTimeImmutable('today');
+
+    for ($day = 0; $day < GDANSK_SERVICES_HISTORY_DAYS; $day++) {
+        $dateValue = $date->modify("-{$day} days")->format('Y-m-d');
+        try {
+            $history = extractCristalbusServices(fetchCristalbusHistoryPage($dateValue), $dateValue, $vehicleCodes);
+            $connection->beginTransaction();
+            $deleteDate->execute(['service_date' => $dateValue]);
+            foreach ($history as $service) {
+                $saveService->execute([
+                    'vehicle_code' => $service['vehicle_code'],
+                    'service_date' => $service['date'],
+                    'service' => $service['service'],
+                    'from_time' => $service['from'],
+                    'to_time' => $service['to'],
+                    'vehicle_model' => $service['model'],
+                    'production_year' => $service['production_year'],
+                ]);
+            }
+            $connection->commit();
+            $savedServices += count($history);
+            $checkedDates++;
+        } catch (Throwable $exception) {
+            if ($connection->inTransaction()) {
+                $connection->rollBack();
+            }
+        }
+    }
+
+    return ['checked_dates' => $checkedDates, 'saved_services' => $savedServices];
+}
+
 function generateServiceProfile(PDO $connection, string $vehicleCode): array
 {
     $vehicleQuery = $connection->prepare(

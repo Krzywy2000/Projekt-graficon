@@ -90,10 +90,10 @@ try {
     }
 
     try {
-        $gdanskResult = syncGdanskGeneratedServices($connection);
-        $redirectQuery .= ($redirectQuery === '' ? '?' : '&') . 'gdansk_sync=success&gdansk_saved=' . $gdanskResult['saved_services'];
-    } catch (Throwable $gdanskException) {
-        $redirectQuery .= ($redirectQuery === '' ? '?' : '&') . 'gdansk_sync=error';
+        $cristalbusResult = syncCristalbusServices($connection);
+        $redirectQuery .= ($redirectQuery === '' ? '?' : '&') . 'cristalbus_sync=success&cristalbus_saved=' . $cristalbusResult['saved_services'];
+    } catch (Throwable $cristalbusException) {
+        $redirectQuery .= ($redirectQuery === '' ? '?' : '&') . 'cristalbus_sync=error';
     }
 
     header('Location: ' . applicationPath('index.html' . $redirectQuery), true, 303);

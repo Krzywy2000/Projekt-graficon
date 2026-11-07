@@ -259,7 +259,7 @@ const syncParams = new URLSearchParams(window.location.search);
 const gaitServicesSync = syncParams.get('gait_services') || syncParams.get('gait_sync');
 const gaitAnnouncementsSync = syncParams.get('gait_announcements');
 const ztmSync = syncParams.get('ztm_sync');
-const gdanskSync = syncParams.get('gdansk_sync');
+const cristalbusSync = syncParams.get('cristalbus_sync');
 
 let welcomeLoadError = null;
 const loadWelcomeUser = () => fetch(`api/ustawienia.php?timestamp=${Date.now()}`)
@@ -314,14 +314,14 @@ if (ztmSync === 'success') {
     renderHomeAlert('warning', 'Nie udało się zsynchronizować bazy pojazdów ZTM.');
 }
 
-if (gdanskSync === 'success') {
+if (cristalbusSync === 'success') {
     const saved = syncParams.get('gdansk_saved') || 0;
-    renderSyncSummaryItem(`Historia harmonogramów pojazdów wygenerowana. Wpisów: ${saved}.`);
-} else if (gdanskSync === 'error') {
-    renderHomeAlert('warning', 'Nie udało się wygenerować harmonogramów serwisowych pojazdów.');
+    renderSyncSummaryItem(`Historia usług pojazdów zsynchronizowana z Cristalbus. Wpisów: ${saved}.`);
+} else if (cristalbusSync === 'error') {
+    renderHomeAlert('warning', 'Nie udało się zsynchronizować historii serwisów pojazdów z Cristalbus.');
 }
 
-if ((syncParams.has('gait_services') || syncParams.has('gait_sync') || syncParams.has('ztm_sync') || syncParams.has('gdansk_sync')) && window.history.replaceState) {
+if ((syncParams.has('gait_services') || syncParams.has('gait_sync') || syncParams.has('ztm_sync') || syncParams.has('cristalbus_sync')) && window.history.replaceState) {
     window.history.replaceState({}, document.title, window.location.pathname);
 }
 
