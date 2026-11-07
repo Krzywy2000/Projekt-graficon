@@ -1,0 +1,27 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "PHP: lint current file",
+            "type": "process",
+            "command": "php",
+            "args": [
+                "-l",
+                "${file}"
+            ],
+            "problemMatcher": []
+        },
+        {
+            "label": "Tests: GAiT crypto",
+            "type": "process",
+            "command": "php",
+            "args": [
+                "tests/gait-crypto-test.php"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": []
+        }
+    ]
+}
