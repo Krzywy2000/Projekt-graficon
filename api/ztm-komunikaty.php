@@ -133,8 +133,7 @@ function fetchPoznanKomunikaty(): array
 {
     $items = [];
     
-    // Dla testu, zwróć hardcoded komunikaty z Poznania
-    // W rzeczywistości można to połączyć z bazą lub cachingiem
+    // Fallback hardcoded komunikaty z Poznania
     $hardcodedItems = [
         [
             'city' => 'Poznań',
@@ -144,13 +143,13 @@ function fetchPoznanKomunikaty(): array
         ],
         [
             'city' => 'Poznań',
-            'date' => '-',
-            'title' => 'Linia nr 610 – zmiany w komunikacji w związku z imprezą',
+            'date' => '10.11.2026',
+            'title' => 'Linie nr 312 i 323 – zmiany w komunikacji w związku z XIV Biegiem i Marszem Niepodległości w Czerwonaku',
             'link' => 'https://www.ztm.poznan.pl/komunikaty/',
         ],
         [
             'city' => 'Poznań',
-            'date' => '-',
+            'date' => '01.11.2026',
             'title' => 'Rusza kompleksowa przebudowa ul. 28 Czerwca 1956 r.',
             'link' => 'https://www.ztm.poznan.pl/komunikaty/',
         ],
@@ -160,12 +159,14 @@ function fetchPoznanKomunikaty(): array
     $html = @fetchRemoteText('https://www.ztm.poznan.pl/komunikaty/');
     
     if (is_string($html) && $html !== '') {
-        if (preg_match_all('/<h[2-3][^>]*>([^<]+)<\/h[2-3]>/i', $html, $titleMatches)) {
-            $titles = array_slice($titleMatches[1], 0, 5);
-            $items = [];
+        // Regex na całe artykuły ze strukturą: tytuł + data obowiązywania
+        if (preg_match_all('/<h[2-3][^>]*>([^<]+)<\/h[2-3]>.*?<div class="box-news__period">\s*(\d{2}\.\d{2}\.\d{4})/is', $html, $matches)) {
+            $titles = $matches[1] ?? [];
+            $dates = $matches[2] ?? [];
             
-            foreach ($titles as $title) {
-                $cleanTitle = trim(strip_tags(html_entity_decode($title)));
+            for ($i = 0; $i < min(5, count($titles)); $i++) {
+                $cleanTitle = trim(strip_tags(html_entity_decode($titles[$i])));
+                $date = trim($dates[$i] ?? '-');
                 
                 if ($cleanTitle === '') {
                     continue;
@@ -173,17 +174,38 @@ function fetchPoznanKomunikaty(): array
 
                 $items[] = [
                     'city' => 'Poznań',
-                    'date' => '-',
+                    'date' => $date,
                     'title' => $cleanTitle,
                     'link' => 'https://www.ztm.poznan.pl/komunikaty/',
                 ];
             }
-            
-            // Jeśli nic nie znaleźliśmy, użyj hardcoded
-            if (empty($items)) {
-                $items = $hardcodedItems;
+        }
+        
+        // Jeśli regex nie znalazł wystarczająco wiele, spróbuj fallback z samymi tytułami
+        if (count($items) < 3) {
+            if (preg_match_all('/<h[2-3][^>]*>([^<]+)<\/h[2-3]>/i', $html, $titleMatches)) {
+                $titles = array_slice($titleMatches[1], 0, 5);
+                $items = [];
+                
+                foreach ($titles as $title) {
+                    $cleanTitle = trim(strip_tags(html_entity_decode($title)));
+                    
+                    if ($cleanTitle === '') {
+                        continue;
+                    }
+
+                    $items[] = [
+                        'city' => 'Poznań',
+                        'date' => '-',
+                        'title' => $cleanTitle,
+                        'link' => 'https://www.ztm.poznan.pl/komunikaty/',
+                    ];
+                }
             }
-        } else {
+        }
+        
+        // Jeśli nic nie znaleźliśmy, użyj hardcoded
+        if (empty($items)) {
             $items = $hardcodedItems;
         }
     } else {
@@ -217,16 +239,41 @@ try {
     }
 
     foreach ($userCities as $city) {
-        if (strtolower($city) === strtolower('Gdańsk')) {
+        $cityLower = mb_strtolower($city);
+        
+        // Obsługuj zarówno "Gdańsk" jak i "Gda?sk" i inne warianty
+        if (strpos($cityLower, 'gdan') !== false || strpos($cityLower, 'gda') !== false) {
             $allItems = array_merge($allItems, fetchGdanskKomunikaty());
-        } elseif (strtolower($city) === strtolower('Poznań')) {
+        } elseif (strpos($cityLower, 'pozna') !== false) {
             $allItems = array_merge($allItems, fetchPoznanKomunikaty());
         }
     }
 
     $allItems = array_unique($allItems, SORT_REGULAR);
 
-    usort($allItems, fn($a, $b) => strcmp($b['title'] ?? '', $a['title'] ?? ''));
+    // Sortuj po dacie (od najnowszych)
+    usort($allItems, function($a, $b) {
+        $dateA = $a['date'] ?? '-';
+        $dateB = $b['date'] ?? '-';
+        
+        // Jeśli data to '-', umieść na końcu
+        if ($dateA === '-' && $dateB === '-') return 0;
+        if ($dateA === '-') return 1;
+        if ($dateB === '-') return -1;
+        
+        // Konwertuj DD.MM.YYYY na timestamp do porównania
+        try {
+            $dtA = DateTime::createFromFormat('d.m.Y', $dateA);
+            $dtB = DateTime::createFromFormat('d.m.Y', $dateB);
+            
+            if ($dtA === false || $dtB === false) return 0;
+            
+            return $dtB <=> $dtA; // Od najnowszych
+        } catch (Throwable $e) {
+            return 0;
+        }
+    });
+    
     $allItems = array_slice($allItems, 0, 20);
 
     if (empty($allItems)) {
