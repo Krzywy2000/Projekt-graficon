@@ -1181,9 +1181,44 @@ html[data-interface-density="compact"] .card-body {
 /* Vehicle Cards */
 #vehicles-grid-wrapper {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
     gap: 2rem 1.75rem;
     margin-top: 1.5rem;
+}
+
+/* Desktop large - 6 kolumn */
+@media (min-width: 1400px) {
+    #vehicles-grid-wrapper {
+        grid-template-columns: repeat(6, 1fr);
+    }
+}
+
+/* Desktop - 5 kolumn */
+@media (min-width: 1200px) and (max-width: 1399px) {
+    #vehicles-grid-wrapper {
+        grid-template-columns: repeat(5, 1fr);
+    }
+}
+
+/* Desktop medium - 4 kolumny */
+@media (min-width: 992px) and (max-width: 1199px) {
+    #vehicles-grid-wrapper {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+
+/* Tablet - 3 kolumny */
+@media (min-width: 768px) and (max-width: 991px) {
+    #vehicles-grid-wrapper {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+/* Mobile small - 2 kolumny */
+@media (min-width: 576px) and (max-width: 767px) {
+    #vehicles-grid-wrapper {
+        grid-template-columns: repeat(2, 1fr);
+    }
 }
 
 .vehicle-card {
