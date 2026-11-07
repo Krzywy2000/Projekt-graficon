@@ -918,7 +918,7 @@ const loadZtmAnnouncements = () => {
             if (item.city && item.city.toLowerCase() === 'gdańsk') {
                 badge.className = 'badge text-bg-danger';
             } else if (item.city && item.city.toLowerCase() === 'poznań') {
-                badge.className = 'badge text-bg-info';
+                badge.className = 'badge bg-info text-white';
             } else {
                 badge.className = 'badge text-bg-warning text-dark';
             }
