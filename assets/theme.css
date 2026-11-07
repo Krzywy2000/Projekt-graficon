@@ -1186,10 +1186,21 @@ html[data-interface-density="compact"] .card-body {
     margin-top: 1.5rem;
 }
 
+/* Responsywna szerokość sekcji pojazdu */
+.vehicles-section {
+    max-width: 100%;
+    width: 100%;
+}
+
 /* Desktop large - 6 kolumn */
 @media (min-width: 1400px) {
     #vehicles-grid-wrapper {
         grid-template-columns: repeat(6, 1fr);
+    }
+    .vehicles-section {
+        max-width: 100%;
+        margin-left: auto;
+        margin-right: auto;
     }
 }
 
