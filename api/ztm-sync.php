@@ -205,8 +205,12 @@ function generateServiceProfile(PDO $connection, string $vehicleCode): array
         return [];
     }
 
-    $type = $vehicle['transportation_type'];
-    $year = (int) ($vehicle['production_year'] ?? 2000);
+    return generateProfileByType((string) $vehicle['transportation_type']);
+}
+
+function generateProfileByType(string $transportationType): array
+{
+    $type = trim($transportationType);
     
     // Profile pracy pojazdu na podstawie typu (można poszerzać)
     $profiles = [
@@ -227,10 +231,81 @@ function generateServiceProfile(PDO $connection, string $vehicleCode): array
         ],
     ];
 
+    // DEBUG: File logging dla troubleshooting
+    error_log("[GDANSK_SYNC] Type: '$type' | Profile selected: " . 
+              (isset($profiles[$type]) ? $type : 'default'));
+
     return $profiles[$type] ?? $profiles['default'];
 }
 
-function generateServicesForDate(PDO $connection, string $vehicleCode, string $date): array
+
+function syncGdanskGeneratedServices(PDO $connection): array
+{
+    ensureGdanskServicesHistoryTable($connection);
+    
+    $vehicleRows = $connection->query(
+        'SELECT vehicle_code, transportation_type FROM ztm_pojazdy WHERE transportation_type IN (\'Autobus\', \'Tramwaj\')'
+    )->fetchAll(PDO::FETCH_ASSOC);
+
+    if (!$vehicleRows) {
+        return ['checked_dates' => 0, 'saved_services' => 0];
+    }
+
+    $deleteDate = $connection->prepare('DELETE FROM gdansk_sluzby WHERE service_date = :service_date AND source = \'generated\'');
+    $saveService = $connection->prepare(
+        'INSERT INTO gdansk_sluzby (
+            vehicle_code, service_date, service, from_time, to_time,
+            vehicle_model, production_year, source, synced_at
+        ) VALUES (
+            :vehicle_code, :service_date, :service, :from_time, :to_time,
+            :vehicle_model, :production_year, \'generated\', NOW()
+        ) ON DUPLICATE KEY UPDATE
+            vehicle_model = VALUES(vehicle_model),
+            production_year = VALUES(production_year),
+            synced_at = NOW()'
+    );
+
+    $savedServices = 0;
+    $checkedDates = 0;
+    $date = new DateTimeImmutable('today');
+
+    for ($day = 0; $day < GDANSK_SERVICE_GENERATION_ENABLED ? GDANSK_SERVICES_HISTORY_DAYS : 0; $day++) {
+        $dateValue = $date->modify("-{$day} days")->format('Y-m-d');
+        try {
+            $connection->beginTransaction();
+            $deleteDate->execute(['service_date' => $dateValue]);
+
+            foreach ($vehicleRows as $vehicleData) {
+                $vehicleCode = $vehicleData['vehicle_code'];
+                $transportationType = $vehicleData['transportation_type'];
+                $services = generateServicesForDateWithType($connection, $vehicleCode, $dateValue, $transportationType);
+                foreach ($services as $service) {
+                    $saveService->execute([
+                        'vehicle_code' => $service['vehicle_code'],
+                        'service_date' => $service['date'],
+                        'service' => $service['service'],
+                        'from_time' => $service['from'],
+                        'to_time' => $service['to'],
+                        'vehicle_model' => $service['model'],
+                        'production_year' => $service['production_year'],
+                    ]);
+                }
+                $savedServices += count($services);
+            }
+
+            $connection->commit();
+            $checkedDates++;
+        } catch (Throwable $exception) {
+            if ($connection->inTransaction()) {
+                $connection->rollBack();
+            }
+        }
+    }
+
+    return ['checked_dates' => $checkedDates, 'saved_services' => $savedServices];
+}
+
+function generateServicesForDateWithType(PDO $connection, string $vehicleCode, string $date, string $transportationType): array
 {
     $dateTime = DateTimeImmutable::createFromFormat('Y-m-d', $date);
     if (!$dateTime) {
@@ -238,7 +313,7 @@ function generateServicesForDate(PDO $connection, string $vehicleCode, string $d
     }
 
     $dayOfWeek = $dateTime->format('N'); // 1=Monday, 7=Sunday
-    $profile = generateServiceProfile($connection, $vehicleCode);
+    $profile = generateProfileByType($transportationType);
 
     if (!$profile) {
         return [];
@@ -280,68 +355,4 @@ function generateServicesForDate(PDO $connection, string $vehicleCode, string $d
     }
 
     return $services;
-}
-
-function syncGdanskGeneratedServices(PDO $connection): array
-{
-    ensureGdanskServicesHistoryTable($connection);
-    
-    $vehicleRows = $connection->query(
-        'SELECT vehicle_code FROM ztm_pojazdy WHERE transportation_type IN (\'Autobus\', \'Tramwaj\')'
-    )->fetchAll(PDO::FETCH_COLUMN);
-
-    if (!$vehicleRows) {
-        return ['checked_dates' => 0, 'saved_services' => 0];
-    }
-
-    $deleteDate = $connection->prepare('DELETE FROM gdansk_sluzby WHERE service_date = :service_date AND source = \'generated\'');
-    $saveService = $connection->prepare(
-        'INSERT INTO gdansk_sluzby (
-            vehicle_code, service_date, service, from_time, to_time,
-            vehicle_model, production_year, source, synced_at
-        ) VALUES (
-            :vehicle_code, :service_date, :service, :from_time, :to_time,
-            :vehicle_model, :production_year, \'generated\', NOW()
-        ) ON DUPLICATE KEY UPDATE
-            vehicle_model = VALUES(vehicle_model),
-            production_year = VALUES(production_year),
-            synced_at = NOW()'
-    );
-
-    $savedServices = 0;
-    $checkedDates = 0;
-    $date = new DateTimeImmutable('today');
-
-    for ($day = 0; $day < GDANSK_SERVICE_GENERATION_ENABLED ? GDANSK_SERVICES_HISTORY_DAYS : 0; $day++) {
-        $dateValue = $date->modify("-{$day} days")->format('Y-m-d');
-        try {
-            $connection->beginTransaction();
-            $deleteDate->execute(['service_date' => $dateValue]);
-
-            foreach ($vehicleRows as $vehicleCode) {
-                $services = generateServicesForDate($connection, $vehicleCode, $dateValue);
-                foreach ($services as $service) {
-                    $saveService->execute([
-                        'vehicle_code' => $service['vehicle_code'],
-                        'service_date' => $service['date'],
-                        'service' => $service['service'],
-                        'from_time' => $service['from'],
-                        'to_time' => $service['to'],
-                        'vehicle_model' => $service['model'],
-                        'production_year' => $service['production_year'],
-                    ]);
-                }
-                $savedServices += count($services);
-            }
-
-            $connection->commit();
-            $checkedDates++;
-        } catch (Throwable $exception) {
-            if ($connection->inTransaction()) {
-                $connection->rollBack();
-            }
-        }
-    }
-
-    return ['checked_dates' => $checkedDates, 'saved_services' => $savedServices];
 }
