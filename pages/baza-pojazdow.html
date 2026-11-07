@@ -115,28 +115,16 @@
                         <button id="vehicle-filters-clear" type="button" class="btn btn-link btn-sm p-0 d-none">Wyczyść filtry</button>
                     </div>
                     <p id="vehicles-sync-status" class="small text-body-secondary" aria-live="polite">Trwa synchronizacja z ZTM...</p>
-                    <div id="vehicles-table-wrapper" class="table-responsive">
-                        <table class="table table-dark table-striped align-middle mb-0">
-                            <thead class="sticky-top">
-                                <tr>
-                                    <th scope="col">Numer taborowy</th>
-                                    <th scope="col">Operator</th>
-                                    <th scope="col">Charakterystyka</th>
-                                    <th scope="col">Marka i model</th>
-                                    <th scope="col">Rok produkcji</th>
-                                    <th scope="col" class="text-end">Akcja</th>
-                                </tr>
-                            </thead>
-                            <tbody id="vehicles-body"></tbody>
-                        </table>
+                    <div id="vehicles-grid-wrapper" class="row g-3">
+                        <div id="vehicles-body"></div>
                     </div>
-                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mt-3">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mt-4">
                         <div class="d-flex align-items-center gap-2">
                             <label for="vehicle-page-size" class="small text-body-secondary mb-0">Wyników na stronę</label>
                             <select id="vehicle-page-size" class="form-select form-select-sm w-auto" aria-label="Liczba pojazdów na stronę">
-                                <option value="25">25</option>
-                                <option value="50">50</option>
-                                <option value="100">100</option>
+                                <option value="15">15</option>
+                                <option value="20">20</option>
+                                <option value="30">30</option>
                             </select>
                         </div>
                         <nav aria-label="Strony bazy pojazdów">
@@ -709,43 +697,104 @@
                 vehicleNextPage.parentElement.classList.toggle('disabled', vehicleNextPage.disabled);
 
                 if (sortedVehicles.length === 0) {
-                    const row = document.createElement('tr');
-                    const cell = document.createElement('td');
-                    cell.colSpan = 6;
-                    cell.textContent = vehicleSearch.value.trim()
+                    const emptyDiv = document.createElement('div');
+                    emptyDiv.className = 'vehicles-empty-state';
+                    const title = document.createElement('div');
+                    title.className = 'vehicles-empty-state-title';
+                    title.textContent = 'Brak pojazdów';
+                    const text = document.createElement('p');
+                    text.className = 'vehicles-empty-state-text';
+                    text.textContent = vehicleSearch.value.trim()
                         ? 'Brak pojazdów pasujących do wybranych kryteriów. Wyczyść filtry lub zmień wyszukiwanie.'
                         : operatorFilter.value
                             ? 'Brak pojazdów dla wybranego operatora.'
                             : 'Brak autobusów w bazie.';
-                    row.appendChild(cell);
-                    vehiclesBody.appendChild(row);
+                    emptyDiv.appendChild(title);
+                    emptyDiv.appendChild(text);
+                    vehiclesBody.appendChild(emptyDiv);
                     return;
                 }
 
                 pageVehicles.forEach((entry) => {
-                    const row = document.createElement('tr');
-                    const values = [
-                        entry.vehicle_code,
-                        entry.carrier,
-                        entry.vehicle_characteristics,
-                        [entry.brand, entry.model].filter(Boolean).join(' '),
-                        entry.production_year || '-',
-                    ];
-                    values.forEach((value) => {
-                        const cell = document.createElement('td');
-                        cell.textContent = value;
-                        row.appendChild(cell);
-                    });
-                        const actionCell = document.createElement('td');
-                        actionCell.className = 'text-end';
-                        const detailsButton = document.createElement('button');
-                        detailsButton.type = 'button';
-                        detailsButton.className = 'btn btn-outline-light btn-sm';
-                        detailsButton.textContent = 'Szczegóły';
-                        detailsButton.addEventListener('click', () => showVehicleDetails(entry));
-                        actionCell.appendChild(detailsButton);
-                        row.appendChild(actionCell);
-                    vehiclesBody.appendChild(row);
+                    const card = document.createElement('div');
+                    card.className = 'vehicle-card';
+
+                    // Image with badges
+                    const imageContainer = document.createElement('div');
+                    imageContainer.className = 'vehicle-card-image';
+                    
+                    const imageUrl = `../api/ztm-pojazd-zdjecie.php?vehicle=${encodeURIComponent(entry.vehicle_code)}&timestamp=${Date.now()}`;
+                    const img = document.createElement('img');
+                    img.src = imageUrl;
+                    img.alt = `Pojazd ${entry.vehicle_code}`;
+                    img.onerror = () => {
+                        img.style.display = 'none';
+                        const placeholder = document.createElement('div');
+                        placeholder.className = 'vehicle-card-image-placeholder';
+                        placeholder.innerHTML = '🚌';
+                        imageContainer.appendChild(placeholder);
+                    };
+                    imageContainer.appendChild(img);
+
+                    // Badges
+                    const badgesContainer = document.createElement('div');
+                    badgesContainer.className = 'vehicle-card-badges';
+                    
+                    if (entry.carrier) {
+                        const operatorBadge = document.createElement('span');
+                        operatorBadge.className = 'vehicle-badge vehicle-badge-operator';
+                        operatorBadge.textContent = entry.carrier;
+                        badgesContainer.appendChild(operatorBadge);
+                    }
+
+                    if (entry.vehicle_characteristics) {
+                        const charBadge = document.createElement('span');
+                        charBadge.className = 'vehicle-badge vehicle-badge-characteristics';
+                        charBadge.textContent = entry.vehicle_characteristics;
+                        badgesContainer.appendChild(charBadge);
+                    }
+
+                    imageContainer.appendChild(badgesContainer);
+                    card.appendChild(imageContainer);
+
+                    // Body
+                    const body = document.createElement('div');
+                    body.className = 'vehicle-card-body';
+
+                    const code = document.createElement('div');
+                    code.className = 'vehicle-code';
+                    code.textContent = entry.vehicle_code;
+                    body.appendChild(code);
+
+                    const modelInfo = document.createElement('div');
+                    modelInfo.className = 'vehicle-model-info';
+
+                    const model = document.createElement('div');
+                    model.className = 'vehicle-model';
+                    model.textContent = [entry.brand, entry.model].filter(Boolean).join(' ') || 'Brak danych';
+                    modelInfo.appendChild(model);
+
+                    const year = document.createElement('div');
+                    year.className = 'vehicle-year';
+                    year.textContent = entry.production_year ? `Rok: ${entry.production_year}` : 'Rok: -';
+                    modelInfo.appendChild(year);
+
+                    body.appendChild(modelInfo);
+                    card.appendChild(body);
+
+                    // Footer with button
+                    const footer = document.createElement('div');
+                    footer.className = 'vehicle-card-footer';
+
+                    const detailsButton = document.createElement('button');
+                    detailsButton.type = 'button';
+                    detailsButton.className = 'vehicle-details-button';
+                    detailsButton.textContent = 'Szczegóły';
+                    detailsButton.addEventListener('click', () => showVehicleDetails(entry));
+                    footer.appendChild(detailsButton);
+
+                    card.appendChild(footer);
+                    vehiclesBody.appendChild(card);
                 });
             };
 
@@ -753,7 +802,19 @@
                 vehiclesLoaded = false;
                 vehiclesMessage.className = 'd-none';
                 vehiclesSyncStatus.textContent = 'Ładowanie bazy pojazdów...';
-                dataState.showTableLoading(vehiclesBody, 6, 'Ładowanie bazy pojazdów...');
+                vehiclesBody.replaceChildren();
+                const loadingDiv = document.createElement('div');
+                loadingDiv.className = 'vehicles-empty-state';
+                const spinner = document.createElement('div');
+                spinner.className = 'd-flex justify-content-center mb-3';
+                spinner.innerHTML = '<span class="spinner-border text-success" role="status" aria-hidden="true"></span>';
+                const text = document.createElement('p');
+                text.textContent = 'Ładowanie bazy pojazdów...';
+                text.className = 'text-body-secondary';
+                loadingDiv.appendChild(spinner);
+                loadingDiv.appendChild(text);
+                vehiclesBody.appendChild(loadingDiv);
+                
                 return fetch(`../api/ztm-pojazdy.php?timestamp=${Date.now()}`)
                 .then((response) => {
                     if (response.status === 401) {
@@ -814,7 +875,21 @@
                 })
                 .catch(() => {
                     vehicles = [];
-                    dataState.showTableError(vehiclesBody, 6, 'Nie udało się pobrać bazy autobusów ZTM.', loadVehicles);
+                    vehiclesBody.replaceChildren();
+                    const errorDiv = document.createElement('div');
+                    errorDiv.className = 'vehicles-empty-state';
+                    const alert = document.createElement('div');
+                    alert.className = 'alert alert-danger mb-0';
+                    alert.setAttribute('role', 'alert');
+                    alert.innerHTML = '<strong>Błąd!</strong> Nie udało się pobrać bazy autobusów ZTM.';
+                    const retryButton = document.createElement('button');
+                    retryButton.type = 'button';
+                    retryButton.className = 'btn btn-outline-danger btn-sm mt-2';
+                    retryButton.textContent = 'Spróbuj ponownie';
+                    retryButton.addEventListener('click', loadVehicles);
+                    errorDiv.appendChild(alert);
+                    errorDiv.appendChild(retryButton);
+                    vehiclesBody.appendChild(errorDiv);
                     vehiclesSyncStatus.textContent = 'Wczytanie nie powiodło się.';
                     document.documentElement.classList.add('vehicles-ready');
                     document.documentElement.classList.add('page-ready');
@@ -870,14 +945,14 @@
                 if (vehiclePage <= 1) return;
                 vehiclePage--;
                 renderVehicles();
-                document.getElementById('vehicles-table-wrapper').scrollIntoView({ block: 'start' });
+                document.getElementById('vehicles-grid-wrapper').scrollIntoView({ block: 'start' });
             });
             vehicleNextPage.addEventListener('click', () => {
                 const totalPages = Math.ceil(filteredVehicleCount / Number(vehiclePageSize.value));
                 if (vehiclePage >= totalPages) return;
                 vehiclePage++;
                 renderVehicles();
-                document.getElementById('vehicles-table-wrapper').scrollIntoView({ block: 'start' });
+                document.getElementById('vehicles-grid-wrapper').scrollIntoView({ block: 'start' });
             });
         </script>
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
