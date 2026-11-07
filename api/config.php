@@ -237,7 +237,6 @@ function ensureApplicationDataTables(PDO $connection): void
     if (!in_array('remarks', $projectColumns, true)) {
         $connection->exec('ALTER TABLE grafik_projekt_sluzby ADD COLUMN remarks VARCHAR(500) NOT NULL DEFAULT \'\' AFTER note');
     }
-    $connection->exec('DROP TABLE IF EXISTS grafik_projekt_uwagi');
 
     $ensured = true;
 }

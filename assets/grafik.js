@@ -65,6 +65,26 @@ setSortDirectionButton(
     localStorage.getItem('graficon-completed-sort-direction') === 'asc' ? 'asc' : 'desc'
 );
 const formatTime = (value) => value ? value.slice(0, 5) : '-';
+const parseServiceBounds = (service) => {
+    if (!service.Data || !service.godzina_rozpoczecia || !service.godzina_zakoczenia) return null;
+    const date = service.Data.slice(0, 10);
+    const start = new Date(`${date}T${service.godzina_rozpoczecia.slice(0, 8)}`);
+    const end = new Date(`${date}T${service.godzina_zakoczenia.slice(0, 8)}`);
+    if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return null;
+    if (end <= start) end.setDate(end.getDate() + 1);
+    return { start, end };
+};
+const isServiceInProgress = (service, now) => {
+    const bounds = parseServiceBounds(service);
+    return bounds && bounds.start <= now && now < bounds.end;
+};
+const formatRemainingTime = (end) => {
+    const remainingSeconds = Math.max(0, Math.ceil((end - new Date()) / 1000));
+    const hours = String(Math.floor(remainingSeconds / 3600)).padStart(2, '0');
+    const minutes = String(Math.floor((remainingSeconds % 3600) / 60)).padStart(2, '0');
+    const seconds = String(remainingSeconds % 60).padStart(2, '0');
+    return `Do końca: ${hours}:${minutes}:${seconds}`;
+};
 const searchServiceText = (service) => [
     service.Data,
     service.nazwa_sluzby,
@@ -210,6 +230,7 @@ let schedulePage = 1;
 const schedulePageSize = 10;
 let scheduleOverlapIds = new Set();
 let scheduleOutdatedIds = new Set();
+let renderedActiveScheduleIds = new Set();
 dataState.showTableLoading(scheduleBody, 11, 'Ładowanie nadchodzących służb...');
 dataState.showTableLoading(completedServicesBody, 11, 'Ładowanie zakończonych służb...');
 const serviceDetailsModal = new bootstrap.Modal(document.getElementById('service-details-modal'));
@@ -1092,6 +1113,12 @@ const showServiceDetails = async (serviceIds) => {
 
 const renderSchedulePage = () => {
     if (!scheduleLoaded) return;
+    const now = new Date();
+    renderedActiveScheduleIds = new Set(
+        scheduleServices
+            .filter((service) => isServiceInProgress(service, now))
+            .map((service) => String(service.id))
+    );
     const filteredServices = getFilteredScheduleServices();
     scheduleResultsCount.textContent = `Wyniki: ${formatServiceCount(filteredServices.length)}`;
     const totalPages = Math.max(1, Math.ceil(filteredServices.length / schedulePageSize));
@@ -1101,20 +1128,39 @@ const renderSchedulePage = () => {
 
     if (filteredServices.length === 0) {
         const hasCriteria = scheduleSearch.value.trim() || companyFilter.value;
-        scheduleBody.innerHTML = `<tr><td colspan="11">${hasCriteria ? 'Brak służb pasujących do wybranych kryteriów.' : 'Brak najbliższych służb.'}</td></tr>`;
+        scheduleBody.innerHTML = `<tr class="data-state-row"><td colspan="11">${hasCriteria ? 'Brak służb pasujących do wybranych kryteriów.' : 'Brak najbliższych służb.'}</td></tr>`;
     } else {
             filteredServices.slice((schedulePage - 1) * schedulePageSize, schedulePage * schedulePageSize).forEach((service) => {
             const row = document.createElement('tr');
             row.dataset.company = service.firma || '';
+            row.dataset.serviceId = String(service.id);
             addCompany(service.firma);
             addSelectionCheckbox(row, service);
             if (scheduleOutdatedIds.has(service.id)) row.classList.add('table-danger');
             else if (scheduleOverlapIds.has(service.id)) row.classList.add('table-warning');
+            const bounds = parseServiceBounds(service);
+            const isInProgress = bounds && bounds.start <= now && now < bounds.end;
+            if (isInProgress) row.classList.add('service-in-progress');
             [service.Data, service.nazwa_sluzby, hasVehicleCount(service) ? service.liczba_pojazdow : '', service.uwagi_grafikowe || '-', formatTime(service.godzina_rozpoczecia), service.miejsce_rozpoczecia || '-', formatTime(service.godzina_zakoczenia), service.miejsce_zakonczenia || '-', service.firma || '-'].forEach((value, index) => {
                 const cell = document.createElement('td');
                 cell.dataset.label = serviceColumnLabels[index];
                 if (index === 2 && !hasVehicleCount(service)) cell.classList.add('mobile-hide');
-                cell.textContent = value;
+                if (index === 1) {
+                    cell.classList.add('service-name-cell');
+                    const serviceName = document.createElement('span');
+                    serviceName.className = 'service-name-title';
+                    serviceName.textContent = value;
+                    cell.appendChild(serviceName);
+                    if (isInProgress && bounds) {
+                        const countdown = document.createElement('span');
+                        countdown.className = 'service-countdown';
+                        countdown.dataset.endTimestamp = String(bounds.end.getTime());
+                        countdown.textContent = formatRemainingTime(bounds.end);
+                        cell.appendChild(countdown);
+                    }
+                } else {
+                    cell.textContent = value;
+                }
                 if (index === 4) addPreviousTime(cell, value, service.poprzednia_godzina_rozpoczecia);
                 if (index === 6) addPreviousTime(cell, value, service.poprzednia_godzina_zakoczenia);
                 row.appendChild(cell);
@@ -1139,6 +1185,27 @@ const renderSchedulePage = () => {
     selectAllSchedule.indeterminate = false;
     updateSelectAllState(scheduleBody, selectAllSchedule);
 };
+
+const updateLiveScheduleIndicators = () => {
+    if (!scheduleLoaded) return;
+    const now = new Date();
+    const activeIds = new Set(
+        scheduleServices
+            .filter((service) => isServiceInProgress(service, now))
+            .map((service) => String(service.id))
+    );
+    const activeStateChanged = activeIds.size !== renderedActiveScheduleIds.size
+        || [...activeIds].some((id) => !renderedActiveScheduleIds.has(id));
+    if (activeStateChanged) {
+        renderSchedulePage();
+        return;
+    }
+
+    scheduleBody.querySelectorAll('.service-countdown[data-end-timestamp]').forEach((countdown) => {
+        countdown.textContent = formatRemainingTime(new Date(Number(countdown.dataset.endTimestamp)));
+    });
+};
+setInterval(updateLiveScheduleIndicators, 1000);
 
 previousSchedulePage.addEventListener('click', () => {
     if (schedulePage > 1) {
@@ -1233,7 +1300,7 @@ const renderCompletedPage = () => {
     completedServicesBody.replaceChildren();
     if (filteredCompletedServices.length === 0) {
         const hasCriteria = completedSearch.value.trim() || companyFilter.value || completedServicesAll.checked;
-        completedServicesBody.innerHTML = `<tr><td colspan="11">${hasCriteria ? 'Brak zakończonych służb pasujących do wybranych kryteriów.' : 'Brak zakończonych służb w wybranym okresie.'}</td></tr>`;
+        completedServicesBody.innerHTML = `<tr class="data-state-row"><td colspan="11">${hasCriteria ? 'Brak zakończonych służb pasujących do wybranych kryteriów.' : 'Brak zakończonych służb w wybranym okresie.'}</td></tr>`;
     } else {
         const pageServices = filteredCompletedServices.slice((completedPage - 1) * completedPageSize, completedPage * completedPageSize);
         pageServices.forEach((service) => {

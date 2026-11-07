@@ -369,6 +369,8 @@ fetch(`api/changelog.php?timestamp=${Date.now()}`)
 
 const currentServiceBar = document.getElementById('current-service-bar');
 let currentServiceCandidates = [];
+let currentServiceEnd = null;
+let currentServiceCountdown = null;
 const parseServiceBounds = (service) => {
     if (!service.Data || !service.godzina_rozpoczecia || !service.godzina_zakoczenia) return null;
     const date = service.Data.slice(0, 10);
@@ -428,14 +430,18 @@ const openCurrentServiceDetails = (id) => {
         });
 };
 
+const isServiceInProgress = (service, now) => {
+    const bounds = parseServiceBounds(service);
+    return bounds && bounds.start <= now && now < bounds.end;
+};
+
 const renderCurrentService = () => {
     if (!currentServiceBar) return;
     const now = new Date();
-    const current = currentServiceCandidates.find((service) => {
-        const bounds = parseServiceBounds(service);
-        return bounds && bounds.start <= now && now < bounds.end;
-    });
+    const current = currentServiceCandidates.find((service) => isServiceInProgress(service, now));
     if (!current) {
+        currentServiceEnd = null;
+        currentServiceCountdown = null;
         currentServiceBar.hidden = true;
         currentServiceBar.replaceChildren();
         return;
@@ -452,6 +458,16 @@ const renderCurrentService = () => {
         part(`${formatTime(current.godzina_rozpoczecia)}–${formatTime(current.godzina_zakoczenia)}`),
         part(`${current.miejsce_rozpoczecia || '-'} → ${current.miejsce_zakonczenia || '-'}`),
     );
+    const bounds = parseServiceBounds(current);
+    currentServiceEnd = bounds.end;
+    const countdownBreak = document.createElement('span');
+    countdownBreak.className = 'current-service-countdown-break';
+    countdownBreak.setAttribute('aria-hidden', 'true');
+    currentServiceBar.appendChild(countdownBreak);
+    currentServiceCountdown = part('', 'current-service-countdown');
+    currentServiceCountdown.setAttribute('aria-live', 'off');
+    currentServiceBar.appendChild(currentServiceCountdown);
+    updateCurrentServiceCountdown();
     if (current.id) {
         const button = document.createElement('button');
         button.type = 'button';
@@ -460,7 +476,6 @@ const renderCurrentService = () => {
         button.addEventListener('click', () => openCurrentServiceDetails(current.id));
         currentServiceBar.appendChild(button);
     }
-    const bounds = parseServiceBounds(current);
     const percent = Math.min(100, Math.max(0, ((now - bounds.start) / (bounds.end - bounds.start)) * 100));
     const progress = document.createElement('div');
     progress.className = 'current-service-progress';
@@ -475,7 +490,61 @@ const renderCurrentService = () => {
     currentServiceBar.appendChild(progress);
     currentServiceBar.hidden = false;
 };
+const updateCurrentServiceCountdown = () => {
+    if (!currentServiceCountdown || !currentServiceEnd) return;
+    const remainingSeconds = Math.max(0, Math.ceil((currentServiceEnd - new Date()) / 1000));
+    if (remainingSeconds === 0) {
+        renderCurrentService();
+        return;
+    }
+    const hours = String(Math.floor(remainingSeconds / 3600)).padStart(2, '0');
+    const minutes = String(Math.floor((remainingSeconds % 3600) / 60)).padStart(2, '0');
+    const seconds = String(remainingSeconds % 60).padStart(2, '0');
+    currentServiceCountdown.textContent = `Do końca: ${hours}:${minutes}:${seconds}`;
+};
+
+let renderedUpcomingServiceItems = null;
+const renderUpcomingServices = () => {
+    const now = new Date();
+    const upcomingServices = currentServiceCandidates.filter((service) => !isServiceInProgress(service, now));
+    if (renderedUpcomingServiceItems
+        && upcomingServices.length === renderedUpcomingServiceItems.length
+        && upcomingServices.every((service, index) => service === renderedUpcomingServiceItems[index])) {
+        return;
+    }
+
+    renderedUpcomingServiceItems = upcomingServices;
+    servicesBody.replaceChildren();
+    if (upcomingServices.length === 0) {
+        servicesBody.innerHTML = '<tr><td colspan="9">Brak najbliższych służb.</td></tr>';
+        return;
+    }
+
+    upcomingServices.forEach((service) => {
+        const row = document.createElement('tr');
+        [
+            formatDate(service.Data),
+            service.nazwa_sluzby || '-',
+            hasVehicleCount(service) ? service.liczba_pojazdow : '',
+            service.uwagi_grafikowe || '-',
+            formatTime(service.godzina_rozpoczecia),
+            service.miejsce_rozpoczecia || '-',
+            formatTime(service.godzina_zakoczenia),
+            service.miejsce_zakonczenia || '-',
+            service.firma || '-',
+        ].forEach((value, index) => {
+            const cell = document.createElement('td');
+            cell.dataset.label = serviceColumnLabels[index];
+            if (index === 2 && !hasVehicleCount(service)) cell.classList.add('mobile-hide');
+            cell.textContent = value;
+            row.appendChild(cell);
+        });
+        servicesBody.appendChild(row);
+    });
+};
 setInterval(renderCurrentService, 30000);
+setInterval(renderUpcomingServices, 1000);
+setInterval(updateCurrentServiceCountdown, 1000);
 
 const loadUpcomingServices = () => {
     dataState.showTableLoading(servicesBody, 9, 'Ładowanie nadchodzących służb...');
@@ -492,37 +561,13 @@ const loadUpcomingServices = () => {
     })
     .then((services) => {
         dataState.setBusy(servicesBody, false);
-        servicesBody.replaceChildren();
         currentServiceCandidates = services;
         renderCurrentService();
-
+        renderedUpcomingServiceItems = null;
+        renderUpcomingServices();
         if (services.length === 0) {
-            servicesBody.innerHTML = '<tr><td colspan="9">Brak najbliższych służb.</td></tr>';
             renderHomeAlert('info', 'Twój grafik jest pusty. <a href="pages/dodaj-sluzbe.html" class="alert-link">Zaimportuj dane</a>, aby zobaczyć nadchodzące służby.');
-            return;
         }
-
-        services.forEach((service) => {
-            const row = document.createElement('tr');
-            [
-                formatDate(service.Data),
-                service.nazwa_sluzby || '-',
-                hasVehicleCount(service) ? service.liczba_pojazdow : '',
-                service.uwagi_grafikowe || '-',
-                formatTime(service.godzina_rozpoczecia),
-                service.miejsce_rozpoczecia || '-',
-                formatTime(service.godzina_zakoczenia),
-                service.miejsce_zakonczenia || '-',
-                service.firma || '-',
-            ].forEach((value, index) => {
-                const cell = document.createElement('td');
-                cell.dataset.label = serviceColumnLabels[index];
-                if (index === 2 && !hasVehicleCount(service)) cell.classList.add('mobile-hide');
-                cell.textContent = value;
-                row.appendChild(cell);
-            });
-            servicesBody.appendChild(row);
-        });
     })
     .catch(() => {
         dataState.showTableError(servicesBody, 9, 'Nie udało się pobrać służb.', loadUpcomingServices);
