@@ -900,6 +900,7 @@ const loadZtmAnnouncements = () => {
         ztmAnnouncementsBody.replaceChildren();
         
         const ztmSection = document.getElementById('ztm-section');
+        const gaitSection = document.getElementById('gait-announcements-section');
         const cities = data.cities || [];
         
         // If user has no supported cities (Gdańsk/Poznań), hide entire ZTM section
@@ -907,12 +908,22 @@ const loadZtmAnnouncements = () => {
             if (ztmSection) {
                 ztmSection.style.display = 'none';
             }
+            // Expand GAiT section to full width when ZTM is hidden
+            if (gaitSection) {
+                gaitSection.classList.add('col-xxl-12');
+                gaitSection.classList.remove('col-xxl-6');
+            }
             return;
         }
         
         // Show section if there are supported cities
         if (ztmSection) {
             ztmSection.style.display = '';
+        }
+        // Reset GAiT section to half width when ZTM is shown
+        if (gaitSection) {
+            gaitSection.classList.remove('col-xxl-12');
+            gaitSection.classList.add('col-xxl-6');
         }
         
         if (!data.items || data.items.length === 0) {
