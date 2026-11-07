@@ -1181,12 +1181,17 @@ html[data-interface-density="compact"] .card-body {
 /* Vehicle Cards */
 #vehicles-grid-wrapper {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
     gap: 2rem 1.75rem;
     margin-top: 1.5rem;
 }
 
-/* Responsywna szerokość sekcji pojazdu */
+/* Pełna szerokość dla sekcji pojazdu */
+.vehicles-main {
+    width: 100% !important;
+    max-width: none !important;
+}
+
 .vehicles-section {
     max-width: 100%;
     width: 100%;
