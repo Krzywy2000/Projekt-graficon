@@ -951,6 +951,8 @@ const loadZtmAnnouncements = () => {
             ztmLinksContainer.replaceChildren();
             
             const cities = data.cities || [];
+            console.log('ZTM Cities from API:', cities);
+            
             const cityUrlMap = {
                 'gdańsk': 'https://ztm.gda.pl/',
                 'poznań': 'https://www.ztm.poznan.pl/',
@@ -958,6 +960,8 @@ const loadZtmAnnouncements = () => {
             
             cities.forEach((city) => {
                 const cityLower = city.toLowerCase();
+                console.log(`Processing city: "${city}" -> lowercase: "${cityLower}"`);
+                
                 let url = null;
                 let displayName = city;
                 
@@ -965,9 +969,11 @@ const loadZtmAnnouncements = () => {
                 if (cityLower.includes('gdan')) {
                     url = cityUrlMap['gdańsk'];
                     displayName = 'Gdańsk';
+                    console.log(`  -> Matched GDAŃSK`);
                 } else if (cityLower.includes('pozna')) {
                     url = cityUrlMap['poznań'];
                     displayName = 'Poznań';
+                    console.log(`  -> Matched POZNAŃ`);
                 }
                 
                 if (url) {
@@ -978,6 +984,7 @@ const loadZtmAnnouncements = () => {
                     btn.className = 'btn btn-outline-info btn-sm';
                     btn.textContent = `Oficjalna strona ZTM ${displayName} →`;
                     ztmLinksContainer.appendChild(btn);
+                    console.log(`  -> Created button for ZTM ${displayName}`);
                 }
             });
         }
