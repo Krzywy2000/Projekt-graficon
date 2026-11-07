@@ -13,10 +13,22 @@ if (!isset($_SESSION['user_id'])) {
     exit;
 }
 
-const CURRENT_APP_VERSION = '1.11';
+const CURRENT_APP_VERSION = '1.2';
 
 // Historia zmian pokazywana w oknie pop-up po zalogowaniu (najnowsza wersja pierwsza).
 const CHANGELOG_HISTORY = [
+    [
+        'version' => '1.2',
+        'date' => '2026-11-07',
+        'items' => [
+            'Nowe komunikaty wielomiasto: sekcja „Komunikaty ZTM" wyświetla wiadomości z ZTM Gdańsk (RSS) i ZTM Poznań (web scraping) z odpowiednimi znacznikami kolorów (czerwony dla Gdańska, niebieski dla Poznania).',
+            'Komunikaty ZTM pokazują daty obowiązywania dla Poznania (zamiast daty dodania) oraz bezpośrednie linki do artykułów na stronach ZTM.',
+            'Przyciski linków do stron głównych ZTM pojawiają się dynamicznie na podstawie miast ustawionego zatrudnienia użytkownika; sekcja ZTM ukrywa się, gdy użytkownik nie ma żadnego wspartywanego miasta.',
+            'Nowa kolumna „Czas pracy" we wszystkich widokach służb (strona główna, grafik, zakończone służby, eksport PDF) pokazuje czas pracy sformatowany jako „8h" lub „8h 30m".',
+            'Sekcja „Komunikaty GAiT" rozszerza się na całą szerokość strony, gdy sekcja ZTM jest ukryta, zapewniając lepsze wykorzystanie przestrzeni na ekranie.',
+            'Poprawiono obsługę polskich znaków diakrytycznych w nazwie miast, aby prawidłowo rozpoznawać varianty kodowania (Gdańsk/Gda?sk, Poznań/Pozna\u0144).',
+        ],
+    ],
     [
         'version' => '1.11',
         'date' => '2026-11-06',
