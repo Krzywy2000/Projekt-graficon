@@ -65,6 +65,20 @@ setSortDirectionButton(
     localStorage.getItem('graficon-completed-sort-direction') === 'asc' ? 'asc' : 'desc'
 );
 const formatTime = (value) => value ? value.slice(0, 5) : '-';
+const calculateServiceDuration = (service) => {
+    if (!service.godzina_rozpoczecia || !service.godzina_zakoczenia) return '-';
+    try {
+        const [startH, startM] = service.godzina_rozpoczecia.slice(0, 5).split(':').map(Number);
+        const [endH, endM] = service.godzina_zakoczenia.slice(0, 5).split(':').map(Number);
+        let minutes = (endH * 60 + endM) - (startH * 60 + startM);
+        if (minutes < 0) minutes += 24 * 60;
+        const hours = Math.floor(minutes / 60);
+        const mins = minutes % 60;
+        return mins > 0 ? `${hours}h ${mins}m` : `${hours}h`;
+    } catch {
+        return '-';
+    }
+};
 const parseServiceBounds = (service) => {
     if (!service.Data || !service.godzina_rozpoczecia || !service.godzina_zakoczenia) return null;
     const date = service.Data.slice(0, 10);
@@ -327,7 +341,8 @@ generatePdfButton.addEventListener('click', async () => {
             { label: 'Godzina rozpoczęcia', width: '9%', getValue: (service) => formatTime(service.godzina_rozpoczecia) },
             { label: 'Miejsce rozpoczęcia', width: '18%', getValue: (service) => service.miejsce_rozpoczecia || '-' },
             { label: 'Godzina zakończenia', width: '9%', getValue: (service) => formatTime(service.godzina_zakoczenia) },
-            { label: 'Miejsce zakończenia', width: pdfHasVehicleCounts ? '21%' : '31%', getValue: (service) => service.miejsce_zakonczenia || '-' },
+            { label: 'Czas pracy', width: '7%', getValue: (service) => calculateServiceDuration(service) },
+            { label: 'Miejsce zakończenia', width: pdfHasVehicleCounts ? '14%' : '24%', getValue: (service) => service.miejsce_zakonczenia || '-' },
         ];
         const columnGroup = document.createElement('colgroup');
         pdfColumns.forEach(({ width }) => {
@@ -837,6 +852,7 @@ const serviceColumnLabels = [
     'Godzina rozpoczęcia',
     'Miejsce rozpoczęcia',
     'Godzina zakończenia',
+    'Czas pracy',
     'Miejsce zakończenia',
     'Firma',
 ];
@@ -1141,7 +1157,7 @@ const renderSchedulePage = () => {
             const bounds = parseServiceBounds(service);
             const isInProgress = bounds && bounds.start <= now && now < bounds.end;
             if (isInProgress) row.classList.add('service-in-progress');
-            [service.Data, service.nazwa_sluzby, hasVehicleCount(service) ? service.liczba_pojazdow : '', service.uwagi_grafikowe || '-', formatTime(service.godzina_rozpoczecia), service.miejsce_rozpoczecia || '-', formatTime(service.godzina_zakoczenia), service.miejsce_zakonczenia || '-', service.firma || '-'].forEach((value, index) => {
+            [service.Data, service.nazwa_sluzby, hasVehicleCount(service) ? service.liczba_pojazdow : '', service.uwagi_grafikowe || '-', formatTime(service.godzina_rozpoczecia), service.miejsce_rozpoczecia || '-', formatTime(service.godzina_zakoczenia), calculateServiceDuration(service), service.miejsce_zakonczenia || '-', service.firma || '-'].forEach((value, index) => {
                 const cell = document.createElement('td');
                 cell.dataset.label = serviceColumnLabels[index];
                 if (index === 2 && !hasVehicleCount(service)) cell.classList.add('mobile-hide');
@@ -1308,7 +1324,7 @@ const renderCompletedPage = () => {
             row.dataset.company = service.firma || '';
             addCompany(service.firma);
             addSelectionCheckbox(row, service);
-            [service.Data, service.nazwa_sluzby, hasVehicleCount(service) ? service.liczba_pojazdow : '', service.uwagi_grafikowe || '-', formatTime(service.godzina_rozpoczecia), service.miejsce_rozpoczecia || '-', formatTime(service.godzina_zakoczenia), service.miejsce_zakonczenia || '-', service.firma || '-'].forEach((value, index) => {
+            [service.Data, service.nazwa_sluzby, hasVehicleCount(service) ? service.liczba_pojazdow : '', service.uwagi_grafikowe || '-', formatTime(service.godzina_rozpoczecia), service.miejsce_rozpoczecia || '-', formatTime(service.godzina_zakoczenia), calculateServiceDuration(service), service.miejsce_zakonczenia || '-', service.firma || '-'].forEach((value, index) => {
                 const cell = document.createElement('td');
                 cell.dataset.label = serviceColumnLabels[index];
                 if (index === 2 && !hasVehicleCount(service)) cell.classList.add('mobile-hide');
