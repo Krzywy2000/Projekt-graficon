@@ -159,14 +159,16 @@ function fetchPoznanKomunikaty(): array
     $html = @fetchRemoteText('https://www.ztm.poznan.pl/komunikaty/');
     
     if (is_string($html) && $html !== '') {
-        // Regex na całe artykuły ze strukturą: tytuł + data obowiązywania
-        if (preg_match_all('/<h[2-3][^>]*>([^<]+)<\/h[2-3]>.*?<div class="box-news__period">\s*(\d{2}\.\d{2}\.\d{4})/is', $html, $matches)) {
-            $titles = $matches[1] ?? [];
-            $dates = $matches[2] ?? [];
+        // Regex na całe artykuły ze strukturą: link + tytuł + data obowiązywania
+        if (preg_match_all('/<a href="([^"]+)">\s*<h[2-3][^>]*>([^<]+)<\/h[2-3]>.*?<div class="box-news__period">\s*(\d{2}\.\d{2}\.\d{4})/is', $html, $matches)) {
+            $links = $matches[1] ?? [];
+            $titles = $matches[2] ?? [];
+            $dates = $matches[3] ?? [];
             
             for ($i = 0; $i < min(5, count($titles)); $i++) {
                 $cleanTitle = trim(strip_tags(html_entity_decode($titles[$i])));
                 $date = trim($dates[$i] ?? '-');
+                $link = trim($links[$i] ?? 'https://www.ztm.poznan.pl/komunikaty/');
                 
                 if ($cleanTitle === '') {
                     continue;
@@ -176,7 +178,7 @@ function fetchPoznanKomunikaty(): array
                     'city' => 'Poznań',
                     'date' => $date,
                     'title' => $cleanTitle,
-                    'link' => 'https://www.ztm.poznan.pl/komunikaty/',
+                    'link' => $link,
                 ];
             }
         }
