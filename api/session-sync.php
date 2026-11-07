@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-// Synchronizacja bazy pojazdów ZTM i historii służb Cristalbus uruchamiana
-// przy rozpoczęciu sesji użytkownika (logowanie lub pierwsze wejście po wygaśnięciu sesji).
+// Synchronizacja bazy pojazdów ZTM i historii służb (wygenerowanej z harmonogramów)
+// uruchamiana przy rozpoczęciu sesji użytkownika (logowanie lub pierwsze wejście po wygaśnięciu sesji).
 
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/ztm-sync.php';
@@ -35,7 +35,7 @@ session_write_close();
 
 $result = [
     'ztm' => ['status' => 'error', 'message' => ''],
-    'cristalbus' => ['status' => 'error', 'message' => ''],
+    'gdansk' => ['status' => 'error', 'message' => ''],
 ];
 
 try {
@@ -55,16 +55,16 @@ try {
     }
 
     try {
-        $cristalbusResult = syncCristalbusServices($connection);
-        $result['cristalbus'] = [
+        $gdanskResult = syncGdanskGeneratedServices($connection);
+        $result['gdansk'] = [
             'status' => 'success',
-            'checked_dates' => $cristalbusResult['checked_dates'],
-            'saved_services' => $cristalbusResult['saved_services'],
+            'checked_dates' => $gdanskResult['checked_dates'],
+            'saved_services' => $gdanskResult['saved_services'],
         ];
-    } catch (Throwable $cristalbusException) {
-        $result['cristalbus'] = [
+    } catch (Throwable $gdanskException) {
+        $result['gdansk'] = [
             'status' => 'error',
-            'message' => $cristalbusException->getMessage(),
+            'message' => $gdanskException->getMessage(),
         ];
     }
 

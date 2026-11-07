@@ -14,7 +14,7 @@ if (!isset($_SESSION['user_id'])) {
     exit;
 }
 
-const CRISTALBUS_HISTORY_LIMIT = 50;
+const GDANSK_HISTORY_LIMIT = 50;
 
 function ensureVehicleNotesTable(PDO $connection): void
 {
@@ -60,16 +60,16 @@ function fetchVehicleNotes(PDO $connection, string $vehicleCode): array
 
 try {
     $connection = databaseConnection();
-    ensureCristalbusHistoryTable($connection);
+    ensureGdanskServicesHistoryTable($connection);
     ensureVehicleNotesTable($connection);
     $vehicleRows = $connection->query(
-        'SELECT vehicle_code FROM ztm_pojazdy WHERE transportation_type = \'Autobus\''
+        'SELECT vehicle_code FROM ztm_pojazdy WHERE transportation_type IN (\'Autobus\', \'Tramwaj\')'
     )->fetchAll(PDO::FETCH_COLUMN);
     $vehicleCodes = array_fill_keys(array_map('strval', $vehicleRows), true);
 
     if (($_GET['action'] ?? '') === 'sync') {
         session_write_close();
-        echo json_encode(syncCristalbusServices($connection), JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
+        echo json_encode(syncGdanskGeneratedServices($connection), JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
         exit;
     }
 
@@ -79,7 +79,7 @@ try {
     }
 
     if (!isset($vehicleCodes[$vehicleCode])) {
-        throw new InvalidArgumentException('Pojazd nie istnieje w lokalnej bazie autobusów.');
+        throw new InvalidArgumentException('Pojazd nie istnieje w lokalnej bazie.');
     }
 
     if (($_GET['action'] ?? '') === 'notes') {
@@ -147,10 +147,10 @@ try {
 
     $historyQuery = $connection->prepare(
         'SELECT service_date AS date, service, from_time AS `from`, to_time AS `to`
-         FROM cristalbus_sluzby
+         FROM gdansk_sluzby
          WHERE vehicle_code = :vehicle_code
          ORDER BY service_date DESC, from_time DESC
-         LIMIT ' . CRISTALBUS_HISTORY_LIMIT
+         LIMIT ' . GDANSK_HISTORY_LIMIT
     );
     $historyQuery->execute(['vehicle_code' => $vehicleCode]);
 

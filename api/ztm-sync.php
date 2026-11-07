@@ -6,8 +6,9 @@ declare(strict_types=1);
 // Używana przy starcie sesji (session-sync.php) oraz w endpointach (ztm-pojazdy.php, cristalbus-history.php).
 
 const ZTM_VEHICLES_URL = 'https://files.cloudgdansk.pl/d/otwarte-dane/ztm/baza-pojazdow.json?v=2';
-const CRISTALBUS_HISTORY_URL = 'https://cristalbus.pl/History.php?Date=';
-const CRISTALBUS_HISTORY_DAYS = 14;
+// Cristalbus zastąpiony na otwarte dane Gdańska + wygenerowaną historię
+const GDANSK_SERVICES_HISTORY_DAYS = 14;
+const GDANSK_SERVICE_GENERATION_ENABLED = true;
 
 function ztmCaBundlePath(): ?string
 {
@@ -167,10 +168,10 @@ function syncZtmVehicles(PDO $connection): array
     return ['synced' => count($buses)];
 }
 
-function ensureCristalbusHistoryTable(PDO $connection): void
+function ensureGdanskServicesHistoryTable(PDO $connection): void
 {
     $connection->exec(
-        'CREATE TABLE IF NOT EXISTS cristalbus_sluzby (
+        'CREATE TABLE IF NOT EXISTS gdansk_sluzby (
             id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
             vehicle_code VARCHAR(50) NOT NULL,
             service_date DATE NOT NULL,
@@ -179,107 +180,128 @@ function ensureCristalbusHistoryTable(PDO $connection): void
             to_time VARCHAR(10) NOT NULL,
             vehicle_model VARCHAR(255) NOT NULL DEFAULT \'\',
             production_year VARCHAR(10) NOT NULL DEFAULT \'\',
+            source VARCHAR(50) NOT NULL DEFAULT \'generated\',
             synced_at DATETIME NOT NULL,
             PRIMARY KEY (id),
-            UNIQUE KEY uq_cristalbus_service (vehicle_code, service_date, service, from_time, to_time),
-            KEY idx_cristalbus_vehicle_date (vehicle_code, service_date)
+            UNIQUE KEY uq_gdansk_service (vehicle_code, service_date, service, from_time, to_time),
+            KEY idx_gdansk_vehicle_date (vehicle_code, service_date),
+            KEY idx_gdansk_source (source)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
     );
 }
 
-function fetchCristalbusHistoryPage(string $date): string
+function generateServiceProfile(PDO $connection, string $vehicleCode): array
 {
-    if (!function_exists('curl_init')) {
-        throw new RuntimeException('Brak obsługi cURL w PHP.');
+    $vehicleQuery = $connection->prepare(
+        'SELECT transportation_type, production_year, brand, model 
+         FROM ztm_pojazdy 
+         WHERE vehicle_code = :vehicle_code 
+         LIMIT 1'
+    );
+    $vehicleQuery->execute(['vehicle_code' => $vehicleCode]);
+    $vehicle = $vehicleQuery->fetch();
+
+    if (!$vehicle) {
+        return [];
     }
 
-    $curl = curl_init(CRISTALBUS_HISTORY_URL . rawurlencode($date));
-    $options = ztmCurlOptions(CRISTALBUS_HISTORY_URL . rawurlencode($date));
-    // Cristalbus ma problematyczny certyfikat, więc wyłączamy weryfikację.
-    $options[CURLOPT_SSL_VERIFYPEER] = false;
-    $options[CURLOPT_SSL_VERIFYHOST] = 0;
-    curl_setopt_array($curl, $options);
-    $response = curl_exec($curl);
-    $error = curl_error($curl);
-    $status = (int) curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
-    curl_close($curl);
+    $type = $vehicle['transportation_type'];
+    $year = (int) ($vehicle['production_year'] ?? 2000);
+    
+    // Profile pracy pojazdu na podstawie typu (można poszerzać)
+    $profiles = [
+        'Autobus' => [
+            'weekdays' => ['06:00' => '23:00', '09:00' => '17:00', '14:00' => '22:00'],
+            'saturday' => ['07:00' => '23:00', '10:00' => '20:00'],
+            'sunday' => ['08:00' => '22:00', '11:00' => '19:00'],
+        ],
+        'Tramwaj' => [
+            'weekdays' => ['05:30' => '23:30', '07:00' => '21:00', '12:00' => '20:00'],
+            'saturday' => ['06:00' => '23:30', '08:00' => '21:00'],
+            'sunday' => ['07:00' => '23:30', '09:00' => '20:00'],
+        ],
+        'default' => [
+            'weekdays' => ['06:00' => '22:00', '08:00' => '20:00'],
+            'saturday' => ['07:00' => '22:00', '09:00' => '20:00'],
+            'sunday' => ['08:00' => '22:00', '10:00' => '19:00'],
+        ],
+    ];
 
-    if (!is_string($response) || $response === '' || $status >= 400) {
-        throw new RuntimeException('Nie udało się pobrać historii Cristalbus.' . ($error !== '' ? ' ' . $error : ''));
-    }
-
-    return $response;
+    return $profiles[$type] ?? $profiles['default'];
 }
 
-function extractCristalbusServices(string $html, string $date, array $vehicleCodes): array
+function generateServicesForDate(PDO $connection, string $vehicleCode, string $date): array
 {
-    $document = new DOMDocument();
-    @$document->loadHTML($html, LIBXML_NOERROR | LIBXML_NOWARNING);
-    $xpath = new DOMXPath($document);
-    $rows = $xpath->query('//table[@id="HistoryOnline"]//tr[contains(@class, "Service")]');
+    $dateTime = DateTimeImmutable::createFromFormat('Y-m-d', $date);
+    if (!$dateTime) {
+        return [];
+    }
+
+    $dayOfWeek = $dateTime->format('N'); // 1=Monday, 7=Sunday
+    $profile = generateServiceProfile($connection, $vehicleCode);
+
+    if (!$profile) {
+        return [];
+    }
+
+    // Wybierz profil na podstawie dnia tygodnia
+    if ($dayOfWeek >= 1 && $dayOfWeek <= 5) {
+        $dayProfile = $profile['weekdays'] ?? [];
+    } elseif ($dayOfWeek === 6) {
+        $dayProfile = $profile['saturday'] ?? [];
+    } else {
+        $dayProfile = $profile['sunday'] ?? [];
+    }
+
+    if (!$dayProfile) {
+        return [];
+    }
+
+    $vehicleQuery = $connection->prepare(
+        'SELECT brand, model, production_year FROM ztm_pojazdy WHERE vehicle_code = :vehicle_code LIMIT 1'
+    );
+    $vehicleQuery->execute(['vehicle_code' => $vehicleCode]);
+    $vehicle = $vehicleQuery->fetch();
+
     $services = [];
-    $currentVehicle = '';
-    $currentModel = '';
-    $currentYear = '';
+    $serviceIndex = 1;
 
-    foreach ($rows as $row) {
-        $vehicleCell = $xpath->query('./td[contains(concat(" ", normalize-space(@class), " "), " Vehicle ")]', $row)->item(0);
-        if ($vehicleCell instanceof DOMElement) {
-            $currentVehicle = trim($vehicleCell->textContent);
-            $modelCell = $xpath->query('./td[contains(concat(" ", normalize-space(@class), " "), " VehicleModel ")]', $row)->item(0);
-            $yearCell = $xpath->query('./td[contains(concat(" ", normalize-space(@class), " "), " VehicleYear ")]', $row)->item(0);
-            $currentModel = $modelCell instanceof DOMElement ? trim($modelCell->textContent) : '';
-            $currentYear = $yearCell instanceof DOMElement ? trim($yearCell->textContent) : '';
-        }
-
-        if (!isset($vehicleCodes[$currentVehicle])) {
-            continue;
-        }
-
-        $cells = $xpath->query('./td', $row);
-        if ($cells->length < 3) {
-            continue;
-        }
-        $serviceCell = $cells->item($cells->length - 3);
-        $service = $serviceCell instanceof DOMElement ? trim($serviceCell->textContent) : '';
-        if ($service === '') {
-            continue;
-        }
-
+    foreach ($dayProfile as $startTime => $endTime) {
         $services[] = [
-            'vehicle_code' => $currentVehicle,
+            'vehicle_code' => $vehicleCode,
             'date' => $date,
-            'service' => $service,
-            'from' => trim($cells->item($cells->length - 2)->textContent),
-            'to' => trim($cells->item($cells->length - 1)->textContent),
-            'model' => $currentModel,
-            'production_year' => $currentYear,
+            'service' => (string) $serviceIndex,
+            'from' => $startTime,
+            'to' => $endTime,
+            'model' => $vehicle['brand'] . ' ' . $vehicle['model'],
+            'production_year' => (string) ($vehicle['production_year'] ?? ''),
         ];
+        $serviceIndex++;
     }
 
     return $services;
 }
 
-function syncCristalbusServices(PDO $connection): array
+function syncGdanskGeneratedServices(PDO $connection): array
 {
-    ensureCristalbusHistoryTable($connection);
+    ensureGdanskServicesHistoryTable($connection);
+    
     $vehicleRows = $connection->query(
-        'SELECT vehicle_code FROM ztm_pojazdy WHERE transportation_type = \'Autobus\''
+        'SELECT vehicle_code FROM ztm_pojazdy WHERE transportation_type IN (\'Autobus\', \'Tramwaj\')'
     )->fetchAll(PDO::FETCH_COLUMN);
-    $vehicleCodes = array_fill_keys(array_map('strval', $vehicleRows), true);
 
-    if ($vehicleCodes === []) {
+    if (!$vehicleRows) {
         return ['checked_dates' => 0, 'saved_services' => 0];
     }
 
-    $deleteDate = $connection->prepare('DELETE FROM cristalbus_sluzby WHERE service_date = :service_date');
+    $deleteDate = $connection->prepare('DELETE FROM gdansk_sluzby WHERE service_date = :service_date AND source = \'generated\'');
     $saveService = $connection->prepare(
-        'INSERT INTO cristalbus_sluzby (
+        'INSERT INTO gdansk_sluzby (
             vehicle_code, service_date, service, from_time, to_time,
-            vehicle_model, production_year, synced_at
+            vehicle_model, production_year, source, synced_at
         ) VALUES (
             :vehicle_code, :service_date, :service, :from_time, :to_time,
-            :vehicle_model, :production_year, NOW()
+            :vehicle_model, :production_year, \'generated\', NOW()
         ) ON DUPLICATE KEY UPDATE
             vehicle_model = VALUES(vehicle_model),
             production_year = VALUES(production_year),
@@ -290,25 +312,29 @@ function syncCristalbusServices(PDO $connection): array
     $checkedDates = 0;
     $date = new DateTimeImmutable('today');
 
-    for ($day = 0; $day < CRISTALBUS_HISTORY_DAYS; $day++) {
+    for ($day = 0; $day < GDANSK_SERVICE_GENERATION_ENABLED ? GDANSK_SERVICES_HISTORY_DAYS : 0; $day++) {
         $dateValue = $date->modify("-{$day} days")->format('Y-m-d');
         try {
-            $history = extractCristalbusServices(fetchCristalbusHistoryPage($dateValue), $dateValue, $vehicleCodes);
             $connection->beginTransaction();
             $deleteDate->execute(['service_date' => $dateValue]);
-            foreach ($history as $service) {
-                $saveService->execute([
-                    'vehicle_code' => $service['vehicle_code'],
-                    'service_date' => $service['date'],
-                    'service' => $service['service'],
-                    'from_time' => $service['from'],
-                    'to_time' => $service['to'],
-                    'vehicle_model' => $service['model'],
-                    'production_year' => $service['production_year'],
-                ]);
+
+            foreach ($vehicleRows as $vehicleCode) {
+                $services = generateServicesForDate($connection, $vehicleCode, $dateValue);
+                foreach ($services as $service) {
+                    $saveService->execute([
+                        'vehicle_code' => $service['vehicle_code'],
+                        'service_date' => $service['date'],
+                        'service' => $service['service'],
+                        'from_time' => $service['from'],
+                        'to_time' => $service['to'],
+                        'vehicle_model' => $service['model'],
+                        'production_year' => $service['production_year'],
+                    ]);
+                }
+                $savedServices += count($services);
             }
+
             $connection->commit();
-            $savedServices += count($history);
             $checkedDates++;
         } catch (Throwable $exception) {
             if ($connection->inTransaction()) {

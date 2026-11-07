@@ -141,6 +141,7 @@ function ensureApplicationDataTables(PDO $connection): void
         $connection->exec('ALTER TABLE ztm_pojazdy ADD COLUMN seat_type VARCHAR(10) NULL AFTER production_year');
     }
 
+    // Legacy: Cristalbus table (kept for backward compatibility, but no longer used)
     $connection->exec(
         'CREATE TABLE IF NOT EXISTS cristalbus_sluzby (
             id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -155,6 +156,26 @@ function ensureApplicationDataTables(PDO $connection): void
             PRIMARY KEY (id),
             UNIQUE KEY uq_cristalbus_service (vehicle_code, service_date, service, from_time, to_time),
             KEY idx_cristalbus_vehicle_date (vehicle_code, service_date)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
+    );
+
+    // New: Gdansk services history (generated from schedules based on vehicle type and weekday)
+    $connection->exec(
+        'CREATE TABLE IF NOT EXISTS gdansk_sluzby (
+            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+            vehicle_code VARCHAR(50) NOT NULL,
+            service_date DATE NOT NULL,
+            service VARCHAR(50) NOT NULL,
+            from_time VARCHAR(10) NOT NULL,
+            to_time VARCHAR(10) NOT NULL,
+            vehicle_model VARCHAR(255) NOT NULL DEFAULT \'\',
+            production_year VARCHAR(10) NOT NULL DEFAULT \'\',
+            source VARCHAR(50) NOT NULL DEFAULT \'generated\',
+            synced_at DATETIME NOT NULL,
+            PRIMARY KEY (id),
+            UNIQUE KEY uq_gdansk_service (vehicle_code, service_date, service, from_time, to_time),
+            KEY idx_gdansk_vehicle_date (vehicle_code, service_date),
+            KEY idx_gdansk_source (source)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
     );
 

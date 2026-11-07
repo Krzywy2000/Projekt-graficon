@@ -65,7 +65,7 @@ try {
                 \'-\' AS miejsce_zakonczenia,
                 :carrier AS firma,
                 \'\' AS uwagi_grafikowe
-         FROM cristalbus_sluzby
+         FROM gdansk_sluzby
          WHERE service_date = :today AND vehicle_code = :vehicle_code
          ORDER BY from_time ASC'
     );
