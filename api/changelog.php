@@ -206,39 +206,75 @@ const CHANGELOG_HISTORY = [
 
 try {
     $connection = databaseConnection();
+    $userId = (int) $_SESSION['user_id'];
 
+    // ═══════════════════════════════════════════════════════════════════════════════
+    // GET: Pobierz historię changelogu dla użytkownika
+    // ═══════════════════════════════════════════════════════════════════════════════
     if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-        $statement = $connection->prepare('SELECT changelog_version_seen FROM users WHERE id = :id LIMIT 1');
-        $statement->execute(['id' => $_SESSION['user_id']]);
+        // Pobierz wersję changelogu którą użytkownik już obejrzał
+        $statement = $connection->prepare(
+            'SELECT changelog_version_seen FROM users WHERE id = :id LIMIT 1'
+        );
+        $statement->execute(['id' => $userId]);
         $seenVersion = $statement->fetchColumn();
+
+        // Filtruj historię: pokaż tylko wersje które użytkownik jeszcze nie widział
+        // - Jeśli $seenVersion === false: użytkownik nie istnieje (nie powinno się zdarzyć)
+        // - Jeśli $seenVersion === null: użytkownik nigdy nie widział changelogu
+        // - Jeśli $seenVersion === '': pusta wartość = nigdy nie widział
+        // - Jeśli (float) $entry['version'] > (float) $seenVersion: nowsza wersja
         $unseenHistory = array_values(array_filter(
             CHANGELOG_HISTORY,
             static fn (array $entry): bool => $entry['items'] !== []
-                && ($seenVersion === false
-                    || $seenVersion === null
-                    || (float) $entry['version'] > (float) $seenVersion)
+                && ($seenVersion === false      // Użytkownik nie istnieje
+                    || $seenVersion === null    // Nigdy nie widział
+                    || $seenVersion === ''      // Pusta wartość w bazie
+                    || (float) $entry['version'] > (float) $seenVersion)  // Nowsza wersja
         ));
 
         echo json_encode([
             'version' => CURRENT_APP_VERSION,
-            'seen' => $seenVersion === CURRENT_APP_VERSION,
+            'seen' => $seenVersion === CURRENT_APP_VERSION,  // Czy zobaczył bieżącą wersję?
             'history' => $unseenHistory,
         ], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
         exit;
     }
 
+    // ═══════════════════════════════════════════════════════════════════════════════
+    // POST: Oznacz że użytkownik obejrzał changelog bieżącej wersji
+    // ═══════════════════════════════════════════════════════════════════════════════
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
         http_response_code(405);
         echo json_encode(['message' => 'Niedozwolona metoda.'], JSON_UNESCAPED_UNICODE);
         exit;
     }
 
-    $statement = $connection->prepare('UPDATE users SET changelog_version_seen = :version WHERE id = :id');
-    $statement->execute(['version' => CURRENT_APP_VERSION, 'id' => $_SESSION['user_id']]);
+    // Aktualizuj changelog_version_seen na bieżącą wersję
+    $statement = $connection->prepare(
+        'UPDATE users SET changelog_version_seen = :version WHERE id = :id'
+    );
+    $result = $statement->execute([
+        'version' => CURRENT_APP_VERSION,
+        'id' => $userId,
+    ]);
+
+    // Sprawdź czy update się powiódł
+    if (!$result || $statement->rowCount() === 0) {
+        http_response_code(400);
+        echo json_encode(
+            ['message' => 'Nie udało się oznaczyć changelogu jako obejrzanego.'],
+            JSON_UNESCAPED_UNICODE
+        );
+        exit;
+    }
 
     echo json_encode(['ok' => true], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
     exit;
 } catch (Throwable $exception) {
     http_response_code(500);
-    echo json_encode(['message' => 'Nie udało się obsłużyć changelogu.'], JSON_UNESCAPED_UNICODE);
+    echo json_encode(
+        ['message' => 'Nie udało się obsłużyć changelogu: ' . $exception->getMessage()],
+        JSON_UNESCAPED_UNICODE
+    );
 }

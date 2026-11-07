@@ -80,8 +80,10 @@ function ensureUserAuthColumns(PDO $connection): void
         $connection->exec("ALTER TABLE users ADD COLUMN gait_remember_credentials VARCHAR(3) NOT NULL DEFAULT 'yes'");
     }
 
+    // Kolumna do śledzenia jaką wersję changelogu użytkownik już obejrzał
+    // NULL = nigdy nie widział, '1.2' = widział wersję 1.2
     if (!in_array('changelog_version_seen', $columns, true)) {
-        $connection->exec('ALTER TABLE users ADD COLUMN changelog_version_seen VARCHAR(20) NULL');
+        $connection->exec('ALTER TABLE users ADD COLUMN changelog_version_seen VARCHAR(20) NULL DEFAULT NULL');
     }
 
     if (!in_array('default_vehicle_code', $columns, true)) {

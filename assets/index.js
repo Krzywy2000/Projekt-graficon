@@ -343,10 +343,12 @@ if ((syncParams.has('gait_services') || syncParams.has('gait_sync') || syncParam
 fetch(`api/changelog.php?timestamp=${Date.now()}`)
     .then((response) => (response.ok ? response.json() : null))
     .then((changelog) => {
+        // Jeśli nie ma danych, użytkownik już widział tę wersję, lub brak wpisów - nie pokazuj popup
         if (!changelog || changelog.seen || changelog.history.length === 0) {
             return;
         }
 
+        // Buduj zawartość popupu z historią changelogu
         const modalBody = document.getElementById('changelog-modal-body');
         changelog.history.forEach((entry, index) => {
             const section = document.createElement('div');
@@ -354,11 +356,13 @@ fetch(`api/changelog.php?timestamp=${Date.now()}`)
                 section.className = 'mt-3 pt-3 border-top border-secondary';
             }
 
+            // Nagłówek z wersją i datą
             const heading = document.createElement('h3');
             heading.className = 'h6';
             heading.textContent = `Wersja ${entry.version} (${entry.date})`;
             section.appendChild(heading);
 
+            // Lista zmian
             const list = document.createElement('ul');
             list.className = 'mb-0 ps-3';
             entry.items.forEach((item) => {
@@ -371,11 +375,14 @@ fetch(`api/changelog.php?timestamp=${Date.now()}`)
             modalBody.appendChild(section);
         });
 
+        // Pokaż modal i zarejestruj callback do oznaczenia changelogu jako obejrzanego
         const changelogModalElement = document.getElementById('changelog-modal');
         const changelogModal = new bootstrap.Modal(changelogModalElement);
         const markAsSeen = () => {
+            // POST do api/changelog.php aby oznaczyć że użytkownik obejrzał tę wersję
             fetch('api/changelog.php', { method: 'POST' }).catch(() => {});
         };
+        // Callback uruchomi się gdy użytkownik zamknie modal
         changelogModalElement.addEventListener('hidden.bs.modal', markAsSeen, { once: true });
         changelogModal.show();
     })
