@@ -1,0 +1,236 @@
+╔════════════════════════════════════════════════════════════════════════════╗
+║            INSTRUKCJA WDRAŻANIA GRAFICON V1.2 - PRODUKCJA                ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+🎉 ŚWIETNA WIADOMOŚĆ!
+
+Produkcja ma już v1.2 schemat bazy danych.
+Wystarczy zaktualizować kod aplikacji.
+
+════════════════════════════════════════════════════════════════════════════
+                        INSTRUKCJA WDRAŻANIA v1.2
+════════════════════════════════════════════════════════════════════════════
+
+KROK 1: PRZYGOTOWANIE (5 minut)
+──────────────────────────────────────────────────────────────────────────
+
+1.1 Pobierz archiwum v1.2
+    📦 Projekt-graficon-1.2.zip (622 KB)
+    Zawiera: Kompletny kod aplikacji v1.2
+
+1.2 Zrób backup aplikacji (opcjonalnie)
+    Na serwer produkcyjnym:
+    $ cp -r /var/www/graficon /var/www/graficon-v1.1-backup
+
+1.3 Zrób backup bazy danych (obowiązkowy!)
+    $ mysqldump -u root -p graficon > /backup/graficon-v1.1-backup.sql
+    (Zostaniesz poproszony o hasło)
+
+
+KROK 2: WDRAŻANIE KODU (10 minut)
+──────────────────────────────────────────────────────────────────────────
+
+Metoda A - Ekstrakcja archiwum na serwer:
+
+    $ cd /var/www/html
+    $ unzip Projekt-graficon-1.2.zip
+    $ cd Projekt-graficon
+    
+    Jeśli masz stary katalog:
+    $ rm -rf /var/www/html/aplikacja
+    $ mv /var/www/html/Projekt-graficon /var/www/html/aplikacja
+
+Metoda B - FTP/SFTP:
+
+    1. Ekstruj Projekt-graficon-1.2.zip na komputerze
+    2. Zaloguj się na serwer przez FTP/SFTP
+    3. Usuń stare pliki z katalogu aplikacji
+    4. Wgraj pliki z nowego archiwum
+    5. Ustaw uprawnienia (patrz poniżej)
+
+
+KROK 3: UPRAWNIENIA DOSTĘPU
+──────────────────────────────────────────────────────────────────────────
+
+Na serwer produkcyjnym:
+
+    $ sudo chown -R www-data:www-data /var/www/html/aplikacja
+    $ sudo chmod -R 755 /var/www/html/aplikacja
+    $ sudo chmod -R 775 /var/www/html/aplikacja/api  (jeśli są cache)
+
+
+KROK 4: WERYFIKACJA
+──────────────────────────────────────────────────────────────────────────
+
+4.1 Test dostępu do strony:
+    Otwórz w przeglądarce: http://twoj-domen.pl/aplikacja/
+    Powinna pojawić się strona logowania
+
+4.2 Zaloguj się:
+    Użyj swoje konta testowego
+    
+4.3 Sprawdź wersję:
+    - Footer strony powinien pokazywać "Wersja 1.2"
+    - Popup changelogu powinien pojawić się z wersją 1.2
+    - Nowe funkcje powinny być dostępne
+
+4.4 Sprawdzenie funkcji ZTM:
+    - Ustaw miasto w ustawieniach (Gdańsk lub Poznań)
+    - Na stronie głównej powinna pojawić się sekcja "Komunikaty ZTM"
+    - Kolumna "Czas pracy" powinna być widoczna w tabelach
+
+
+KROK 5: ROLLBACK (JEŚLI COŚ POSZŁO ŹLE)
+──────────────────────────────────────────────────────────────────────────
+
+5.1 Przywróć kod:
+    $ rm -rf /var/www/html/aplikacja
+    $ cp -r /var/www/html/aplikacja-v1.1-backup /var/www/html/aplikacja
+
+5.2 Przywróć bazę (jeśli była zmiana):
+    $ mysql -u root -p graficon < /backup/graficon-v1.1-backup.sql
+
+5.3 Odśwież stronę
+
+
+════════════════════════════════════════════════════════════════════════════
+                        LISTA KONTROLNA WDRAŻANIA
+════════════════════════════════════════════════════════════════════════════
+
+PRZED WDRAŻANIEM:
+  ☐ Backup aplikacji zrobiony
+  ☐ Backup bazy danych zrobiony
+  ☐ Archiwum v1.2 pobrane
+  ☐ Sprawdzono uprawnienia na serwerze
+
+PODCZAS WDRAŻANIA:
+  ☐ Pliki ekstrahowane
+  ☐ Uprawnienia ustawione (755/775)
+  ☐ Konfiguracja bazy OK
+  ☐ Serwer Apache/Nginx uruchomiony
+
+PO WDRAŻANIU:
+  ☐ Strona logowania dostępna
+  ☐ Zalogowanie działa
+  ☐ Wersja 1.2 wyświetla się
+  ☐ Changelog popup pojawia się
+  ☐ ZTM komunikaty wyświetlają się
+  ☐ Czas pracy jest widoczny
+  ☐ Inne funkcje działają
+
+
+════════════════════════════════════════════════════════════════════════════
+                        FAQ - PROBLEMY I ROZWIĄZANIA
+════════════════════════════════════════════════════════════════════════════
+
+P: Strona wyświetla błąd 404
+O: Sprawdź ścieżkę do katalogu aplikacji w URL
+
+P: Błąd: "Cannot write to config file"
+O: Sprawdź uprawnienia: chmod -R 775 /var/www/html/aplikacja
+
+P: Baza danych się nie łączy
+O: Sprawdź dane logowania w api/config.php
+   Upewnij się że baza "graficon" istnieje
+
+P: Popup changelogu nie pojawia się
+O: To normalne przy pierwszym logowaniu
+   Może się pojawić dopiero po odświeżeniu strony
+
+P: Wersja ciągle pokazuje 1.1
+O: Wyczyść cache przeglądarki (Ctrl+Shift+Del)
+   Czekaj chwilę aż cache serwera się odświeży
+
+
+════════════════════════════════════════════════════════════════════════════
+                            WSPARCIE TECHNICZNE
+════════════════════════════════════════════════════════════════════════════
+
+W razie problemów:
+  1. Sprawdź logi błędów:
+     $ tail -100 /var/log/apache2/error.log
+     lub
+     $ tail -100 /var/log/nginx/error.log
+
+  2. Przejrzyj INSTALLATION_1.2.md (zawarty w archiwum)
+
+  3. Sprawdź RELEASE_1.2.md (changelog z nowymi funkcjami)
+
+  4. Skontaktuj się: wiktorwiese2000@gmail.com
+
+
+════════════════════════════════════════════════════════════════════════════
+                        DALSZE KROKI (OPCJONALNIE)
+════════════════════════════════════════════════════════════════════════════
+
+Po wdrażaniu możesz:
+
+1. Skonfigurować synchronizację ZTM:
+   - Ustaw miasta w ustawieniach
+   - Sprawdź czy komunikaty się ładują
+
+2. Wgrać zdjęcia pojazdów (nowa funkcja):
+   - Baza pojazdów → kliknij pojazd
+   - Dodaj zdjęcie
+
+3. Dodać zatrudnienie (nowa funkcja):
+   - Ustawienia → Zatrudnienie
+   - Dodaj firmy i umowy
+
+4. Tworzyć projekty grafiku (nowa funkcja):
+   - Projekt grafiku
+   - Planuj służby na następny miesiąc
+
+
+════════════════════════════════════════════════════════════════════════════
+                        PODSUMOWANIE ZMIAN V1.2
+════════════════════════════════════════════════════════════════════════════
+
+✨ NOWE FUNKCJE:
+
+1. Komunikaty ZTM wielomiasto (Gdańsk + Poznań)
+   - RSS feed ZTM Gdańsk
+   - Web scraping ZTM Poznań
+   - Znaczniki kolorów (czerwony/niebieski)
+
+2. Czas pracy we wszystkich widokach
+   - Strona główna
+   - Grafik
+   - PDF
+
+3. Baza pojazdów - nowy design
+   - Karty zamiast tabeli
+   - Zdjęcia pojazdów
+   - Responsywny grid
+
+4. Projekt grafiku
+   - Planowanie na następny miesiąc
+   - Ostrzeżenia o konfliktach
+
+5. Wielokrotne zatrudnienie
+   - Mehrere Firmen
+   - Różne umowy
+   - Stawki wynagrodzeń
+
+6. Historia pojazdów (Gdańsk Open Data)
+   - Wygenerowana z profili
+   - 14 dni historii
+   - Niezawodna
+
+7. GAiT Crypto Module
+   - Szyfrowanie haseł
+   - Obsługa wielu kluczy
+   - Bezpieczeństwo
+
+
+════════════════════════════════════════════════════════════════════════════
+                        🚀 GOTOWY?
+════════════════════════════════════════════════════════════════════════════
+
+1. Pobierz Projekt-graficon-1.2.zip
+2. Zrób backupy (KOD + BAZA)
+3. Wdróż kod
+4. Sprawdź czy wszystko działa
+5. Powiadom użytkowników o aktualizacji
+
+GOTOWE! 🎉
