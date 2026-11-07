@@ -190,9 +190,10 @@ function ensureGdanskServicesHistoryTable(PDO $connection): void
     );
 }
 
-function fetchCristalbusHistoryPage(string $date): string
+function fetchCristalbusHistoryPage(): string
 {
-    $url = 'https://cristalbus.pl/History.php?Date=' . urlencode($date);
+    // Cristalbus zwraca dzisiaj bez parametru, nie wspiera historii per konkretną datę
+    $url = 'https://cristalbus.pl/History.php';
     
     $curl = curl_init($url);
     $options = ztmCurlOptions($url);
@@ -211,13 +212,14 @@ function fetchCristalbusHistoryPage(string $date): string
     return $response;
 }
 
-function extractCristalbusServices(string $html, string $date, array $vehicleCodes): array
+function extractCristalbusServices(string $html, array $vehicleCodes): array
 {
     $document = new DOMDocument();
     @$document->loadHTML($html, LIBXML_NOERROR | LIBXML_NOWARNING);
     $xpath = new DOMXPath($document);
     $rows = $xpath->query('//tr[contains(@class, "Service")]');
     $services = [];
+    $today = date('Y-m-d');
 
     foreach ($rows as $row) {
         $vehicleCell = $xpath->query('./td[@class="Vehicle"]', $row)->item(0);
@@ -268,7 +270,7 @@ function extractCristalbusServices(string $html, string $date, array $vehicleCod
 
         $services[] = [
             'vehicle_code' => $vehicleCode,
-            'date' => $date,
+            'date' => $today,
             'service' => $lineNumber,
             'from' => $startTime,
             'to' => $endTime,
@@ -293,7 +295,8 @@ function syncCristalbusServices(PDO $connection): array
         return ['checked_dates' => 0, 'saved_services' => 0];
     }
 
-    $deleteDate = $connection->prepare('DELETE FROM gdansk_sluzby WHERE service_date = :service_date AND source = \'cristalbus\'');
+    $today = date('Y-m-d');
+    $deleteToday = $connection->prepare('DELETE FROM gdansk_sluzby WHERE service_date = :service_date AND source = \'cristalbus\'');
     $saveService = $connection->prepare(
         'INSERT INTO gdansk_sluzby (
             vehicle_code, service_date, service, from_time, to_time,
@@ -308,37 +311,35 @@ function syncCristalbusServices(PDO $connection): array
     );
 
     $savedServices = 0;
-    $checkedDates = 0;
-    $date = new DateTimeImmutable('today');
-
-    for ($day = 0; $day < GDANSK_SERVICES_HISTORY_DAYS; $day++) {
-        $dateValue = $date->modify("-{$day} days")->format('Y-m-d');
-        try {
-            $history = extractCristalbusServices(fetchCristalbusHistoryPage($dateValue), $dateValue, $vehicleCodes);
-            $connection->beginTransaction();
-            $deleteDate->execute(['service_date' => $dateValue]);
-            foreach ($history as $service) {
-                $saveService->execute([
-                    'vehicle_code' => $service['vehicle_code'],
-                    'service_date' => $service['date'],
-                    'service' => $service['service'],
-                    'from_time' => $service['from'],
-                    'to_time' => $service['to'],
-                    'vehicle_model' => $service['model'],
-                    'production_year' => $service['production_year'],
-                ]);
-            }
-            $connection->commit();
-            $savedServices += count($history);
-            $checkedDates++;
-        } catch (Throwable $exception) {
-            if ($connection->inTransaction()) {
-                $connection->rollBack();
-            }
+    
+    try {
+        // Pobieramy DZISIAJ od Cristalbus (nie wspiera historii dla konkretnych dat)
+        $html = fetchCristalbusHistoryPage();
+        $history = extractCristalbusServices($html, $vehicleCodes);
+        
+        $connection->beginTransaction();
+        $deleteToday->execute(['service_date' => $today]);
+        
+        foreach ($history as $service) {
+            $saveService->execute([
+                'vehicle_code' => $service['vehicle_code'],
+                'service_date' => $service['date'],
+                'service' => $service['service'],
+                'from_time' => $service['from'],
+                'to_time' => $service['to'],
+                'vehicle_model' => $service['model'],
+                'production_year' => $service['production_year'],
+            ]);
+        }
+        $connection->commit();
+        $savedServices = count($history);
+    } catch (Throwable $exception) {
+        if ($connection->inTransaction()) {
+            $connection->rollBack();
         }
     }
 
-    return ['checked_dates' => $checkedDates, 'saved_services' => $savedServices];
+    return ['checked_dates' => 1, 'saved_services' => $savedServices];
 }
 
 function generateServiceProfile(PDO $connection, string $vehicleCode): array

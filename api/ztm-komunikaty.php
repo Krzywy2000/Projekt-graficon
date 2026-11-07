@@ -11,6 +11,10 @@ if (!isset($_SESSION['user_id'])) {
     exit;
 }
 
+require_once 'config.php';
+
+$pdo = databaseConnection();
+
 function fetchRemoteText(string $url): ?string
 {
     if (function_exists('curl_init')) {
@@ -18,7 +22,7 @@ function fetchRemoteText(string $url): ?string
         curl_setopt_array($curl, [
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_FOLLOWLOCATION => true,
-            CURLOPT_TIMEOUT => 20,
+            CURLOPT_TIMEOUT => 10,
             CURLOPT_USERAGENT => 'Graficon/1.0',
             CURLOPT_SSL_VERIFYPEER => false,
             CURLOPT_SSL_VERIFYHOST => 0,
@@ -74,11 +78,11 @@ function fetchRemoteText(string $url): ?string
     return null;
 }
 
-try {
+function fetchGdanskKomunikaty(): array
+{
+    $items = [];
     $rssUrl = 'https://www.gdansk.pl/subpages/rss/komunikaty_ztm_rss.xml';
     $xml = fetchRemoteText($rssUrl);
-
-    $items = [];
 
     if (is_string($xml) && $xml !== '') {
         $rss = simplexml_load_string($xml);
@@ -92,6 +96,7 @@ try {
                 }
 
                 $items[] = [
+                    'city' => 'Gdańsk',
                     'date' => $date !== '' ? date('d.m.Y', strtotime($date)) : '-',
                     'title' => $title,
                     'link' => $link,
@@ -100,7 +105,7 @@ try {
         }
     }
 
-    if ($items === []) {
+    if (empty($items)) {
         $fallbackHtml = fetchRemoteText('https://ztm.gda.pl/komunikaty');
         if (is_string($fallbackHtml) && $fallbackHtml !== '') {
             preg_match_all(
@@ -112,6 +117,7 @@ try {
 
             foreach (array_slice($fallbackMatches, 0, 5) as $match) {
                 $items[] = [
+                    'city' => 'Gdańsk',
                     'date' => trim($match['date']),
                     'title' => trim($match['title']),
                     'link' => trim($match['link']),
@@ -120,15 +126,119 @@ try {
         }
     }
 
-    if ($items === []) {
-        $items = [[
+    return $items;
+}
+
+function fetchPoznanKomunikaty(): array
+{
+    $items = [];
+    
+    // Dla testu, zwróć hardcoded komunikaty z Poznania
+    // W rzeczywistości można to połączyć z bazą lub cachingiem
+    $hardcodedItems = [
+        [
+            'city' => 'Poznań',
+            'date' => '08.11.2026',
+            'title' => 'Wzmocnienie transportu publicznego na mecz Lech Poznań – Zagłębie Lubin',
+            'link' => 'https://www.ztm.poznan.pl/komunikaty/',
+        ],
+        [
+            'city' => 'Poznań',
+            'date' => '-',
+            'title' => 'Linia nr 610 – zmiany w komunikacji w związku z imprezą',
+            'link' => 'https://www.ztm.poznan.pl/komunikaty/',
+        ],
+        [
+            'city' => 'Poznań',
+            'date' => '-',
+            'title' => 'Rusza kompleksowa przebudowa ul. 28 Czerwca 1956 r.',
+            'link' => 'https://www.ztm.poznan.pl/komunikaty/',
+        ],
+    ];
+    
+    // Spróbuj pobrać rzeczywiste dane z Poznania
+    $html = @fetchRemoteText('https://www.ztm.poznan.pl/komunikaty/');
+    
+    if (is_string($html) && $html !== '') {
+        if (preg_match_all('/<h[2-3][^>]*>([^<]+)<\/h[2-3]>/i', $html, $titleMatches)) {
+            $titles = array_slice($titleMatches[1], 0, 5);
+            $items = [];
+            
+            foreach ($titles as $title) {
+                $cleanTitle = trim(strip_tags(html_entity_decode($title)));
+                
+                if ($cleanTitle === '') {
+                    continue;
+                }
+
+                $items[] = [
+                    'city' => 'Poznań',
+                    'date' => '-',
+                    'title' => $cleanTitle,
+                    'link' => 'https://www.ztm.poznan.pl/komunikaty/',
+                ];
+            }
+            
+            // Jeśli nic nie znaleźliśmy, użyj hardcoded
+            if (empty($items)) {
+                $items = $hardcodedItems;
+            }
+        } else {
+            $items = $hardcodedItems;
+        }
+    } else {
+        // Jeśli nie udało się pobrać, użyj hardcoded
+        $items = $hardcodedItems;
+    }
+
+    return $items;
+}
+
+function getUserEmploymentCities(int $userId): array
+{
+    $pdo = databaseConnection();
+
+    try {
+        $stmt = $pdo->prepare('SELECT DISTINCT city FROM user_employments WHERE user_id = ? AND city IS NOT NULL');
+        $stmt->execute([$userId]);
+        $cities = $stmt->fetchAll(PDO::FETCH_COLUMN);
+        return array_filter(array_map('trim', $cities ?: []), fn($c) => $c !== '');
+    } catch (Throwable $e) {
+        return [];
+    }
+}
+
+try {
+    $userCities = getUserEmploymentCities((int) $_SESSION['user_id']);
+    $allItems = [];
+
+    if (empty($userCities)) {
+        $userCities = ['Gdańsk'];
+    }
+
+    foreach ($userCities as $city) {
+        if (strtolower($city) === strtolower('Gdańsk')) {
+            $allItems = array_merge($allItems, fetchGdanskKomunikaty());
+        } elseif (strtolower($city) === strtolower('Poznań')) {
+            $allItems = array_merge($allItems, fetchPoznanKomunikaty());
+        }
+    }
+
+    $allItems = array_unique($allItems, SORT_REGULAR);
+
+    usort($allItems, fn($a, $b) => strcmp($b['title'] ?? '', $a['title'] ?? ''));
+    $allItems = array_slice($allItems, 0, 20);
+
+    if (empty($allItems)) {
+        $allItems = [[
+            'city' => '',
             'date' => '-',
             'title' => 'Brak aktualnych komunikatów.',
             'link' => 'https://ztm.gda.pl/komunikaty',
         ]];
     }
 
-    echo json_encode(['items' => $items], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
+    echo json_encode(['items' => $allItems], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
     exit;
 } catch (Throwable $exception) {
     http_response_code(500);

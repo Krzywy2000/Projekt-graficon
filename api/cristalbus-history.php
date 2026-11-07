@@ -146,10 +146,11 @@ try {
     }
 
     $historyQuery = $connection->prepare(
-        'SELECT service_date AS date, service, from_time AS `from`, to_time AS `to`
+        'SELECT service_date AS date, service, from_time AS `from`, to_time AS `to`, source
          FROM gdansk_sluzby
          WHERE vehicle_code = :vehicle_code
-         ORDER BY service_date DESC, from_time DESC
+         ORDER BY CASE WHEN source = \'cristalbus\' THEN 0 ELSE 1 END,
+                  service_date DESC, from_time DESC
          LIMIT ' . GDANSK_HISTORY_LIMIT
     );
     $historyQuery->execute(['vehicle_code' => $vehicleCode]);

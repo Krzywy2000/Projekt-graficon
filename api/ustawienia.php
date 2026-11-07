@@ -55,7 +55,7 @@ try {
         }
 
         $employments = $connection->prepare(
-            'SELECT id, company, contract_type, employment_rate, employment_pay_rate
+            'SELECT id, company, city, contract_type, employment_rate, employment_pay_rate
              FROM user_employments
              WHERE user_id = :user_id
              ORDER BY company'
@@ -182,14 +182,15 @@ try {
     $connection->prepare('DELETE FROM user_employments WHERE user_id = :user_id')
         ->execute(['user_id' => $_SESSION['user_id']]);
     $employmentInsert = $connection->prepare(
-        'INSERT INTO user_employments (user_id, company, contract_type, employment_rate, employment_pay_rate)
-         VALUES (:user_id, :company, :contract_type, :employment_rate, :employment_pay_rate)'
+        'INSERT INTO user_employments (user_id, company, city, contract_type, employment_rate, employment_pay_rate)
+         VALUES (:user_id, :company, :city, :contract_type, :employment_rate, :employment_pay_rate)'
     );
     foreach ($_POST['employment_company'] ?? [] as $index => $company) {
         $company = trim((string) $company);
+        $city = trim((string) ($_POST['employment_city'][$index] ?? ''));
         $contractType = trim((string) ($_POST['employment_contract_type'][$index] ?? ''));
         $employmentRate = trim((string) ($_POST['employment_rate'][$index] ?? ''));
-        if ($company === '' || !in_array($contractType, ['umowa_zlecenie', 'umowa_o_prace'], true)) {
+        if ($company === '' || $city === '' || !in_array($contractType, ['umowa_zlecenie', 'umowa_o_prace'], true)) {
             continue;
         }
         if ($contractType === 'umowa_zlecenie') {
@@ -226,6 +227,7 @@ try {
         $employmentInsert->execute([
             'user_id' => $_SESSION['user_id'],
             'company' => $company,
+            'city' => $city,
             'contract_type' => $contractType,
             'employment_rate' => $employmentRate,
             'employment_pay_rate' => $employmentPayRates[$index] ?? null,
