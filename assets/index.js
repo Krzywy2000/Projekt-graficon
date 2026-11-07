@@ -912,8 +912,16 @@ const loadZtmAnnouncements = () => {
             wrapper.appendChild(textWrap);
 
             const badge = document.createElement('span');
-            badge.className = 'badge text-bg-warning text-dark';
             badge.textContent = item.city ? `ZTM ${item.city}` : 'ZTM';
+            
+            // Ustaw kolor badge'a w zależności od miasta
+            if (item.city && item.city.toLowerCase() === 'gdańsk') {
+                badge.className = 'badge text-bg-danger';
+            } else if (item.city && item.city.toLowerCase() === 'poznań') {
+                badge.className = 'badge text-bg-primary';
+            } else {
+                badge.className = 'badge text-bg-warning text-dark';
+            }
 
             wrapper.appendChild(badge);
             link.appendChild(wrapper);
