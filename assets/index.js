@@ -944,6 +944,43 @@ const loadZtmAnnouncements = () => {
             link.appendChild(wrapper);
             ztmAnnouncementsBody.appendChild(link);
         });
+
+        // Render ZTM links based on user's cities
+        const ztmLinksContainer = document.getElementById('ztm-links');
+        if (ztmLinksContainer) {
+            ztmLinksContainer.replaceChildren();
+            
+            const cities = data.cities || [];
+            const cityUrlMap = {
+                'gdańsk': 'https://ztm.gda.pl/',
+                'poznań': 'https://www.ztm.poznan.pl/',
+            };
+            
+            cities.forEach((city) => {
+                const cityLower = city.toLowerCase();
+                let url = null;
+                let displayName = city;
+                
+                // Obsługuj różne warianty miasta z encoding issues
+                if (cityLower.includes('gdan')) {
+                    url = cityUrlMap['gdańsk'];
+                    displayName = 'Gdańsk';
+                } else if (cityLower.includes('pozna')) {
+                    url = cityUrlMap['poznań'];
+                    displayName = 'Poznań';
+                }
+                
+                if (url) {
+                    const btn = document.createElement('a');
+                    btn.href = url;
+                    btn.target = '_blank';
+                    btn.rel = 'noopener noreferrer';
+                    btn.className = 'btn btn-outline-info btn-sm';
+                    btn.textContent = `Oficjalna strona ZTM ${displayName} →`;
+                    ztmLinksContainer.appendChild(btn);
+                }
+            });
+        }
     })
     .catch(() => {
         dataState.showPanelError(ztmAnnouncementsBody, 'Nie udało się pobrać komunikatów ZTM.', loadZtmAnnouncements);

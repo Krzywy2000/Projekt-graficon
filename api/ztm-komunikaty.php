@@ -234,6 +234,21 @@ function getUserEmploymentCities(int $userId): array
 
 try {
     $userCities = getUserEmploymentCities((int) $_SESSION['user_id']);
+    
+    // Normalize cities (remove duplicates with different encodings)
+    $normalizedCities = [];
+    foreach ($userCities as $city) {
+        $cityLower = mb_strtolower($city);
+        $isGdansk = strpos($cityLower, 'gdan') !== false || strpos($cityLower, 'gda') !== false;
+        $isPoznan = strpos($cityLower, 'pozna') !== false;
+        
+        if ($isGdansk && !in_array('Gdańsk', $normalizedCities)) {
+            $normalizedCities[] = 'Gdańsk';
+        } elseif ($isPoznan && !in_array('Poznań', $normalizedCities)) {
+            $normalizedCities[] = 'Poznań';
+        }
+    }
+    $userCities = $normalizedCities;
     $allItems = [];
 
     if (empty($userCities)) {
@@ -287,7 +302,7 @@ try {
         ]];
     }
 
-    echo json_encode(['items' => $allItems], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
+    echo json_encode(['items' => $allItems, 'cities' => $userCities], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
     exit;
 } catch (Throwable $exception) {
     http_response_code(500);
