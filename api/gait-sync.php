@@ -351,7 +351,7 @@ function parseGaitAnnouncementsHtml(string $html): array
     $document = new DOMDocument();
     @$document->loadHTML($html);
     $announcements = [];
-    $inAnnouncementsTable = false;
+    $headerMap = []; // Mapa indeksów kolumn
 
     foreach ($document->getElementsByTagName('tr') as $tableRow) {
         $values = [];
@@ -372,27 +372,43 @@ function parseGaitAnnouncementsHtml(string $html): array
             continue;
         }
 
-        $normalizedValues = array_map(
-            static fn (string $value): string => function_exists('mb_strtolower') ? mb_strtolower($value) : strtolower($value),
-            $values
-        );
-        if (count($values) >= 4
-            && $normalizedValues[0] === 'data'
-            && $normalizedValues[1] === 'nazwa polecenia') {
-            $inAnnouncementsTable = true;
+        // Jeśli jeszcze nie znaleźliśmy nagłówków, szukaj je
+        if (empty($headerMap)) {
+            $normalizedValues = array_map(
+                static fn (string $value): string => function_exists('mb_strtolower') ? mb_strtolower($value) : strtolower($value),
+                $values
+            );
+            
+            // Szukaj "data" i "nazwa polecenia" w nagłówkach niezależnie od pozycji
+            if (in_array('data', $normalizedValues, true) && 
+                (in_array('nazwa polecenia', $normalizedValues, true) || in_array('nazwa komunikatu', $normalizedValues, true))) {
+                // Zapisz indeksy kolumn
+                foreach ($normalizedValues as $idx => $val) {
+                    if ($val === 'data') {
+                        $headerMap['date'] = $idx;
+                    } elseif ($val === 'nazwa polecenia' || $val === 'nazwa komunikatu') {
+                        $headerMap['name'] = $idx;
+                    } elseif ($val === 'numer polecenia' || $val === 'numer komunikatu' || strpos($val, 'numer') !== false) {
+                        $headerMap['number'] = $idx;
+                    }
+                }
+                if (!isset($headerMap['number'])) {
+                    $headerMap['number'] = 2; // Domyślnie 3-ta kolumna
+                }
+            }
             continue;
         }
 
-        if (!$inAnnouncementsTable) {
+        // Sprawdzaj, czy mamy wystarczającą liczbę kolumn
+        $maxIdx = max($headerMap['date'] ?? 0, $headerMap['name'] ?? 0, $headerMap['number'] ?? 0);
+        if (count($values) <= $maxIdx) {
             continue;
         }
 
-        if (count($values) !== 4) {
-            $inAnnouncementsTable = false;
-            continue;
-        }
+        $dateValue = $values[$headerMap['date']] ?? '';
+        $name = $values[$headerMap['name']] ?? '';
+        $number = $values[$headerMap['number']] ?? '';
 
-        [$dateValue, $name, $number] = $values;
         $date = DateTime::createFromFormat('Y-m-d', $dateValue) ?: DateTime::createFromFormat('d.m.Y', $dateValue);
         if (!$date || $name === '') {
             continue;
