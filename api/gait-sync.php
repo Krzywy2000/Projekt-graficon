@@ -491,9 +491,17 @@ function ensureGaitAnnouncementsTable(PDO $connection): void
             numer_polecenia VARCHAR(150) NOT NULL,
             plik_url VARCHAR(500) NOT NULL,
             utworzono TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            UNIQUE KEY uniq_user_polecenie (id_pracownika, numer_polecenia)
+            INDEX idx_user_data (id_pracownika, data_polecenia),
+            INDEX idx_number (numer_polecenia)
         )'
     );
+
+    // Dla baz danych ze starą strukturą: spróbuj usunąć starą UNIQUE KEY
+    try {
+        $connection->exec('ALTER TABLE gait_komunikaty DROP INDEX uniq_user_polecenie');
+    } catch (PDOException $e) {
+        // Ignoruj błąd - index może nie istnieć
+    }
 
     $ensured = true;
 }
