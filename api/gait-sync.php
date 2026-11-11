@@ -509,10 +509,7 @@ function ensureGaitAnnouncementsTable(PDO $connection): void
 // Zapisuje nowe komunikaty GAiT, pomijając wpisy już zapisane przez dowolnego użytkownika.
 function syncGaitAnnouncements(PDO $connection, int $userId, array $announcements): int
 {
-    error_log('GAIT_ANNOUNCEMENTS: Syncing ' . count($announcements) . ' announcements for user ' . $userId);
-    
     if ($announcements === []) {
-        error_log('GAIT_ANNOUNCEMENTS: Empty array - skipping');
         return 0;
     }
 
@@ -543,7 +540,6 @@ function syncGaitAnnouncements(PDO $connection, int $userId, array $announcement
         ];
         $existsStatement->execute($parameters);
         if ($existsStatement->fetchColumn() !== false) {
-            error_log('GAIT_ANNOUNCEMENTS: Skipping duplicate: ' . $announcement['date'] . ' ' . $announcement['name']);
             continue;
         }
 
@@ -553,11 +549,9 @@ function syncGaitAnnouncements(PDO $connection, int $userId, array $announcement
         ]);
         if ($insertStatement->rowCount() > 0) {
             $added++;
-            error_log('GAIT_ANNOUNCEMENTS: Added new: ' . $announcement['date'] . ' ' . $announcement['name']);
         }
     }
 
-    error_log('GAIT_ANNOUNCEMENTS: Sync complete - added ' . $added . ' new announcements');
     return $added;
 }
 
