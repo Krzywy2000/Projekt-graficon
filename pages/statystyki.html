@@ -11,10 +11,10 @@
         <link rel="manifest" href="../manifest.webmanifest">
         <link rel="stylesheet" href="../assets/loading.css">
         <script src="../assets/loading.js"></script>
-        <meta name="theme-color" content="#202a35">
+        <meta name="theme-color" content="#111719">
         <link rel="stylesheet" href="../assets/theme.css">
     </head>
-    <body class="d-flex flex-column min-vh-100 bg-body-tertiary text-light">
+    <body class="app-shell d-flex flex-column min-vh-100 bg-body-tertiary text-light">
         <nav class="navbar navbar-expand-lg navbar-dark bg-dark" aria-label="Główna nawigacja">
             <div class="container">
                 <a class="navbar-brand" href="../index.html">
@@ -84,7 +84,7 @@
                     </div>
                 </div>
             </section>
-            <section class="card bg-body border-secondary shadow-sm mb-4" aria-labelledby="statistics-comparison-title">
+            <section id="statistics-comparison" class="card bg-body border-secondary shadow-sm mb-4" aria-labelledby="statistics-comparison-title">
                 <div class="card-body">
                     <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
                         <div>
@@ -282,7 +282,7 @@
         </main>
         <footer class="bg-dark text-white py-3">
             <div class="container">
-                <p class="text-white-50 small text-center mb-0">&copy; 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.2</p>
+                <p class="text-white-50 small text-center mb-0">&copy; 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.3</p>
             </div>
         </footer>
         <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js" integrity="sha384-Sse/HDqcypGpyTDpvZOJNnG0TT3feGQUkF9H+mnRvic+LjR+K1NhTt8f51KIQ3v3" crossorigin="anonymous"></script>
@@ -326,7 +326,7 @@
             monthInput.value = formatMonthInput(currentMonth);
             comparisonMonthInput.value = formatMonthInput(new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1, 1));
 
-            const companyChartColors = ['#a6d957', '#7f9bb8', '#eef1eb', '#5f8f3a', '#c9e99a', '#5d7488', '#d9dfd3', '#8fb94f', '#a9b8c6'];
+            const companyChartColors = ['#B6F23A', '#87939B', '#E9EEF0', '#D1F783', '#9FCA7A', '#5F6F75', '#FFFFFF', '#8CAA5A', '#AEB8BC'];
             const companyCharts = {};
 
             const formatCompanyHours = (seconds) => {
@@ -462,7 +462,7 @@
                         datasets: [{
                             data: companyHours.map((entry) => Math.round((entry.seconds / 3600) * 100) / 100),
                             backgroundColor: labels.map((label) => colorMap.get(label)),
-                            borderColor: '#2b3642',
+                            borderColor: '#182125',
                             borderWidth: 2,
                         }],
                     },
@@ -571,6 +571,9 @@
                     comparisonCell.textContent = formatter(comparisonValue);
                     const differenceCell = document.createElement('td');
                     differenceCell.textContent = differenceFormatter(currentValue - comparisonValue);
+                    currentCell.dataset.mobileLabel = document.getElementById('comparison-current-label').textContent;
+                    comparisonCell.dataset.mobileLabel = document.getElementById('comparison-previous-label').textContent;
+                    differenceCell.dataset.mobileLabel = 'Różnica';
                     row.append(labelCell, currentCell, comparisonCell, differenceCell);
                     comparisonBody.appendChild(row);
                 });
@@ -622,6 +625,7 @@
                             const countCell = document.createElement('td');
                             vehicleCell.textContent = entry.vehicle;
                             countCell.textContent = entry.service_count;
+                            countCell.dataset.mobileLabel = 'Liczba służb';
                             row.append(vehicleCell, countCell);
                             vehicleBody.appendChild(row);
                         });

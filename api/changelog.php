@@ -13,10 +13,29 @@ if (!isset($_SESSION['user_id'])) {
     exit;
 }
 
-const CURRENT_APP_VERSION = '1.2';
+const CURRENT_APP_VERSION = '1.3';
 
 // Historia zmian pokazywana w oknie pop-up po zalogowaniu (najnowsza wersja pierwsza).
 const CHANGELOG_HISTORY = [
+    [
+        'version' => '1.3',
+        'date' => '2026-12-06',
+        'items' => [
+            'Nowy wygląd aplikacji w motywie Graficon Graphite & Lime z czytelnymi kartami, sekcjami menu i stałym paskiem bocznym na desktopie.',
+            'Strona główna dostała kartę powitania z datą, dwa osobne panele trwającej i nadchodzącej służby oraz 7-dniowy widok najbliższych dni z czasami rozpoczęcia i zakończenia.',
+            'Najbliższe służby poniżej 4 godzin mają żółte wyróżnienie i zegar odliczający do rozpoczęcia; trwające służby są zielone i mają zegar do końca.',
+            'W Grafiku dodano widoki miesiąca, tygodnia i listy, panel szczegółów wybranego dnia oraz wyróżnienie aktualnego dnia.',
+            'Widok listy służb wyróżnia trwające i nadchodzące wpisy kolorami oraz odliczaniem czasu.',
+            'Zakończone służby przeniesiono do osobnej podstrony Historia służb z widokiem kafelkowym, filtrem miesiąca, wyszukiwaniem i paginacją.',
+            'Komunikaty GAiT i ZTM przeniesiono do osobnej podstrony Komunikaty, a komunikaty pozostały również widoczne na stronie głównej.',
+            'Menu zostało podzielone na sekcje Główne, Narzędzia, Informacje i Konto; dodano ikony Font Awesome oraz mobilne rozwijanie menu.',
+            'PDF grafiku jest generowany dla miesiąca aktualnie widocznego w kalendarzu, mieści się na jednej stronie A4 i zawiera tabelę służb, dni wolne oraz statystyki miesiąca.',
+            'Naprawiono odczyt grafiku oraz dane użytkownika po zmianie schematu bazy i dodano automatyczne uzupełnienie brakującej kolumny zatrudnienia city.',
+            'Wersja mobilna dostała dolną nawigację z panelem Więcej wysuwanym od dołu, logo-only header oraz uproszczoną stopkę z informacją o wersji.',
+            'Mobilny kalendarz, formularze, baza pojazdów i komunikaty zostały dostosowane do szerokości 320–430 px, z większymi obszarami dotykowymi i usuniętym poziomym wychodzeniem treści poza ekran.',
+            'Statystyki na telefonie pokazują porównanie miesięcy, dane firm i przewidywane kwoty jako czytelne karty zamiast ściskanych wielokolumnowych tabel.',
+        ],
+    ],
     [
         'version' => '1.2',
         'date' => '2026-11-07',

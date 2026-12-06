@@ -12,6 +12,358 @@
         <link rel="stylesheet" href="../assets/loading.css">
         <script src="../assets/loading.js"></script>
         <style>
+            .schedule-page-header {
+                display: flex;
+                align-items: flex-end;
+                justify-content: space-between;
+                gap: 1rem;
+            }
+
+            .schedule-page-eyebrow {
+                display: block;
+                margin-bottom: 0.25rem;
+                color: var(--graficon-green);
+                font-size: 0.68rem;
+                font-weight: 800;
+                letter-spacing: 0.12em;
+            }
+
+            .schedule-page-actions {
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+            }
+
+            .calendar-toolbar {
+                min-height: 44px;
+            }
+
+            .calendar-view-tab {
+                color: var(--graficon-muted);
+                border: 0;
+                background: transparent;
+                border-radius: 0.4rem;
+                font-size: 0.78rem;
+                font-weight: 700;
+                padding: 0.45rem 0.7rem;
+            }
+
+            .calendar-view-tab.active,
+            .calendar-view-tab:hover {
+                color: var(--graficon-navy);
+                background: var(--graficon-green);
+            }
+
+            .calendar-period-nav {
+                margin-left: auto;
+            }
+
+            .calendar-period-title {
+                min-width: 180px;
+                text-align: center;
+            }
+
+            .calendar-layout {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) 360px;
+                gap: 1.25rem;
+                align-items: stretch;
+            }
+
+            .calendar-layout-list {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .calendar-main {
+                min-width: 0;
+            }
+
+            .calendar-weekdays {
+                margin-bottom: 0.25rem;
+            }
+
+            .calendar-weekdays > div {
+                padding: 0.45rem 0.25rem;
+                color: var(--graficon-muted);
+                font-size: 0.68rem;
+                font-weight: 700;
+                text-align: left;
+                text-transform: uppercase;
+            }
+
+            .calendar-day-details-aside {
+                min-width: 0;
+            }
+
+            .calendar-day-details {
+                min-height: 620px;
+                height: 100%;
+                padding: 1.25rem;
+                border: 1px solid var(--graficon-line);
+                border-radius: 0.75rem;
+                background: var(--graficon-surface);
+            }
+
+            .calendar-day-details-title {
+                margin: 0 0 1.25rem;
+                color: var(--graficon-text);
+                font-size: 1.25rem;
+                line-height: 1.2;
+            }
+
+            .calendar-day-details-title::before {
+                content: 'SZCZEGÓŁY SŁUŻBY';
+                display: block;
+                margin-bottom: 0.55rem;
+                color: var(--graficon-green);
+                font-size: 0.65rem;
+                letter-spacing: 0.12em;
+            }
+
+            .calendar-day-details .d-flex > div {
+                border-bottom: 1px solid var(--graficon-line) !important;
+            }
+
+            .calendar-list {
+                min-height: 260px;
+            }
+
+            .calendar-list-item {
+                display: grid;
+                grid-template-columns: 112px minmax(180px, 1fr) minmax(170px, 0.8fr) auto;
+                gap: 1rem;
+                align-items: center;
+                padding: 0.85rem 1rem;
+                border: 1px solid var(--graficon-line);
+                border-radius: 0.65rem;
+                background: var(--graficon-surface);
+            }
+
+            .calendar-list-date {
+                color: var(--graficon-text);
+                font-weight: 700;
+            }
+
+            .calendar-list-meta,
+            .calendar-list-location {
+                color: var(--graficon-muted);
+                font-size: 0.82rem;
+            }
+
+            .calendar-list-status {
+                display: inline-flex;
+                width: fit-content;
+                margin-top: 0.25rem;
+                padding: 0.18rem 0.5rem;
+                border-radius: 999px;
+                background: rgba(182, 242, 58, 0.14);
+                color: var(--graficon-green);
+                font-size: 0.72rem;
+                font-weight: 700;
+            }
+
+            .calendar-list-item-upcoming {
+                border-color: #F5B942;
+                background: rgba(245, 185, 66, 0.16);
+            }
+
+            .calendar-list-status-upcoming,
+            .calendar-list-countdown {
+                color: #F5B942;
+            }
+
+            .calendar-list-item-active {
+                border-color: #B6F23A;
+                background: rgba(182, 242, 58, 0.16);
+                box-shadow: inset 3px 0 #B6F23A;
+            }
+
+            .calendar-list-status-active,
+            .calendar-list-item-active .calendar-list-countdown {
+                color: #B6F23A;
+            }
+
+            .calendar-list-countdown {
+                display: block;
+                margin-top: 0.25rem;
+                font-size: 0.78rem;
+                font-variant-numeric: tabular-nums;
+                font-weight: 700;
+            }
+
+            #schedule-body tr.service-upcoming {
+                border-color: #F5B942;
+                background: rgba(245, 185, 66, 0.16) !important;
+                box-shadow: inset 3px 0 #F5B942;
+            }
+
+            .service-countdown-upcoming {
+                background: rgba(245, 185, 66, 0.18);
+                color: #F5B942;
+            }
+
+            .calendar-list-actions {
+                display: flex;
+                justify-content: flex-end;
+                gap: 0.4rem;
+            }
+
+            @media (max-width: 991.98px) {
+                .calendar-list-item {
+                    grid-template-columns: 96px minmax(0, 1fr);
+                }
+
+                .calendar-list-location,
+                .calendar-list-actions {
+                    grid-column: 2;
+                }
+
+                .calendar-list-actions {
+                    justify-content: flex-start;
+                }
+            }
+
+            @media (max-width: 575.98px) {
+                .calendar-list-item {
+                    grid-template-columns: 1fr;
+                    gap: 0.4rem;
+                }
+
+                .calendar-list-location,
+                .calendar-list-actions {
+                    grid-column: 1;
+                }
+
+                .calendar-list-actions .btn {
+                    flex: 1;
+                }
+            }
+
+            .calendar-project-toggle {
+                width: 100%;
+                max-width: 100%;
+                box-sizing: border-box;
+                grid-column: 1;
+                grid-row: 2;
+                align-self: start;
+                margin-top: 0.75rem;
+                margin-bottom: 0;
+                padding-left: 2.5em;
+                border: 0;
+                border-radius: 0;
+                background: transparent;
+            }
+
+            .calendar-main {
+                grid-column: 1;
+                grid-row: 1;
+            }
+
+            .calendar-day-details-aside {
+                grid-column: 2;
+                grid-row: 1 / span 2;
+            }
+
+            @media (max-width: 991.98px) {
+                .schedule-page-header {
+                    align-items: flex-start;
+                }
+
+                .calendar-layout {
+                    grid-template-columns: 1fr;
+                }
+
+                .calendar-main,
+                .calendar-project-toggle,
+                .calendar-day-details-aside {
+                    grid-column: 1;
+                }
+
+                .calendar-main {
+                    grid-row: 1;
+                }
+
+                .calendar-project-toggle {
+                    grid-row: 2;
+                    width: 100%;
+                    max-width: 100%;
+                    margin-top: 0.75rem;
+                }
+
+                .calendar-day-details-aside {
+                    grid-row: 3;
+                    display: block;
+                    width: 100%;
+                    margin-top: 0.75rem;
+                }
+
+                .calendar-day-details {
+                    min-height: 0;
+                }
+
+                .calendar-period-nav {
+                    width: 100%;
+                    justify-content: space-between;
+                }
+
+                .calendar-period-title {
+                    min-width: 0;
+                }
+            }
+
+            @media (max-width: 575.98px) {
+                .schedule-page-header,
+                .schedule-page-actions {
+                    flex-direction: column;
+                    align-items: stretch;
+                }
+
+                .schedule-page-actions .btn {
+                    width: 100%;
+                }
+
+                .calendar-toolbar {
+                    align-items: stretch !important;
+                    flex-direction: column;
+                }
+
+                .calendar-toolbar > .btn-group {
+                    width: 100%;
+                    display: grid;
+                    grid-template-columns: repeat(2, minmax(0, 1fr));
+                }
+
+                .calendar-toolbar .calendar-view-tab {
+                    min-width: 0;
+                    width: 100%;
+                    white-space: nowrap;
+                    padding-left: 0.35rem;
+                    padding-right: 0.35rem;
+                    font-size: 0.72rem;
+                }
+
+                .calendar-period-nav {
+                    margin-top: 0.35rem;
+                    margin-left: 0;
+                    width: 100%;
+                }
+
+                .calendar-period-title {
+                    flex: 1;
+                    min-width: 0;
+                    font-size: 1rem;
+                }
+
+                .calendar-project-toggle {
+                    max-width: 100%;
+                    align-items: flex-start;
+                }
+
+                .calendar-project-toggle label {
+                    line-height: 1.35;
+                }
+            }
+
             #calendar-grid {
                 grid-template-columns: repeat(7, minmax(0, 1fr));
             }
@@ -39,7 +391,22 @@
             }
 
             .calendar-day-has-services {
-                background-color: rgba(166, 217, 87, 0.18);
+                background-color: rgba(182, 242, 58, 0.18);
+            }
+
+            .calendar-day-today {
+                border: 2px solid #B6F23A !important;
+                background: linear-gradient(145deg, rgba(182, 242, 58, 0.24), rgba(24, 33, 37, 0.96));
+                box-shadow: 0 0 0 1px rgba(182, 242, 58, 0.35), 0 0.65rem 1.25rem rgba(182, 242, 58, 0.12);
+            }
+
+            .calendar-day-today.border-danger,
+            .calendar-day-today.border-warning {
+                border-color: #B6F23A !important;
+            }
+
+            .calendar-day-today .calendar-day-label {
+                color: #B6F23A;
             }
 
             .calendar-day-details {
@@ -102,7 +469,7 @@
                 margin-top: 0.4rem;
                 padding: 0.2rem 0.55rem;
                 border-radius: 999px;
-                background: rgba(166, 217, 87, 0.16);
+                background: rgba(182, 242, 58, 0.16);
                 color: var(--graficon-text);
                 font-size: 0.78rem;
                 font-variant-numeric: tabular-nums;
@@ -217,7 +584,7 @@
 
                 #schedule-body > tr:not(.data-state-row):hover,
                 #completed-services-body > tr:not(.data-state-row):hover {
-                    border-color: rgba(166, 217, 87, 0.55);
+                    border-color: rgba(182, 242, 58, 0.55);
                     box-shadow: 0 0.5rem 1.25rem rgba(0, 0, 0, 0.18);
                     transform: translateY(-2px);
                 }
@@ -235,7 +602,7 @@
 
                 #schedule-body > tr.service-in-progress {
                     border-color: var(--graficon-green);
-                    background: rgba(166, 217, 87, 0.18);
+                    background: rgba(182, 242, 58, 0.18);
                     box-shadow: inset 3px 0 var(--graficon-green);
                 }
 
@@ -402,7 +769,7 @@
 
                 #schedule-body tr.service-in-progress {
                     border-color: var(--graficon-green);
-                    background: rgba(166, 217, 87, 0.18);
+                    background: rgba(182, 242, 58, 0.18);
                     box-shadow: inset 3px 0 var(--graficon-green);
                 }
 
@@ -531,10 +898,10 @@
                 }
             }
         </style>
-        <meta name="theme-color" content="#202a35">
+        <meta name="theme-color" content="#111719">
         <link rel="stylesheet" href="../assets/theme.css">
     </head>
-    <body class="d-flex flex-column min-vh-100 bg-body-tertiary text-light">
+    <body class="app-shell d-flex flex-column min-vh-100 bg-body-tertiary text-light">
         <nav class="navbar navbar-expand-lg navbar-dark bg-dark" aria-label="Główna nawigacja">
             <div class="container">
                 <a class="navbar-brand" href="../index.html">
@@ -557,49 +924,59 @@
             </div>
         </nav>
         <main class="container flex-grow-1 py-5">
-            <h1 class="h3 mb-4">Grafik</h1>
+            <div class="schedule-page-header mb-4">
+                <div>
+                    <span class="schedule-page-eyebrow">GŁÓWNY PLAN PRACY</span>
+                    <h1 class="h3 mb-1">Grafik</h1>
+                    <p class="text-body-secondary mb-0">Twój rzeczywisty grafik, dni wolne i szczegóły pracy.</p>
+                </div>
+                <div class="schedule-page-actions">
+                    <a class="btn btn-primary btn-sm" href="dodaj-sluzbe.html">+ Dodaj służbę</a>
+                </div>
+            </div>
             <section class="card bg-body border-secondary shadow-lg mb-4" aria-labelledby="calendar-title">
                 <div class="card-body p-4 p-md-5">
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <button id="previous-period" type="button" class="btn btn-outline-light btn-sm" aria-label="Poprzedni okres">&larr;</button>
-                        <h2 id="calendar-title" class="h4 mb-0"></h2>
-                        <button id="next-period" type="button" class="btn btn-outline-light btn-sm" aria-label="Następny okres">&rarr;</button>
-                    </div>
-                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-                        <div class="form-check form-switch mb-0">
-                            <input class="form-check-input" type="checkbox" role="switch" id="show-project-toggle" checked>
-                            <label class="form-check-label small" for="show-project-toggle">Pokaż projekt grafiku <span class="text-warning">(ukośne paski, ✎)</span></label>
-                        </div>
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 calendar-toolbar">
                         <div class="btn-group" role="group" aria-label="Widok kalendarza">
-                            <button type="button" class="btn btn-outline-light active" data-calendar-view="month" aria-label="Widok miesiąca" aria-pressed="true" title="Miesiąc">
-                                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                    <rect x="3" y="5" width="18" height="16" rx="2"></rect>
-                                    <path d="M16 3v4M8 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"></path>
-                                </svg>
+                            <button type="button" class="btn calendar-view-tab active" data-calendar-view="month" aria-label="Widok miesiąca" aria-pressed="true" title="Miesiąc">
+                                Miesiąc
                             </button>
-                            <button type="button" class="btn btn-outline-light" data-calendar-view="week" aria-label="Widok tygodnia" aria-pressed="false" title="Tydzień">
-                                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                    <rect x="3" y="5" width="18" height="16" rx="2"></rect>
-                                    <path d="M16 3v4M8 3v4M3 10h18M8 14h2M14 14h2M8 18h2M14 18h2"></path>
-                                </svg>
+                            <button type="button" class="btn calendar-view-tab" data-calendar-view="week" aria-label="Widok tygodnia" aria-pressed="false" title="Tydzień">
+                                Tydzień
                             </button>
+                            <button type="button" class="btn calendar-view-tab" data-calendar-view="list" aria-label="Widok listy" aria-pressed="false" title="Lista">Lista</button>
+                        </div>
+                        <div class="d-flex align-items-center gap-2 calendar-period-nav">
+                            <button id="previous-period" type="button" class="btn btn-outline-light btn-sm" aria-label="Poprzedni okres">&larr;</button>
+                            <h2 id="calendar-title" class="h5 mb-0 calendar-period-title"></h2>
+                            <button id="next-period" type="button" class="btn btn-outline-light btn-sm" aria-label="Następny okres">&rarr;</button>
                         </div>
                     </div>
-                    <div id="calendar-weekdays" class="d-grid gap-1" style="grid-template-columns: repeat(7, minmax(0, 1fr));">
-                        <div class="text-center text-body-secondary small py-2">Pon</div>
-                        <div class="text-center text-body-secondary small py-2">Wt</div>
-                        <div class="text-center text-body-secondary small py-2">Śr</div>
-                        <div class="text-center text-body-secondary small py-2">Czw</div>
-                        <div class="text-center text-body-secondary small py-2">Pt</div>
-                        <div class="text-center text-body-secondary small py-2">Sob</div>
-                        <div class="text-center text-body-secondary small py-2">Nd</div>
+                    <div class="calendar-layout">
+                        <div class="calendar-main">
+                            <div id="calendar-weekdays" class="d-grid calendar-weekdays" style="grid-template-columns: repeat(7, minmax(0, 1fr));">
+                                <div>Pon</div>
+                                <div>Wt</div>
+                                <div>Śr</div>
+                                <div>Czw</div>
+                                <div>Pt</div>
+                                <div>Sob</div>
+                                <div>Nd</div>
+                            </div>
+                            <div id="calendar-grid" class="d-flex flex-column gap-1"></div>
+                        </div>
+                        <div class="form-check form-switch calendar-project-toggle">
+                            <input class="form-check-input" type="checkbox" role="switch" id="show-project-toggle" checked>
+                            <label class="form-check-label small" for="show-project-toggle">Pokaż projektowany grafik na kalendarzu</label>
+                        </div>
+                        <aside id="calendar-day-details-aside" class="calendar-day-details-aside">
+                            <section id="calendar-day-details" class="calendar-day-details" aria-labelledby="calendar-day-details-title" aria-live="polite">
+                                <h3 id="calendar-day-details-title" class="calendar-day-details-title"></h3>
+                                <div id="calendar-day-details-content"></div>
+                            </section>
+                        </aside>
                     </div>
-                    <div id="calendar-grid" class="d-flex flex-column gap-1"></div>
                     <div id="project-calendar-message" class="small mt-2" role="alert"></div>
-                    <section id="calendar-day-details" class="calendar-day-details d-none mt-3 p-3 border border-secondary rounded" aria-labelledby="calendar-day-details-title" aria-live="polite">
-                        <h3 id="calendar-day-details-title" class="h6 mb-3"></h3>
-                        <div id="calendar-day-details-content"></div>
-                    </section>
                 </div>
             </section>
             <div id="schedule-toolbar" class="d-flex flex-wrap align-items-center gap-2 mb-4">
@@ -688,78 +1065,6 @@
                     </div>
                 </div>
             </section>
-            <section class="card bg-body border-secondary shadow-lg mt-4" aria-labelledby="completed-services-title">
-                <div class="card-body p-4 p-md-5">
-                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-1">
-                        <h2 id="completed-services-title" class="h3 mb-0">Zakończone służby</h2>
-                        <div class="d-flex flex-wrap align-items-center gap-3">
-                            <label class="visually-hidden" for="completed-services-month">Miesiąc zakończonych służb</label>
-                            <input id="completed-services-month" type="month" class="form-control w-auto" aria-label="Miesiąc zakończonych służb">
-                            <div class="form-check mb-0">
-                                <input id="completed-services-all" class="form-check-input" type="checkbox">
-                                <label class="form-check-label" for="completed-services-all">Wszystko</label>
-                            </div>
-                        </div>
-                    </div>
-                    <p class="text-body-secondary mb-4">Służby, które już się odbyły.</p>
-                    <div class="row g-2 align-items-end mb-2 compact-filter-controls">
-                        <div class="col-12 col-md-6 filter-search-control">
-                            <div class="d-flex justify-content-between gap-2">
-                                <label for="completed-search" class="form-label mb-1">Szukaj w zakończonych służbach</label>
-                                <button id="completed-search-clear" type="button" class="btn btn-link btn-sm p-0 d-none" aria-label="Wyczyść wyszukiwanie zakończonych służb">Wyczyść</button>
-                            </div>
-                            <input id="completed-search" type="search" class="form-control form-control-sm" placeholder="Data, nazwa, miejsce, firma..." autocomplete="off">
-                        </div>
-                        <div class="col-8 col-md-4 filter-sort-control">
-                            <label for="completed-sort" class="form-label mb-1">Sortuj według</label>
-                            <select id="completed-sort" class="form-select form-select-sm">
-                                <option value="default">Domyślna kolejność</option>
-                                <option value="date">Data</option>
-                                <option value="name">Nazwa służby</option>
-                                <option value="start">Godzina rozpoczęcia</option>
-                                <option value="end">Godzina zakończenia</option>
-                                <option value="company">Firma</option>
-                            </select>
-                        </div>
-                        <div class="col-4 col-md-2 d-flex align-items-end filter-direction-control">
-                            <button id="completed-sort-direction" type="button" class="btn btn-outline-light sort-direction-button" aria-label="Sortowanie malejąco. Kliknij, aby zmienić kierunek." title="Sortowanie malejąco">
-                                <svg class="sort-direction-icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M12 19V5m0 0-7 7m7-7 7 7"></path>
-                                </svg>
-                            </button>
-                        </div>
-                    </div>
-                    <p id="completed-results-count" class="small text-body-secondary mb-2" aria-live="polite"></p>
-                    <div class="table-responsive schedule-table-responsive">
-                        <table class="table table-dark table-striped table-hover align-middle mb-0">
-                            <thead>
-                                <tr>
-                                    <th scope="col">
-                                        <input id="select-all-completed" class="form-check-input select-all" type="checkbox" aria-label="Zaznacz wszystkie zakończone służby">
-                                    </th>
-                                    <th scope="col">Data</th>
-                                    <th scope="col">Nazwa służby</th>
-                                    <th scope="col">Liczba pojazdów</th>
-                                    <th scope="col">Uwaga grafikowa</th>
-                                    <th scope="col">Godzina rozpoczęcia</th>
-                                    <th scope="col">Miejsce rozpoczęcia</th>
-                                    <th scope="col">Godzina zakończenia</th>
-                                    <th scope="col">Czas pracy</th>
-                                    <th scope="col">Miejsce zakończenia</th>
-                                    <th scope="col">Firma</th>
-                                    <th scope="col">Akcje</th>
-                                </tr>
-                            </thead>
-                            <tbody id="completed-services-body"></tbody>
-                        </table>
-                    </div>
-                        <div class="d-flex justify-content-between align-items-center gap-3 mt-3">
-                            <button id="previous-completed-page" type="button" class="btn btn-outline-light btn-sm">Poprzednia</button>
-                            <span id="completed-page-info" class="text-body-secondary small"></span>
-                            <button id="next-completed-page" type="button" class="btn btn-outline-light btn-sm">Następna</button>
-                        </div>
-                </div>
-            </section>
         </main>
         <div class="modal fade" id="service-details-modal" tabindex="-1" aria-labelledby="service-details-title" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
@@ -781,7 +1086,7 @@
         </div>
         <footer class="bg-dark text-white py-3">
             <div class="container">
-                <p class="text-white-50 small text-center mb-0">&copy; 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.2</p>
+                <p class="text-white-50 small text-center mb-0">&copy; 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.3</p>
             </div>
         </footer>
         <script src="../assets/data-state.js"></script>

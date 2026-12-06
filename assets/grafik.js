@@ -14,6 +14,7 @@ const selectAllSchedule = document.getElementById('select-all-schedule');
 const selectAllCompleted = document.getElementById('select-all-completed');
 const companyFilter = document.getElementById('company-filter');
 const generatePdfButton = document.getElementById('generate-pdf');
+document.getElementById('calendar-export-button')?.addEventListener('click', () => generatePdfButton?.click());
 const previousCompletedPage = document.getElementById('previous-completed-page');
 const nextCompletedPage = document.getElementById('next-completed-page');
 const completedPageInfo = document.getElementById('completed-page-info');
@@ -51,20 +52,32 @@ const updateSearchClearButton = (input, button) => {
     button.classList.toggle('d-none', input.value.length === 0);
 };
 scheduleSearch.value = localStorage.getItem('graficon-schedule-search') || '';
-completedSearch.value = localStorage.getItem('graficon-completed-search') || '';
 restoreSelectPreference(scheduleSort, 'graficon-schedule-sort');
-restoreSelectPreference(completedSort, 'graficon-completed-sort');
 updateSearchClearButton(scheduleSearch, scheduleSearchClear);
-updateSearchClearButton(completedSearch, completedSearchClear);
 setSortDirectionButton(
     scheduleSortDirectionButton,
     localStorage.getItem('graficon-schedule-sort-direction') === 'desc' ? 'desc' : 'asc'
 );
-setSortDirectionButton(
-    completedSortDirectionButton,
-    localStorage.getItem('graficon-completed-sort-direction') === 'asc' ? 'asc' : 'desc'
-);
+if (completedSearch) {
+    completedSearch.value = localStorage.getItem('graficon-completed-search') || '';
+    restoreSelectPreference(completedSort, 'graficon-completed-sort');
+    updateSearchClearButton(completedSearch, completedSearchClear);
+    setSortDirectionButton(
+        completedSortDirectionButton,
+        localStorage.getItem('graficon-completed-sort-direction') === 'asc' ? 'asc' : 'desc'
+    );
+}
 const formatTime = (value) => value ? value.slice(0, 5) : '-';
+const formatServiceDate = (value) => {
+    if (!value) return '-';
+    const dateParts = String(value).slice(0, 10).split('-');
+    if (dateParts.length !== 3) return value;
+    const date = new Date(`${dateParts.join('-')}T12:00:00`);
+    if (Number.isNaN(date.getTime())) return `${dateParts[2]}.${dateParts[1]}.${dateParts[0]}`;
+    const formattedDate = `${dateParts[2]}.${dateParts[1]}.${dateParts[0]}`;
+    const weekday = new Intl.DateTimeFormat('pl-PL', { weekday: 'long' }).format(date);
+    return `${formattedDate} (${weekday})`;
+};
 const calculateServiceDuration = (service) => {
     if (!service.godzina_rozpoczecia || !service.godzina_zakoczenia) return '-';
     try {
@@ -92,12 +105,19 @@ const isServiceInProgress = (service, now) => {
     const bounds = parseServiceBounds(service);
     return bounds && bounds.start <= now && now < bounds.end;
 };
+const getUpcomingServiceCountdown = (service, now) => {
+    const bounds = parseServiceBounds(service);
+    if (!bounds || bounds.start <= now) return null;
+    const remainingMilliseconds = bounds.start - now;
+    if (remainingMilliseconds > 4 * 60 * 60 * 1000) return null;
+    return bounds;
+};
 const formatRemainingTime = (end) => {
     const remainingSeconds = Math.max(0, Math.ceil((end - new Date()) / 1000));
     const hours = String(Math.floor(remainingSeconds / 3600)).padStart(2, '0');
     const minutes = String(Math.floor((remainingSeconds % 3600) / 60)).padStart(2, '0');
     const seconds = String(remainingSeconds % 60).padStart(2, '0');
-    return `Do końca: ${hours}:${minutes}:${seconds}`;
+    return `${hours}:${minutes}:${seconds}`;
 };
 const searchServiceText = (service) => [
     service.Data,
@@ -143,6 +163,9 @@ const getFilteredScheduleServices = () => {
     return sortServices(filtered, scheduleSort.value, scheduleSortDirectionButton.dataset.direction);
 };
 const getFilteredCompletedServices = () => {
+    if (!completedServicesBody || !completedServicesAll || !completedServicesMonth || !completedSearch || !completedSort || !completedSortDirectionButton) {
+        return [];
+    }
     const selectedMonth = completedServicesAll.checked ? '' : completedServicesMonth.value;
     const selectedCompany = companyFilter.value;
     const searchValue = completedSearch.value.trim().toLocaleLowerCase('pl-PL');
@@ -246,7 +269,7 @@ let scheduleOverlapIds = new Set();
 let scheduleOutdatedIds = new Set();
 let renderedActiveScheduleIds = new Set();
 dataState.showTableLoading(scheduleBody, 11, 'Ładowanie nadchodzących służb...');
-dataState.showTableLoading(completedServicesBody, 11, 'Ładowanie zakończonych służb...');
+if (completedServicesBody) dataState.showTableLoading(completedServicesBody, 11, 'Ładowanie zakończonych służb...');
 const serviceDetailsModal = new bootstrap.Modal(document.getElementById('service-details-modal'));
 const serviceDetailsMessage = document.getElementById('service-details-message');
 const serviceDetailsList = document.getElementById('service-details-list');
@@ -254,20 +277,18 @@ const serviceDetailsEdit = document.getElementById('service-details-edit');
 const currentDate = new Date();
 const currentMonth = `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, '0')}`;
 const savedCompletedMonth = localStorage.getItem('graficon-completed-month');
-completedServicesMonth.value = savedCompletedMonth && /^\d{4}-(0[1-9]|1[0-2])$/.test(savedCompletedMonth)
-    ? savedCompletedMonth
-    : currentMonth;
-completedServicesAll.checked = localStorage.getItem('graficon-completed-all') === '1';
-completedServicesMonth.disabled = completedServicesAll.checked;
+if (completedServicesMonth && completedServicesAll) {
+    completedServicesMonth.value = savedCompletedMonth && /^\d{4}-(0[1-9]|1[0-2])$/.test(savedCompletedMonth)
+        ? savedCompletedMonth
+        : currentMonth;
+    completedServicesAll.checked = localStorage.getItem('graficon-completed-all') === '1';
+    completedServicesMonth.disabled = completedServicesAll.checked;
+}
 pdfMonth.value = currentMonth;
 
 generatePdfButton.addEventListener('click', async () => {
-    const selectedMonth = pdfMonth.value;
-    if (!selectedMonth) {
-        scheduleMessage.className = 'alert alert-warning';
-        scheduleMessage.textContent = 'Wybierz miesiąc do wyeksportowania.';
-        return;
-    }
+    const selectedMonth = `${calendarDate.getFullYear()}-${String(calendarDate.getMonth() + 1).padStart(2, '0')}`;
+    if (pdfMonth) pdfMonth.value = selectedMonth;
 
     generatePdfButton.disabled = true;
     let exportContainer;
@@ -296,53 +317,54 @@ generatePdfButton.addEventListener('click', async () => {
                 const dateComparison = String(first.Data).localeCompare(String(second.Data));
                 return dateComparison || String(first.godzina_rozpoczecia).localeCompare(String(second.godzina_rozpoczecia));
             });
-        if (monthServices.length === 0) {
-            scheduleMessage.className = 'alert alert-warning';
-            scheduleMessage.textContent = 'Brak służb w wybranym miesiącu do wyeksportowania.';
-            return;
-        }
-
         const monthDate = new Date(`${selectedMonth}-01T00:00:00`);
         const monthName = monthDate.toLocaleDateString('pl-PL', { month: 'long', year: 'numeric' });
+        const monthNameCapitalized = monthName.charAt(0).toLocaleUpperCase('pl-PL') + monthName.slice(1);
         const userResponse = await fetch(`../api/ustawienia.php?timestamp=${Date.now()}`);
         if (!userResponse.ok) throw new Error('Nie udało się pobrać danych użytkownika.');
         const user = await userResponse.json();
         const userName = `${user.imie} ${user.nazwisko}`.trim();
         const fileMonth = monthName.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_|_$/g, '');
         const fileUser = userName.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_|_$/g, '') || 'graficon';
+
         exportContainer = document.createElement('div');
-        exportContainer.style.cssText = 'box-sizing:border-box; width:1024px; padding:24px; background:#ffffff; color:#111111; font-family:Arial,sans-serif;';
+        exportContainer.style.cssText = 'box-sizing:border-box; width:1024px; height:620px; display:flex; flex-direction:column; overflow:hidden; padding:8px; background:#ffffff; color:#182125; font-family:Arial,sans-serif;';
+
         const header = document.createElement('div');
-        header.style.cssText = 'display:flex; align-items:center; gap:16px; margin-bottom:20px;';
+        header.style.cssText = 'display:flex; align-items:center; justify-content:space-between; gap:8px; height:50px; flex:none; margin-bottom:5px; padding:5px 10px; border-radius:5px; background:#182125; color:#ffffff;';
         const logo = document.createElement('img');
         logo.src = '../assets/Logo.png';
         logo.alt = 'Graficon';
-        logo.style.cssText = 'width:56px; height:56px; object-fit:contain; flex:none;';
+        logo.style.cssText = 'width:42px; height:42px; object-fit:contain; flex:none;';
         const heading = document.createElement('div');
         const title = document.createElement('h1');
-        title.textContent = `Grafik na miesiąc ${monthName}`;
-        title.style.cssText = 'margin:0 0 6px; font-size:20px;';
+        title.textContent = 'Grafik';
+        title.style.cssText = 'margin:0 0 2px; font-size:17px; color:#b6f23a;';
+        const monthHeading = document.createElement('div');
+        monthHeading.textContent = `Na miesiąc ${monthNameCapitalized}`;
+        monthHeading.style.cssText = 'font-size:11px; font-weight:700; color:#ffffff;';
         const subtitle = document.createElement('p');
         subtitle.textContent = `Dane użytkownika: ${userName || 'Użytkownik'} · Wygenerowano: ${new Date().toLocaleDateString('pl-PL')}`;
-        subtitle.style.cssText = 'margin:0; font-size:11px;';
-        heading.append(title, subtitle);
-        header.append(logo, heading);
+        subtitle.style.cssText = 'margin:3px 0 0; font-size:8px; color:#d8e0e3;';
+        heading.append(title, monthHeading, subtitle);
+        header.append(heading, logo);
         exportContainer.appendChild(header);
+
         const table = document.createElement('table');
-        table.style.cssText = 'width:100%; table-layout:fixed; border-collapse:collapse; font-size:10px;';
+        table.style.cssText = 'width:100%; table-layout:fixed; border-collapse:collapse; font-size:7px; flex:none;';
         const pdfHasVehicleCounts = monthServices.some(hasVehicleCount);
         const pdfColumns = [
-            { label: 'Data', width: '8%', getValue: (service) => String(service.Data) },
+            { label: 'Data', width: '9%', getValue: (service) => String(service.Data) },
             { label: 'Firma', width: '9%', getValue: (service) => service.firma || '-' },
             { label: 'Nazwa służby', width: '16%', getValue: (service) => service.nazwa_sluzby || '-' },
             ...(pdfHasVehicleCounts
                 ? [{ label: 'Liczba pojazdów', width: '10%', getValue: (service) => hasVehicleCount(service) ? service.liczba_pojazdow : '' }]
                 : []),
-            { label: 'Godzina rozpoczęcia', width: '9%', getValue: (service) => formatTime(service.godzina_rozpoczecia) },
-            { label: 'Miejsce rozpoczęcia', width: '18%', getValue: (service) => service.miejsce_rozpoczecia || '-' },
-            { label: 'Godzina zakończenia', width: '9%', getValue: (service) => formatTime(service.godzina_zakoczenia) },
-            { label: 'Czas pracy', width: '7%', getValue: (service) => calculateServiceDuration(service) },
-            { label: 'Miejsce zakończenia', width: pdfHasVehicleCounts ? '14%' : '24%', getValue: (service) => service.miejsce_zakonczenia || '-' },
+            { label: 'Początek', width: '9%', getValue: (service) => formatTime(service.godzina_rozpoczecia) },
+            { label: 'Z punktu', width: '16%', getValue: (service) => service.miejsce_rozpoczecia || '-' },
+            { label: 'Zakończenie', width: '9%', getValue: (service) => formatTime(service.godzina_zakoczenia) },
+            { label: 'Czas', width: '7%', getValue: (service) => calculateServiceDuration(service) },
+            { label: 'Do punktu', width: pdfHasVehicleCounts ? '15%' : '25%', getValue: (service) => service.miejsce_zakonczenia || '-' },
         ];
         const columnGroup = document.createElement('colgroup');
         pdfColumns.forEach(({ width }) => {
@@ -357,35 +379,98 @@ generatePdfButton.addEventListener('click', async () => {
         pdfColumns.forEach(({ label }) => {
             const cell = document.createElement('th');
             cell.textContent = label;
-            cell.style.cssText = 'border:1px solid #6c757d; padding:8px 6px; background:#212529; color:#ffffff; text-align:left; vertical-align:top; overflow-wrap:anywhere;';
+            cell.style.cssText = 'border:1px solid #263238; padding:2px 3px; background:#263238; color:#ffffff; text-align:left; vertical-align:middle; font-size:7px; overflow-wrap:anywhere;';
             headerRow.appendChild(cell);
         });
         tableHead.appendChild(headerRow);
         table.appendChild(tableHead);
+
         const body = document.createElement('tbody');
-        monthServices.forEach((service) => {
-            const row = document.createElement('tr');
-            row.style.background = body.children.length % 2 ? '#f1f3f5' : '#ffffff';
-            const dateParts = String(service.Data).split('-');
-            const formattedDate = dateParts.length === 3 ? `${dateParts[2]}.${dateParts[1]}.${dateParts[0]}` : service.Data;
-            pdfColumns.forEach(({ label, getValue }) => {
-                const cell = document.createElement('td');
-                cell.textContent = label === 'Data' ? formattedDate : getValue(service);
-                cell.style.cssText = 'border:1px solid #adb5bd; padding:7px 6px; vertical-align:top; overflow-wrap:anywhere;';
-                row.appendChild(cell);
+        const workingDates = new Set(monthServices.map((service) => String(service.Data).slice(0, 10)));
+        const servicesByDate = monthServices.reduce((map, service) => {
+            const dateKey = String(service.Data).slice(0, 10);
+            if (!map.has(dateKey)) map.set(dateKey, []);
+            map.get(dateKey).push(service);
+            return map;
+        }, new Map());
+        const daysInMonth = new Date(monthDate.getFullYear(), monthDate.getMonth() + 1, 0).getDate();
+        for (let day = 1; day <= daysInMonth; day++) {
+            const dateKey = `${monthDate.getFullYear()}-${String(monthDate.getMonth() + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+            const dateServices = servicesByDate.get(dateKey) || [];
+            if (dateServices.length === 0) {
+                const row = document.createElement('tr');
+                row.style.background = '#fff7ed';
+                const dateParts = dateKey.split('-');
+                const dateCell = document.createElement('td');
+                dateCell.textContent = `${dateParts[2]}.${dateParts[1]}.${dateParts[0]}`;
+                dateCell.style.cssText = 'border:1px solid #d6d9dc; padding:1.5px 3px; font-size:7px; font-weight:700; color:#8a5a00; vertical-align:middle;';
+                row.appendChild(dateCell);
+                const offCell = document.createElement('td');
+                offCell.colSpan = pdfColumns.length - 1;
+                offCell.textContent = 'DZIEŃ WOLNY';
+                offCell.style.cssText = 'border:1px solid #d6d9dc; padding:1.5px 3px; text-align:center; font-size:7px; font-weight:700; color:#8a5a00; letter-spacing:0.04em; background:#fff7ed;';
+                row.appendChild(offCell);
+                body.appendChild(row);
+                continue;
+            }
+            dateServices.forEach((service) => {
+                const row = document.createElement('tr');
+                row.style.background = body.children.length % 2 ? '#f5f7f8' : '#ffffff';
+                const formattedDate = formatServiceDate(service.Data);
+                pdfColumns.forEach(({ label, getValue }) => {
+                    const cell = document.createElement('td');
+                    cell.textContent = label === 'Data' ? formattedDate : getValue(service);
+                    cell.style.cssText = 'border:1px solid #d6d9dc; padding:1.5px 3px; vertical-align:top; font-size:7px; line-height:1.05; overflow-wrap:anywhere;';
+                    row.appendChild(cell);
+                });
+                body.appendChild(row);
             });
-            body.appendChild(row);
-        });
+        }
         table.appendChild(body);
         exportContainer.appendChild(table);
+
+        let totalSeconds = 0;
+        monthServices.forEach((service) => {
+            const bounds = parseServiceBounds(service);
+            if (bounds) {
+                totalSeconds += Math.max(0, Math.floor((bounds.end - bounds.start) / 1000));
+            }
+        });
+        const totalHours = `${Math.floor(totalSeconds / 3600)} godz. ${Math.floor((totalSeconds % 3600) / 60)} min`;
+        const workingDays = workingDates.size;
+        const daysOff = Math.max(0, daysInMonth - workingDays);
+
+        const summaryTitle = document.createElement('h2');
+        summaryTitle.textContent = 'Podstawowe dane statystyczne';
+        summaryTitle.style.cssText = 'margin:4px 0 3px; font-size:9px; flex:none; color:#182125;';
+        exportContainer.appendChild(summaryTitle);
+        const summaryCards = document.createElement('div');
+        summaryCards.style.cssText = 'height:38px; display:grid; flex:none; grid-template-columns:repeat(3, 1fr); border:1px solid #263238; border-radius:5px; overflow:hidden; background:#ffffff;';
+        [
+            ['Godziny w miesiącu', totalHours],
+            ['Dni pracujące', `${workingDays} dni`],
+            ['Dni wolne', `${daysOff} dni`],
+        ].forEach(([label, value], index) => {
+            const card = document.createElement('div');
+            card.style.cssText = `padding:4px 8px; background:${index % 2 ? '#f5f7f8' : '#ffffff'};${index > 0 ? 'border-left:1px solid #d6d9dc;' : ''}`;
+            const cardLabel = document.createElement('div');
+            cardLabel.textContent = label;
+            cardLabel.style.cssText = 'font-size:9px; color:#495057;';
+            const cardValue = document.createElement('strong');
+            cardValue.textContent = value;
+            cardValue.style.cssText = 'display:block; margin-top:5px; font-size:13px;';
+            card.append(cardLabel, cardValue);
+            summaryCards.append(card);
+        });
+        exportContainer.appendChild(summaryCards);
         document.body.appendChild(exportContainer);
         await html2pdf().set({
-            margin: 8,
+            margin: 5,
             filename: `${fileUser}_${fileMonth}.pdf`,
             image: { type: 'jpeg', quality: 0.98 },
-            html2canvas: { scale: 2, useCORS: true },
+            html2canvas: { scale: 1.5, useCORS: true },
             jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' },
-            pagebreak: { mode: ['css', 'legacy'] },
+            pagebreak: { mode: 'avoid-all' },
         }).from(exportContainer).save();
     } catch (error) {
         scheduleMessage.className = 'alert alert-danger';
@@ -516,19 +601,27 @@ const appendDayContents = (cell, date, services, holidayName, projected = []) =>
     appendProjectContents(cell, projected);
 };
 const renderCalendarDayDetails = (servicesByDate, projectByDate, holidayDates, selectedWeekRow) => {
-    if (!mobileCalendarQuery.matches || !selectedCalendarDate) {
+    if (!selectedCalendarDate) {
         calendarDayDetails.classList.add('d-none');
         calendarDayDetailsContent.replaceChildren();
-        calendarGrid.insertAdjacentElement('afterend', calendarDayDetails);
+        document.getElementById('calendar-day-details-aside')?.appendChild(calendarDayDetails);
         return;
     }
 
-    if (!selectedWeekRow) {
+    if (!mobileCalendarQuery.matches) {
+        const aside = document.getElementById('calendar-day-details-aside');
+        aside?.appendChild(calendarDayDetails);
+        calendarDayDetails.classList.remove('d-none');
+    } else if (!selectedWeekRow) {
         calendarDayDetails.classList.add('d-none');
         calendarDayDetailsContent.replaceChildren();
-        calendarGrid.insertAdjacentElement('afterend', calendarDayDetails);
+        document.getElementById('calendar-day-details-aside')?.appendChild(calendarDayDetails);
         return;
+    } else {
+        calendarDayDetails.classList.remove('d-none');
+        document.getElementById('calendar-day-details-aside')?.appendChild(calendarDayDetails);
     }
+
 
     const date = new Date(`${selectedCalendarDate}T00:00:00`);
     const services = servicesByDate[selectedCalendarDate] || [];
@@ -591,18 +684,23 @@ const renderCalendarDayDetails = (servicesByDate, projectByDate, holidayDates, s
     }
 
     calendarDayDetails.classList.remove('d-none');
-    selectedWeekRow.insertAdjacentElement('afterend', calendarDayDetails);
 };
 const createCalendarDay = (date, servicesByDate, holidayDates, projectByDate = {}) => {
     const dateKey = formatCalendarDate(date);
     const services = servicesByDate[dateKey] || [];
     const projected = projectByDate[dateKey] || [];
     const holidayName = holidayDates.get(dateKey);
+    const todayKey = formatCalendarDate(new Date());
+    const isToday = dateKey === todayKey;
     const isSaturday = date.getDay() === 6;
     const isRedDay = date.getDay() === 0 || Boolean(holidayName);
     const dayBorderClass = isRedDay ? 'border-danger' : isSaturday ? 'border-warning' : 'border-secondary';
     const cell = document.createElement('div');
     cell.className = `calendar-day border ${dayBorderClass}`;
+    if (isToday) {
+        cell.classList.add('calendar-day-today');
+        cell.setAttribute('aria-current', 'date');
+    }
     if (services.length) {
         cell.classList.add('calendar-day-has-services');
     }
@@ -611,7 +709,7 @@ const createCalendarDay = (date, servicesByDate, holidayDates, projectByDate = {
         cell.classList.add('calendar-day-project');
     }
 
-    const canSelectDay = mobileCalendarQuery.matches || services.length > 0;
+    const canSelectDay = true;
     if (canSelectDay) {
         cell.setAttribute('role', 'button');
         cell.setAttribute('tabindex', '0');
@@ -623,14 +721,16 @@ const createCalendarDay = (date, servicesByDate, holidayDates, projectByDate = {
             if (isExpanded) cell.classList.add('calendar-day-selected');
         } else {
             cell.setAttribute('aria-label', `Pokaż szczegóły służb z dnia ${dateKey}`);
+            if (selectedCalendarDate === dateKey) cell.classList.add('calendar-day-selected');
         }
         const activateDay = (restoreFocus = false) => {
             if (mobileCalendarQuery.matches) {
                 selectedCalendarDate = selectedCalendarDate === dateKey ? null : dateKey;
                 renderCalendar();
                 if (restoreFocus) calendarGrid.querySelector(`[data-date="${dateKey}"]`)?.focus();
-            } else if (services.length > 0) {
-                showServiceDetails(services.map((service) => service.id));
+            } else {
+                selectedCalendarDate = dateKey;
+                renderCalendar();
             }
         };
         cell.addEventListener('click', activateDay);
@@ -644,8 +744,102 @@ const createCalendarDay = (date, servicesByDate, holidayDates, projectByDate = {
     appendDayContents(cell, date, services, holidayName, projected);
     return cell;
 };
+const renderCalendarList = (year, month) => {
+    const monthKey = `${year}-${String(month + 1).padStart(2, '0')}`;
+    const uniqueServices = new Map();
+    allServices
+        .filter((service) => String(service.Data ?? '').slice(0, 7) === monthKey)
+        .sort((first, second) => {
+            const dateComparison = String(first.Data).localeCompare(String(second.Data));
+            return dateComparison || String(first.godzina_rozpoczecia).localeCompare(String(second.godzina_rozpoczecia));
+        })
+        .forEach((service) => uniqueServices.set(String(service.id), service));
+
+    calendarGrid.className = 'calendar-list d-flex flex-column gap-2';
+    document.getElementById('calendar-weekdays').classList.add('d-none');
+    document.querySelector('.calendar-layout').classList.add('calendar-layout-list');
+    document.getElementById('calendar-day-details-aside').classList.add('d-none');
+    calendarDayDetails.classList.add('d-none');
+    calendarGrid.replaceChildren();
+
+    if (uniqueServices.size === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'alert alert-info mb-0';
+        empty.textContent = 'Brak służb w tym miesiącu.';
+        calendarGrid.appendChild(empty);
+        return;
+    }
+
+    uniqueServices.forEach((service) => {
+        const bounds = parseServiceBounds(service);
+        const now = new Date();
+        const isActive = bounds && bounds.start <= now && now < bounds.end;
+        const upcomingBounds = getUpcomingServiceCountdown(service, now);
+        const status = isActive ? 'Trwa' : upcomingBounds ? 'Za niecałe 4 godz.' : bounds && bounds.start > now ? 'Nadchodząca' : 'Zakończona';
+
+        const item = document.createElement('article');
+        item.className = 'calendar-list-item';
+        if (upcomingBounds) item.classList.add('calendar-list-item-upcoming');
+        if (isActive) item.classList.add('calendar-list-item-active');
+
+        const date = document.createElement('div');
+        date.className = 'calendar-list-date';
+        date.textContent = formatServiceDate(service.Data);
+
+        const main = document.createElement('div');
+        const title = document.createElement('div');
+        title.className = 'fw-semibold';
+        title.textContent = service.nazwa_sluzby || 'Służba';
+        const meta = document.createElement('div');
+        meta.className = 'calendar-list-meta';
+        meta.textContent = `${formatTime(service.godzina_rozpoczecia)}–${formatTime(service.godzina_zakoczenia)} · ${service.firma || 'Brak firmy'}`;
+        const statusBadge = document.createElement('span');
+        statusBadge.className = 'calendar-list-status';
+        statusBadge.textContent = status;
+        if (upcomingBounds) statusBadge.classList.add('calendar-list-status-upcoming');
+        if (isActive) statusBadge.classList.add('calendar-list-status-active');
+        main.append(title, meta, statusBadge);
+        if (isActive && bounds) {
+            const countdown = document.createElement('span');
+            countdown.className = 'calendar-list-countdown';
+            countdown.dataset.endTimestamp = String(bounds.end.getTime());
+            countdown.textContent = `Do końca: ${formatRemainingTime(bounds.end)}`;
+            main.appendChild(countdown);
+        }
+        if (upcomingBounds) {
+            const countdown = document.createElement('span');
+            countdown.className = 'calendar-list-countdown';
+            countdown.dataset.startTimestamp = String(upcomingBounds.start.getTime());
+            countdown.textContent = `Do rozpoczęcia: ${formatRemainingTime(upcomingBounds.start)}`;
+            main.appendChild(countdown);
+        }
+
+        const location = document.createElement('div');
+        location.className = 'calendar-list-location';
+        location.textContent = `${service.miejsce_rozpoczecia || '-'} → ${service.miejsce_zakonczenia || '-'}`;
+
+        const actions = document.createElement('div');
+        actions.className = 'calendar-list-actions';
+        const detailsButton = document.createElement('button');
+        detailsButton.type = 'button';
+        detailsButton.className = 'btn btn-sm btn-outline-info';
+        detailsButton.textContent = 'Szczegóły';
+        detailsButton.addEventListener('click', () => showServiceDetails(service.id));
+        const editLink = document.createElement('a');
+        editLink.className = 'btn btn-sm btn-outline-light';
+        editLink.href = `edytuj-sluzbe.html?id=${encodeURIComponent(service.id)}`;
+        editLink.textContent = 'Edytuj';
+        actions.append(detailsButton, editLink);
+
+        item.append(date, main, location, actions);
+        calendarGrid.appendChild(item);
+    });
+};
 const renderCalendar = () => {
     if (!scheduleLoaded) return;
+    if (!selectedCalendarDate) {
+        selectedCalendarDate = formatCalendarDate(new Date());
+    }
     const year = calendarDate.getFullYear();
     const month = calendarDate.getMonth();
     const monthName = calendarDate.toLocaleDateString('pl-PL', { month: 'long', year: 'numeric' });
@@ -653,8 +847,20 @@ const renderCalendar = () => {
     const servicesByDate = getServicesByDate();
     const projectByDate = getProjectByDate();
     const holidayDates = getHolidayDates(year);
+    const monthKey = `${year}-${String(month + 1).padStart(2, '0')}`;
+    if (pdfMonth) pdfMonth.value = monthKey;
     const view = calendarView;
     calendarGrid.replaceChildren();
+    if (view === 'list') {
+        calendarTitle.textContent = monthTitle;
+        document.querySelector('.calendar-layout').classList.add('calendar-layout-list');
+        renderCalendarList(year, month);
+        return;
+    }
+    calendarGrid.className = 'd-flex flex-column gap-1';
+    document.getElementById('calendar-weekdays').classList.remove('d-none');
+    document.querySelector('.calendar-layout').classList.remove('calendar-layout-list');
+    document.getElementById('calendar-day-details-aside').classList.remove('d-none');
     let startDate;
     let daysToRender;
     let firstDayOffset = 0;
@@ -673,6 +879,10 @@ const renderCalendar = () => {
         const daysInMonth = new Date(year, month + 1, 0).getDate();
         daysToRender = daysInMonth;
         calendarTitle.textContent = monthTitle;
+        const selectedMonth = selectedCalendarDate.slice(0, 7);
+        if (selectedMonth !== `${year}-${String(month + 1).padStart(2, '0')}`) {
+            selectedCalendarDate = formatCalendarDate(startDate);
+        }
     }
 
     const weekRows = [];
@@ -770,36 +980,44 @@ scheduleSearchClear.addEventListener('click', () => {
     scheduleSearch.dispatchEvent(new Event('input', { bubbles: true }));
     scheduleSearch.focus();
 });
-completedSearch.addEventListener('input', () => {
-    localStorage.setItem('graficon-completed-search', completedSearch.value);
-    updateSearchClearButton(completedSearch, completedSearchClear);
-    applyTableFilters();
-});
-completedSearchClear.addEventListener('click', () => {
-    completedSearch.value = '';
-    completedSearch.dispatchEvent(new Event('input', { bubbles: true }));
-    completedSearch.focus();
-});
+if (completedSearch) {
+    completedSearch.addEventListener('input', () => {
+        localStorage.setItem('graficon-completed-search', completedSearch.value);
+        updateSearchClearButton(completedSearch, completedSearchClear);
+        applyTableFilters();
+    });
+}
+if (completedSearchClear && completedSearch) {
+    completedSearchClear.addEventListener('click', () => {
+        completedSearch.value = '';
+        completedSearch.dispatchEvent(new Event('input', { bubbles: true }));
+        completedSearch.focus();
+    });
+}
 scheduleSort.addEventListener('change', () => {
     localStorage.setItem('graficon-schedule-sort', scheduleSort.value);
     applyTableFilters();
 });
-completedSort.addEventListener('change', () => {
-    localStorage.setItem('graficon-completed-sort', completedSort.value);
-    applyTableFilters();
-});
+if (completedSort) {
+    completedSort.addEventListener('change', () => {
+        localStorage.setItem('graficon-completed-sort', completedSort.value);
+        applyTableFilters();
+    });
+}
 scheduleSortDirectionButton.addEventListener('click', () => {
     const direction = scheduleSortDirectionButton.dataset.direction === 'asc' ? 'desc' : 'asc';
     setSortDirectionButton(scheduleSortDirectionButton, direction);
     localStorage.setItem('graficon-schedule-sort-direction', direction);
     applyTableFilters();
 });
-completedSortDirectionButton.addEventListener('click', () => {
-    const direction = completedSortDirectionButton.dataset.direction === 'asc' ? 'desc' : 'asc';
-    setSortDirectionButton(completedSortDirectionButton, direction);
-    localStorage.setItem('graficon-completed-sort-direction', direction);
-    applyTableFilters();
-});
+if (completedSortDirectionButton) {
+    completedSortDirectionButton.addEventListener('click', () => {
+        const direction = completedSortDirectionButton.dataset.direction === 'asc' ? 'desc' : 'asc';
+        setSortDirectionButton(completedSortDirectionButton, direction);
+        localStorage.setItem('graficon-completed-sort-direction', direction);
+        applyTableFilters();
+    });
+}
 
 const updateSelectionState = () => {
     const count = selectedIds.size;
@@ -873,7 +1091,9 @@ const selectAllRows = (container, selectAllCheckbox) => {
 };
 
 selectAllSchedule.addEventListener('change', () => selectAllRows(scheduleBody, selectAllSchedule));
-selectAllCompleted.addEventListener('change', () => selectAllRows(completedServicesBody, selectAllCompleted));
+if (selectAllCompleted) {
+    selectAllCompleted.addEventListener('change', () => selectAllRows(completedServicesBody, selectAllCompleted));
+}
 
 deleteSelectedButton.addEventListener('click', async () => {
     if (!await window.graficonConfirm({
@@ -1090,7 +1310,7 @@ const showServiceDetails = async (serviceIds) => {
             }
 
             const detailRows = [
-                ['Data', service.Data],
+                ['Data', formatServiceDate(service.Data)],
                 ['Nazwa służby', service.nazwa_sluzby],
                 ['Godzina rozpoczęcia', formatTime(service.godzina_rozpoczecia), service.poprzednia_godzina_rozpoczecia],
                 ['Miejsce rozpoczęcia', service.miejsce_rozpoczecia],
@@ -1156,8 +1376,10 @@ const renderSchedulePage = () => {
             else if (scheduleOverlapIds.has(service.id)) row.classList.add('table-warning');
             const bounds = parseServiceBounds(service);
             const isInProgress = bounds && bounds.start <= now && now < bounds.end;
+            const upcomingBounds = getUpcomingServiceCountdown(service, now);
             if (isInProgress) row.classList.add('service-in-progress');
-            [service.Data, service.nazwa_sluzby, hasVehicleCount(service) ? service.liczba_pojazdow : '', service.uwagi_grafikowe || '-', formatTime(service.godzina_rozpoczecia), service.miejsce_rozpoczecia || '-', formatTime(service.godzina_zakoczenia), calculateServiceDuration(service), service.miejsce_zakonczenia || '-', service.firma || '-'].forEach((value, index) => {
+            if (upcomingBounds) row.classList.add('service-upcoming');
+            [formatServiceDate(service.Data), service.nazwa_sluzby, hasVehicleCount(service) ? service.liczba_pojazdow : '', service.uwagi_grafikowe || '-', formatTime(service.godzina_rozpoczecia), service.miejsce_rozpoczecia || '-', formatTime(service.godzina_zakoczenia), calculateServiceDuration(service), service.miejsce_zakonczenia || '-', service.firma || '-'].forEach((value, index) => {
                 const cell = document.createElement('td');
                 cell.dataset.label = serviceColumnLabels[index];
                 if (index === 2 && !hasVehicleCount(service)) cell.classList.add('mobile-hide');
@@ -1171,7 +1393,14 @@ const renderSchedulePage = () => {
                         const countdown = document.createElement('span');
                         countdown.className = 'service-countdown';
                         countdown.dataset.endTimestamp = String(bounds.end.getTime());
-                        countdown.textContent = formatRemainingTime(bounds.end);
+                        countdown.textContent = `Do końca: ${formatRemainingTime(bounds.end)}`;
+                        cell.appendChild(countdown);
+                    }
+                    if (upcomingBounds) {
+                        const countdown = document.createElement('span');
+                        countdown.className = 'service-countdown service-countdown-upcoming';
+                        countdown.dataset.startTimestamp = String(upcomingBounds.start.getTime());
+                        countdown.textContent = `Do rozpoczęcia: ${formatRemainingTime(upcomingBounds.start)}`;
                         cell.appendChild(countdown);
                     }
                 } else {
@@ -1218,7 +1447,16 @@ const updateLiveScheduleIndicators = () => {
     }
 
     scheduleBody.querySelectorAll('.service-countdown[data-end-timestamp]').forEach((countdown) => {
-        countdown.textContent = formatRemainingTime(new Date(Number(countdown.dataset.endTimestamp)));
+        countdown.textContent = `Do końca: ${formatRemainingTime(new Date(Number(countdown.dataset.endTimestamp)))}`;
+    });
+    scheduleBody.querySelectorAll('.service-countdown[data-start-timestamp]').forEach((countdown) => {
+        countdown.textContent = `Do rozpoczęcia: ${formatRemainingTime(new Date(Number(countdown.dataset.startTimestamp)))}`;
+    });
+    document.querySelectorAll('.calendar-list-countdown[data-start-timestamp]').forEach((countdown) => {
+        countdown.textContent = `Do rozpoczęcia: ${formatRemainingTime(new Date(Number(countdown.dataset.startTimestamp)))}`;
+    });
+    document.querySelectorAll('.calendar-list-countdown[data-end-timestamp]').forEach((countdown) => {
+        countdown.textContent = `Do końca: ${formatRemainingTime(new Date(Number(countdown.dataset.endTimestamp)))}`;
     });
 };
 setInterval(updateLiveScheduleIndicators, 1000);
@@ -1251,19 +1489,31 @@ const loadScheduleServices = () => {
     scheduleServices = [];
     dataState.showTableLoading(scheduleBody, 11, 'Ładowanie nadchodzących służb...');
     dataState.showPanelLoading(calendarGrid, 'Ładowanie grafiku...');
-    return fetch(`../api/grafik.php?timestamp=${Date.now()}`)
-    .then((response) => {
-        if (response.status === 401) {
+    return Promise.all([
+        fetch(`../api/grafik.php?timestamp=${Date.now()}`),
+        fetch(`../api/przeszle-sluzby.php?timestamp=${Date.now()}`),
+    ])
+    .then(async ([scheduleResponse, completedResponse]) => {
+        if (scheduleResponse.status === 401 || completedResponse.status === 401) {
             window.location.href = 'logowanie.html';
-            return Promise.reject(new Error('Wymagane logowanie.'));
+            throw new Error('Wymagane logowanie.');
         }
-        if (!response.ok) {
+        if (!scheduleResponse.ok || !completedResponse.ok) {
             throw new Error('Nie udało się pobrać grafiku.');
         }
-        return response.json();
-    })
-    .then((data) => {
+        const [data, completedServicesData] = await Promise.all([
+            scheduleResponse.json(),
+            completedResponse.json(),
+        ]);
+        if (!Array.isArray(completedServicesData)) {
+            throw new Error('Nie udało się pobrać zakończonych służb.');
+        }
         const services = data.services;
+        const uniqueCalendarServices = new Map();
+        [...services, ...completedServicesData].forEach((service) => {
+            uniqueCalendarServices.set(String(service.id), service);
+        });
+        allServices = [...uniqueCalendarServices.values()];
         scheduleServices = services;
         scheduleLoaded = true;
         dataState.setBusy(calendarGrid, false);
@@ -1273,7 +1523,6 @@ const loadScheduleServices = () => {
         scheduleOutdatedIds = new Set(services
             .filter((service) => Number(service.gait_nieaktualna) === 1 && isOutdatedGaitService(service))
             .map((service) => service.id));
-        allServices = allServices.concat(services);
         renderCalendar();
 
         if (data.gait_last_sync) {
@@ -1307,7 +1556,7 @@ const loadScheduleServices = () => {
 loadScheduleServices();
 
 const renderCompletedPage = () => {
-    if (!completedLoaded) return;
+    if (!completedLoaded || !completedServicesBody || !completedResultsCount || !completedPageInfo || !previousCompletedPage || !nextCompletedPage || !selectAllCompleted) return;
     const filteredCompletedServices = getFilteredCompletedServices();
     completedResultsCount.textContent = `Wyniki: ${formatServiceCount(filteredCompletedServices.length)}`;
     const totalPages = Math.max(1, Math.ceil(filteredCompletedServices.length / completedPageSize));
@@ -1324,7 +1573,7 @@ const renderCompletedPage = () => {
             row.dataset.company = service.firma || '';
             addCompany(service.firma);
             addSelectionCheckbox(row, service);
-            [service.Data, service.nazwa_sluzby, hasVehicleCount(service) ? service.liczba_pojazdow : '', service.uwagi_grafikowe || '-', formatTime(service.godzina_rozpoczecia), service.miejsce_rozpoczecia || '-', formatTime(service.godzina_zakoczenia), calculateServiceDuration(service), service.miejsce_zakonczenia || '-', service.firma || '-'].forEach((value, index) => {
+            [formatServiceDate(service.Data), service.nazwa_sluzby, hasVehicleCount(service) ? service.liczba_pojazdow : '', service.uwagi_grafikowe || '-', formatTime(service.godzina_rozpoczecia), service.miejsce_rozpoczecia || '-', formatTime(service.godzina_zakoczenia), calculateServiceDuration(service), service.miejsce_zakonczenia || '-', service.firma || '-'].forEach((value, index) => {
                 const cell = document.createElement('td');
                 cell.dataset.label = serviceColumnLabels[index];
                 if (index === 2 && !hasVehicleCount(service)) cell.classList.add('mobile-hide');
@@ -1364,31 +1613,40 @@ const renderCompletedPage = () => {
     updateSelectAllState(completedServicesBody, selectAllCompleted);
 };
 
-previousCompletedPage.addEventListener('click', () => {
-    if (completedPage > 1) {
-        completedPage--;
-        renderCompletedPage();
-    }
-});
-nextCompletedPage.addEventListener('click', () => {
-    const filteredCount = getFilteredCompletedServices().length;
-    if (completedPage < Math.ceil(filteredCount / completedPageSize)) {
-        completedPage++;
-        renderCompletedPage();
-    }
-});
+if (previousCompletedPage) {
+    previousCompletedPage.addEventListener('click', () => {
+        if (completedPage > 1) {
+            completedPage--;
+            renderCompletedPage();
+        }
+    });
+}
+if (nextCompletedPage) {
+    nextCompletedPage.addEventListener('click', () => {
+        const filteredCount = getFilteredCompletedServices().length;
+        if (completedPage < Math.ceil(filteredCount / completedPageSize)) {
+            completedPage++;
+            renderCompletedPage();
+        }
+    });
+}
 
-completedServicesMonth.addEventListener('change', () => {
-    localStorage.setItem('graficon-completed-month', completedServicesMonth.value);
-    applyTableFilters();
-});
-completedServicesAll.addEventListener('change', () => {
-    completedServicesMonth.disabled = completedServicesAll.checked;
-    localStorage.setItem('graficon-completed-all', completedServicesAll.checked ? '1' : '0');
-    applyTableFilters();
-});
+if (completedServicesMonth) {
+    completedServicesMonth.addEventListener('change', () => {
+        localStorage.setItem('graficon-completed-month', completedServicesMonth.value);
+        applyTableFilters();
+    });
+}
+if (completedServicesAll) {
+    completedServicesAll.addEventListener('change', () => {
+        if (completedServicesMonth) completedServicesMonth.disabled = completedServicesAll.checked;
+        localStorage.setItem('graficon-completed-all', completedServicesAll.checked ? '1' : '0');
+        applyTableFilters();
+    });
+}
 
 const loadCompletedServices = () => {
+    if (!completedServicesBody) return Promise.resolve();
     completedLoaded = false;
     completedServices = [];
     dataState.showTableLoading(completedServicesBody, 11, 'Ładowanie zakończonych służb...');
@@ -1421,4 +1679,3 @@ const loadCompletedServices = () => {
         );
     });
 };
-loadCompletedServices();

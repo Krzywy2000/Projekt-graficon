@@ -1,4 +1,14 @@
 (() => {
+    if (!document.querySelector('link[data-graficon-font-awesome]')) {
+        const fontAwesome = document.createElement('link');
+        fontAwesome.rel = 'stylesheet';
+        fontAwesome.href = 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css';
+        fontAwesome.crossOrigin = 'anonymous';
+        fontAwesome.referrerPolicy = 'no-referrer';
+        fontAwesome.dataset.graficonFontAwesome = 'true';
+        document.head.appendChild(fontAwesome);
+    }
+
     try {
         const savedPreferences = JSON.parse(localStorage.getItem('graficon-preferences') || '{}');
         const preferences = savedPreferences && typeof savedPreferences === 'object' && !Array.isArray(savedPreferences)
@@ -12,6 +22,249 @@
     }
 
     const navigationBars = document.querySelectorAll('.navbar');
+    const desktopNavigation = window.matchMedia('(min-width: 992px)');
+    if (document.body.classList.contains('app-shell')) {
+        if (!document.getElementById('mobile-bottom-nav')) {
+            const bottomNav = document.createElement('nav');
+            bottomNav.id = 'mobile-bottom-nav';
+            bottomNav.className = 'mobile-bottom-nav';
+            bottomNav.setAttribute('aria-label', 'Mobilna nawigacja');
+            const path = window.location.pathname;
+            const brandLink = document.querySelector('body.app-shell > .navbar .navbar-brand');
+            const appRoot = brandLink ? new URL('.', brandLink.href) : new URL('./', document.baseURI);
+            const bottomItems = [
+                { label: 'Główna', icon: 'fa-house', href: new URL('index.html', appRoot).pathname },
+                { label: 'Grafik', icon: 'fa-calendar-days', href: new URL('pages/grafik.html', appRoot).pathname },
+                { label: 'Dodaj', icon: 'fa-calendar-plus', href: new URL('pages/dodaj-sluzbe.html', appRoot).pathname },
+                { label: 'Statystyki', icon: 'fa-chart-simple', href: new URL('pages/statystyki.html', appRoot).pathname },
+                { label: 'Więcej', icon: 'fa-bars', href: '#' },
+            ];
+            bottomItems.forEach((item) => {
+                const link = document.createElement(item.label === 'Więcej' ? 'button' : 'a');
+                if (item.label === 'Więcej') {
+                    link.type = 'button';
+                    link.setAttribute('aria-expanded', 'false');
+                    link.addEventListener('click', () => {
+                        const sheet = document.getElementById('mobile-more-sheet');
+                        const backdrop = document.getElementById('mobile-more-backdrop');
+                        const isOpen = sheet?.classList.contains('mobile-more-sheet-open');
+                        sheet?.classList.toggle('mobile-more-sheet-open', !isOpen);
+                        backdrop?.classList.toggle('mobile-more-backdrop-open', !isOpen);
+                        link.setAttribute('aria-expanded', String(!isOpen));
+                        if (!isOpen) sheet?.querySelector('a, button')?.focus();
+                    });
+                } else {
+                    link.href = item.href;
+                }
+                link.className = 'mobile-bottom-nav-item';
+                if (item.label !== 'Więcej' && path.endsWith(item.href.replace(/^\//, '').split('/').pop())) {
+                    link.classList.add('active');
+                } else if (item.label === 'Główna' && path.endsWith('/index.html')) {
+                    link.classList.add('active');
+                }
+                link.innerHTML = `<i class="fa-solid ${item.icon}" aria-hidden="true"></i><span>${item.label}</span>`;
+                bottomNav.appendChild(link);
+            });
+            const meta = document.createElement('div');
+            meta.className = 'mobile-bottom-nav-meta';
+            meta.textContent = '© 2026 Graficon · Wersja 1.3';
+            bottomNav.appendChild(meta);
+
+            const backdrop = document.createElement('button');
+            backdrop.type = 'button';
+            backdrop.id = 'mobile-more-backdrop';
+            backdrop.className = 'mobile-more-backdrop';
+            backdrop.setAttribute('aria-label', 'Zamknij menu');
+            backdrop.addEventListener('click', () => {
+                sheet.classList.remove('mobile-more-sheet-open');
+                backdrop.classList.remove('mobile-more-backdrop-open');
+                bottomNav.querySelector('[aria-expanded="true"]')?.setAttribute('aria-expanded', 'false');
+            });
+
+            const sheet = document.createElement('section');
+            sheet.id = 'mobile-more-sheet';
+            sheet.className = 'mobile-more-sheet';
+            sheet.setAttribute('aria-label', 'Więcej opcji');
+            sheet.setAttribute('aria-modal', 'true');
+            sheet.setAttribute('role', 'dialog');
+
+            const handle = document.createElement('div');
+            handle.className = 'mobile-more-sheet-handle';
+            const sheetHeader = document.createElement('div');
+            sheetHeader.className = 'mobile-more-sheet-header';
+            const sheetTitle = document.createElement('strong');
+            sheetTitle.textContent = 'Więcej';
+            const close = document.createElement('button');
+            close.type = 'button';
+            close.className = 'mobile-more-sheet-close';
+            close.setAttribute('aria-label', 'Zamknij menu');
+            close.innerHTML = '<i class="fa-solid fa-xmark" aria-hidden="true"></i>';
+            close.addEventListener('click', () => {
+                sheet.classList.remove('mobile-more-sheet-open');
+                backdrop.classList.remove('mobile-more-backdrop-open');
+                bottomNav.querySelector('[aria-expanded="true"]')?.setAttribute('aria-expanded', 'false');
+                bottomNav.querySelector('.mobile-bottom-nav-item:last-of-type')?.focus();
+            });
+            sheetHeader.append(sheetTitle, close);
+            sheet.append(handle, sheetHeader);
+
+            const sheetSections = [
+                {
+                    title: 'Narzędzia',
+                    items: [
+                        ['Baza pojazdów', new URL('pages/baza-pojazdow.html', appRoot).pathname, 'fa-bus'],
+                        ['Projekt grafiku', new URL('pages/projekt-grafiku.html', appRoot).pathname, 'fa-calendar-check'],
+                    ],
+                },
+                {
+                    title: 'Informacje',
+                    items: [
+                        ['Komunikaty', new URL('pages/komunikaty.html', appRoot).pathname, 'fa-bullhorn'],
+                        ['Historia służb', new URL('pages/historia-sluzb.html', appRoot).pathname, 'fa-clock-rotate-left'],
+                    ],
+                },
+                {
+                    title: 'Konto',
+                    items: [
+                        ['Ustawienia', new URL('pages/ustawienia.html', appRoot).pathname, 'fa-gear'],
+                        ['O aplikacji', new URL('pages/o-graficonie.html', appRoot).pathname, 'fa-circle-info'],
+                        ['Wyloguj', new URL('api/logout.php', appRoot).pathname, 'fa-right-from-bracket'],
+                    ],
+                },
+            ];
+            sheetSections.forEach((section) => {
+                const sectionElement = document.createElement('div');
+                sectionElement.className = 'mobile-more-section';
+                const title = document.createElement('div');
+                title.className = 'mobile-more-section-title';
+                title.textContent = section.title;
+                sectionElement.appendChild(title);
+                section.items.forEach(([label, href, icon]) => {
+                    const link = document.createElement('a');
+                    link.className = 'mobile-more-link';
+                    link.href = href;
+                    link.innerHTML = `<i class="fa-solid ${icon}" aria-hidden="true"></i><span>${label}</span><i class="fa-solid fa-chevron-right mobile-more-arrow" aria-hidden="true"></i>`;
+                    sectionElement.appendChild(link);
+                });
+                sheet.appendChild(sectionElement);
+            });
+
+            document.body.appendChild(bottomNav);
+            document.body.append(backdrop, sheet);
+
+            document.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape' && sheet.classList.contains('mobile-more-sheet-open')) {
+                    sheet.classList.remove('mobile-more-sheet-open');
+                    backdrop.classList.remove('mobile-more-backdrop-open');
+                    bottomNav.querySelector('[aria-expanded="true"]')?.setAttribute('aria-expanded', 'false');
+                }
+            });
+        }
+        const navigationCollapse = document.querySelector('body.app-shell > .navbar .navbar-collapse');
+        if (navigationCollapse) {
+            const originalNav = navigationCollapse.querySelector('.navbar-nav');
+            const originalItems = originalNav ? [...originalNav.querySelectorAll('.nav-item')] : [];
+            const homeLink = [...document.querySelectorAll('body.app-shell > .navbar .nav-link')]
+                .find((link) => link.textContent.trim().toLocaleLowerCase('pl-PL') === 'strona główna');
+            const baseUrl = homeLink
+                ? new URL(homeLink.getAttribute('href'), document.baseURI)
+                : new URL('./index.html', document.baseURI);
+
+            const existingByLabel = new Map(originalItems.map((item) => {
+                const link = item.querySelector('.nav-link');
+                return [link?.textContent.trim().toLocaleLowerCase('pl-PL') || '', item];
+            }));
+
+            const sections = [
+                {
+                    title: 'Główne',
+                    labels: ['strona główna', 'grafik', 'statystyki'],
+                },
+                {
+                    title: 'Narzędzia',
+                    labels: ['baza pojazdów', 'projekt grafiku', 'dodaj służbę'],
+                },
+                {
+                    title: 'Informacje',
+                    labels: ['komunikaty', 'historia służb'],
+                },
+                {
+                    title: 'Konto',
+                    labels: ['ustawienia', 'wyloguj'],
+                },
+            ];
+
+            const makeLinkItem = (label, href) => {
+                const item = document.createElement('li');
+                item.className = 'nav-item';
+                const link = document.createElement('a');
+                link.className = 'nav-link';
+                link.href = href;
+                link.textContent = label;
+                item.appendChild(link);
+                return item;
+            };
+
+            const scheduleHistoryUrl = new URL('pages/historia-sluzb.html', baseUrl);
+            const announcementsUrl = new URL('pages/komunikaty.html', baseUrl);
+
+            if (!existingByLabel.has('projekt grafiku')) {
+                existingByLabel.set('projekt grafiku', makeLinkItem('Projekt grafiku', new URL('pages/projekt-grafiku.html', baseUrl).href));
+            }
+            if (!existingByLabel.has('komunikaty')) {
+                existingByLabel.set('komunikaty', makeLinkItem('Komunikaty', announcementsUrl.href));
+            }
+            if (!existingByLabel.has('historia służb')) {
+                existingByLabel.set('historia służb', makeLinkItem('Historia służb', scheduleHistoryUrl.href));
+            }
+
+            const usedItems = new Set();
+            navigationCollapse.replaceChildren();
+            sections.forEach((section) => {
+                const items = section.labels
+                    .map((label) => existingByLabel.get(label))
+                    .filter((item) => item && !usedItems.has(item));
+                if (items.length === 0) return;
+                items.forEach((item) => usedItems.add(item));
+
+                const group = document.createElement('div');
+                group.className = 'nav-menu-section';
+                if (section.title === 'Konto') group.classList.add('nav-menu-section-account');
+                const title = document.createElement('div');
+                title.className = 'nav-menu-section-title';
+                title.textContent = section.title;
+                const list = document.createElement('ul');
+                list.className = 'navbar-nav nav-menu-section-list';
+                items.forEach((item) => list.appendChild(item));
+                group.append(title, list);
+                navigationCollapse.appendChild(group);
+            });
+        }
+
+        const iconPaths = {
+            'strona główna': 'fa-house',
+            'grafik': 'fa-calendar-days',
+            'dodaj służbę': 'fa-calendar-plus',
+            'statystyki': 'fa-chart-simple',
+            'baza pojazdów': 'fa-bus',
+            'projekt grafiku': 'fa-calendar-check',
+            'komunikaty': 'fa-bullhorn',
+            'historia służb': 'fa-clock-rotate-left',
+            'ustawienia': 'fa-gear',
+            'wyloguj': 'fa-right-from-bracket',
+        };
+        document.querySelectorAll('body.app-shell > .navbar .navbar-nav .nav-link').forEach((link) => {
+            if (link.querySelector('.nav-menu-icon')) return;
+            const label = link.textContent.trim().toLocaleLowerCase('pl-PL');
+            const icon = iconPaths[label];
+            if (!icon) return;
+            const iconWrap = document.createElement('span');
+            iconWrap.className = 'nav-menu-icon';
+            iconWrap.setAttribute('aria-hidden', 'true');
+            iconWrap.innerHTML = `<i class="fa-solid ${icon}" aria-hidden="true"></i>`;
+            link.insertBefore(iconWrap, link.firstChild);
+        });
+    }
     if (navigationBars.length > 0) {
         let isCompact = false;
         let isQueued = false;
@@ -19,6 +272,11 @@
         // Histereza zapobiega miganiu: zmniejszenie paska zmienia wysokość strony i pozycję przewijania.
         const updateNavigation = () => {
             isQueued = false;
+            if (desktopNavigation.matches) {
+                navigationBars.forEach((navigationBar) => navigationBar.classList.remove('navbar-compact'));
+                isCompact = false;
+                return;
+            }
             const scrollY = window.scrollY;
             const next = isCompact ? scrollY > 10 : scrollY > 80;
             if (next === isCompact) {

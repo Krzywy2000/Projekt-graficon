@@ -239,6 +239,7 @@ try {
     header('Location: ' . applicationPath('pages/ustawienia.html?result=success'), true, 303);
     exit;
 } catch (Throwable $exception) {
+    error_log('USTAWIENIA_API_ERROR: ' . $exception->getMessage());
     http_response_code(500);
     echo json_encode(['message' => 'Nie udało się zapisać ustawień.'], JSON_UNESCAPED_UNICODE);
 }
