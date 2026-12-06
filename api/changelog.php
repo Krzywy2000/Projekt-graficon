@@ -27,7 +27,7 @@ const CHANGELOG_HISTORY = [
             'Nowa kolumna „Czas pracy" we wszystkich widokach służb (strona główna, grafik, zakończone służby, eksport PDF) pokazuje czas pracy sformatowany jako „8h" lub „8h 30m".',
             'Sekcja „Komunikaty GAiT" rozszerza się na całą szerokość strony, gdy sekcja ZTM jest ukryta, zapewniając lepsze wykorzystanie przestrzeni na ekranie.',
             'Poprawiono obsługę polskich znaków diakrytycznych w nazwie miast, aby prawidłowo rozpoznawać varianty kodowania (Gdańsk/Gda?sk, Poznań/Pozna\u0144).',
-            'Zmieniono bazę pojazdów z tabeli na nowoczesny layout kart z bogatymi informacjami: zdjęcia pojazdów, badge'ami operatorów, marką i rokiem produkcji; grida jest w pełni responsywna (1 kolumna na telefonie, auto-fill na desktopie).',
+            'Zmieniono bazę pojazdów z tabeli na nowoczesny layout kart z bogatymi informacjami: zdjęcia pojazdów, badge\'ami operatorów, marką i rokiem produkcji; grida jest w pełni responsywna (1 kolumna na telefonie, auto-fill na desktopie).',
             'Przywrócono synchronizację Cristalbus z historią pojazdów i numerami linii; historia pojazdu pokazuje konkretne linie publiczne ZTM zamiast numerów serwisów.',
             'Naprawiono parsowanie godzin w historii pojazdów Cristalbus poprzez dokładne szukanie formatu HH:MM; eliminuje fałszywe pozytywne i niezawodnie parsuje wszystkie 200+ usług dziennie.',
             'Migracja harmonogramów pojazdów z Cristalbus na generowanie z otwartych danych Gdańska (niezawodne, historyczne do 14 dni); dodano nowe profile pojazdów dla autobusów i tramwajów z różnymi godzinami pracy dla dni roboczych, weekendu i niedziel.',

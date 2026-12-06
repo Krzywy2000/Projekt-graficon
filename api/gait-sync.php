@@ -352,8 +352,13 @@ function parseGaitAnnouncementsHtml(string $html): array
     @$document->loadHTML($html);
     $announcements = [];
     $headerMap = []; // Mapa indeksów kolumn
+    $totalRows = 0;
+    $skippedNoHeaders = 0;
+    $skippedNoColumns = 0;
+    $parsedCount = 0;
 
     foreach ($document->getElementsByTagName('tr') as $tableRow) {
+        $totalRows++;
         $values = [];
         $fileUrl = '';
         foreach ($tableRow->childNodes as $cell) {
@@ -395,6 +400,9 @@ function parseGaitAnnouncementsHtml(string $html): array
                 if (!isset($headerMap['number'])) {
                     $headerMap['number'] = 2; // Domyślnie 3-ta kolumna
                 }
+                error_log('PARSER: Found headers at row ' . $totalRows . ': ' . json_encode($headerMap));
+            } else {
+                $skippedNoHeaders++;
             }
             continue;
         }
@@ -402,6 +410,8 @@ function parseGaitAnnouncementsHtml(string $html): array
         // Sprawdzaj, czy mamy wystarczającą liczbę kolumn
         $maxIdx = max($headerMap['date'] ?? 0, $headerMap['name'] ?? 0, $headerMap['number'] ?? 0);
         if (count($values) <= $maxIdx) {
+            $skippedNoColumns++;
+            error_log('PARSER: Skipping row ' . $totalRows . ' - not enough columns. Have ' . count($values) . ', need >' . $maxIdx . '. Values: ' . implode(' | ', array_slice($values, 0, 5)));
             continue;
         }
 
@@ -411,16 +421,27 @@ function parseGaitAnnouncementsHtml(string $html): array
 
         $date = DateTime::createFromFormat('Y-m-d', $dateValue) ?: DateTime::createFromFormat('d.m.Y', $dateValue);
         if (!$date || $name === '') {
+            error_log('PARSER: Skipping row ' . $totalRows . ' - invalid date or empty name. Date="' . $dateValue . '", Name="' . $name . '"');
             continue;
         }
 
-        $announcements[] = [
+        $parsedCount++;
+        $announcement = [
             'date' => $date->format('Y-m-d'),
             'name' => $name,
             'number' => $number,
             'file_url' => $fileUrl !== '' ? 'https://podzialy.gait.pl/' . ltrim($fileUrl, '/') : '',
         ];
+        
+        // Log tylko jeśli data jest z listopada
+        if (strpos($announcement['date'], '2026-11') === 0) {
+            error_log('PARSER: Extracted announcement (Nov 2026): ' . json_encode($announcement));
+        }
+        
+        $announcements[] = $announcement;
     }
+    
+    error_log('PARSER: Total rows=' . $totalRows . ', Parsed=' . $parsedCount . ', SkippedNoHeaders=' . $skippedNoHeaders . ', SkippedNoColumns=' . $skippedNoColumns);
     return $announcements;
 }
 
@@ -522,7 +543,7 @@ function syncGaitAnnouncements(PDO $connection, int $userId, array $announcement
     $existsStatement = $connection->prepare(
         'SELECT 1
          FROM gait_komunikaty
-         WHERE (numer_polecenia <> "" AND numer_polecenia = :number)
+         WHERE (numer_polecenia <> "" AND numer_polecenia = :number AND data_polecenia = :date)
             OR (numer_polecenia = ""
                 AND data_polecenia = :date
                 AND nazwa_polecenia = :name
@@ -531,27 +552,53 @@ function syncGaitAnnouncements(PDO $connection, int $userId, array $announcement
     );
 
     $added = 0;
-    foreach ($announcements as $announcement) {
+    $skipped = 0;
+    error_log('SYNC_ANNOUNCEMENTS: Starting with ' . count($announcements) . ' announcements from parser');
+    
+    foreach ($announcements as $idx => $announcement) {
+        error_log('SYNC_ANNOUNCEMENTS: Processing announcement #' . ($idx + 1) . ': Date=' . $announcement['date'] . ', Num=' . $announcement['number']);
+        
         $parameters = [
             'date' => $announcement['date'],
             'name' => $announcement['name'],
             'number' => $announcement['number'],
             'file_url' => $announcement['file_url'],
         ];
-        $existsStatement->execute($parameters);
-        if ($existsStatement->fetchColumn() !== false) {
+        
+        try {
+            $existsStatement->execute($parameters);
+            $existsRow = $existsStatement->fetchColumn();
+            
+            // Log duplikat check dla wszystkich z listopada
+            if (strpos($announcement['date'], '2026-11') === 0) {
+                error_log('SYNC_ANNOUNCEMENTS: Duplicate check for #' . ($idx + 1) . ': Date=' . $announcement['date'] . ', Number=' . $announcement['number'] . ' => ' . ($existsRow !== false ? 'EXISTS' : 'NOT EXISTS'));
+            }
+        } catch (Exception $e) {
+            error_log('SYNC_ANNOUNCEMENTS: ERROR during duplicate check #' . ($idx + 1) . ': ' . $e->getMessage());
+            continue;
+        }
+        
+        if ($existsRow !== false) {
+            $skipped++;
+            if (strpos($announcement['date'], '2026-11') === 0) {
+                error_log('SYNC_ANNOUNCEMENTS: Skipping duplicate #' . ($idx + 1) . ': ' . json_encode($announcement));
+            }
             continue;
         }
 
-        $insertStatement->execute([
-            'user_id' => $userId,
-            ...$parameters,
-        ]);
+        $insertStatement->execute(array_merge(
+            ['user_id' => $userId],
+            $parameters
+        ));
         if ($insertStatement->rowCount() > 0) {
             $added++;
+            if (strpos($announcement['date'], '2026-11') === 0) {
+                error_log('SYNC_ANNOUNCEMENTS: Added #' . ($idx + 1) . ': ' . json_encode($announcement));
+            }
         }
     }
-
+    
+    error_log('SYNC_ANNOUNCEMENTS: Finished - Added=' . $added . ', Skipped=' . $skipped);
     return $added;
 }
 
@@ -572,6 +619,7 @@ function syncGaitServices(PDO $connection, int $userId, string $login, string $p
         $announcementsAdded = syncGaitAnnouncements($connection, $userId, parseGaitAnnouncementsHtml($html));
     } catch (Throwable $announcementException) {
         $announcementsSyncStatus = 'error';
+        error_log('SYNC_GAiT_ANNOUNCEMENTS_EXCEPTION: ' . $announcementException->getMessage() . ' at ' . $announcementException->getFile() . ':' . $announcementException->getLine());
     }
 
     $servicesToInsert = [];
