@@ -66,6 +66,7 @@ try {
             'imie' => $user['imie'],
             'nazwisko' => $user['nazwisko'],
             'login' => $user['login'],
+            'last_sync_at' => $_SESSION['data_sync_at'] ?? null,
             'email' => $user['email'] ?? '',
             'share' => $user['share'],
             'gait_auto_sync' => $user['gait_auto_sync'],

@@ -17,7 +17,7 @@
             html:not(.vehicles-ready)::before {
                 content: var(--vehicle-loading-message, 'Przygotowujemy Twój grafik');
                 animation: vehicle-loading-message 1.8s ease-in-out infinite;
-                color: #FFFFFF;
+                color: var(--graficon-text);
                 font-size: 1.05rem;
                 font-weight: 600;
                 letter-spacing: 0.02em;
@@ -51,6 +51,7 @@
         <link rel="stylesheet" href="../assets/theme.css">
     </head>
     <body class="app-shell d-flex flex-column min-vh-100 bg-body-tertiary text-light">
+        <a class="skip-link" href="#main-content">Pomiń nawigację i przejdź do treści głównej</a>
         <nav class="navbar navbar-expand-lg navbar-dark bg-dark" aria-label="Główna nawigacja">
             <div class="container">
                 <a class="navbar-brand" href="../index.html">
@@ -72,11 +73,15 @@
                 </div>
             </div>
         </nav>
-        <main class="flex-grow-1 py-5 vehicles-main" style="width: 100%; padding-left: 1rem; padding-right: 1rem;">
+        <main id="main-content" tabindex="-1" class="flex-grow-1 py-5 vehicles-main" style="width: 100%; padding-left: 1rem; padding-right: 1rem;">
             <section class="card bg-body border-secondary shadow-lg mx-auto vehicles-section" aria-labelledby="vehicles-title">
                 <div class="card-body p-4 p-md-5">
-                    <h1 id="vehicles-title" class="h3 mb-1">Baza pojazdów</h1>
-                    <p class="text-body-secondary mb-4">Autobusy z oficjalnej bazy pojazdów ZTM w Gdańsku.</p>
+                    <header class="app-page-header">
+                        <div>
+                            <h1 id="vehicles-title" class="h3 mb-1">Baza pojazdów</h1>
+                            <p class="text-body-secondary mb-0">Autobusy z oficjalnej bazy pojazdów ZTM w Gdańsku.</p>
+                        </div>
+                    </header>
                     <div id="vehicles-message" class="d-none" role="alert"></div>
                     <div class="row g-2 align-items-end mb-2 compact-filter-controls">
                         <div class="col-12 col-md-6 col-xl-4 filter-search-control">
@@ -84,7 +89,7 @@
                                 <label for="vehicle-search" class="form-label mb-1">Szukaj pojazdów</label>
                                 <button id="vehicle-search-clear" type="button" class="btn btn-link btn-sm p-0 d-none" aria-label="Wyczyść wyszukiwanie pojazdów">Wyczyść</button>
                             </div>
-                            <input id="vehicle-search" type="search" class="form-control form-control-sm" placeholder="Numer, operator, marka, model..." autocomplete="off">
+                            <input id="vehicle-search" type="search" class="form-control form-control-sm" placeholder="Numer, operator, marka, model…" autocomplete="off">
                         </div>
                         <div class="col-12 col-md-6 col-xl-3 filter-operator-control">
                             <label for="operator-filter" class="form-label mb-1">Operator</label>
@@ -140,7 +145,7 @@
         </main>
         <footer class="bg-dark text-white py-3">
             <div class="container">
-                <p class="text-white-50 small text-center mb-0">&copy; 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.3</p>
+                <p class="text-white-50 small text-center mb-0">&copy; 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.4</p>
             </div>
         </footer>
         <div class="modal fade" id="vehicle-details-modal" tabindex="-1" aria-labelledby="vehicle-details-title" aria-hidden="true">
@@ -194,7 +199,7 @@
                             <h3 class="h6">Uwagi</h3>
                             <form id="vehicle-note-form" class="mb-3" data-confirm-unsaved data-unsaved-async>
                                 <label for="vehicle-note" class="visually-hidden">Treść uwagi</label>
-                                <textarea id="vehicle-note" class="form-control mb-2" rows="3" maxlength="2000" placeholder="Wpisz uwagę dotyczącą pojazdu..." required></textarea>
+                                <textarea id="vehicle-note" class="form-control mb-2" rows="3" maxlength="2000" placeholder="Wpisz uwagę dotyczącą pojazdu…" required></textarea>
                                 <div class="d-flex justify-content-between align-items-center gap-3">
                                     <p id="vehicle-notes-status" class="small text-body-secondary mb-0" aria-live="polite">Trwa odczyt uwag...</p>
                                     <button type="submit" class="btn btn-primary btn-sm">Dodaj uwagę</button>
@@ -698,7 +703,9 @@
 
                 if (sortedVehicles.length === 0) {
                     const emptyDiv = document.createElement('div');
-                    emptyDiv.className = 'vehicles-empty-state';
+                    emptyDiv.className = 'vehicles-empty-state app-data-state app-data-state-empty';
+                    emptyDiv.setAttribute('role', 'status');
+                    emptyDiv.setAttribute('aria-live', 'polite');
                     const title = document.createElement('div');
                     title.className = 'vehicles-empty-state-title';
                     title.textContent = 'Brak pojazdów';
@@ -879,12 +886,12 @@
                     const errorDiv = document.createElement('div');
                     errorDiv.className = 'vehicles-empty-state';
                     const alert = document.createElement('div');
-                    alert.className = 'alert alert-danger mb-0';
+                    alert.className = 'alert alert-danger mb-0 app-data-state app-data-state-error';
                     alert.setAttribute('role', 'alert');
                     alert.innerHTML = '<strong>Błąd!</strong> Nie udało się pobrać bazy autobusów ZTM.';
                     const retryButton = document.createElement('button');
                     retryButton.type = 'button';
-                    retryButton.className = 'btn btn-outline-danger btn-sm mt-2';
+                    retryButton.className = 'btn btn-outline-danger btn-sm mt-2 app-data-state-retry';
                     retryButton.textContent = 'Spróbuj ponownie';
                     retryButton.addEventListener('click', loadVehicles);
                     errorDiv.appendChild(alert);

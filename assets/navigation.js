@@ -39,19 +39,17 @@
                 { label: 'Statystyki', icon: 'fa-chart-simple', href: new URL('pages/statystyki.html', appRoot).pathname },
                 { label: 'Więcej', icon: 'fa-bars', href: '#' },
             ];
+            let moreButton;
             bottomItems.forEach((item) => {
                 const link = document.createElement(item.label === 'Więcej' ? 'button' : 'a');
                 if (item.label === 'Więcej') {
                     link.type = 'button';
                     link.setAttribute('aria-expanded', 'false');
+                    moreButton = link;
                     link.addEventListener('click', () => {
                         const sheet = document.getElementById('mobile-more-sheet');
-                        const backdrop = document.getElementById('mobile-more-backdrop');
                         const isOpen = sheet?.classList.contains('mobile-more-sheet-open');
-                        sheet?.classList.toggle('mobile-more-sheet-open', !isOpen);
-                        backdrop?.classList.toggle('mobile-more-backdrop-open', !isOpen);
-                        link.setAttribute('aria-expanded', String(!isOpen));
-                        if (!isOpen) sheet?.querySelector('a, button')?.focus();
+                        setMobileMoreSheetOpen(!isOpen);
                     });
                 } else {
                     link.href = item.href;
@@ -67,7 +65,7 @@
             });
             const meta = document.createElement('div');
             meta.className = 'mobile-bottom-nav-meta';
-            meta.textContent = '© 2026 Graficon · Wersja 1.3';
+            meta.textContent = '© 2026 Graficon · Wersja 1.4';
             bottomNav.appendChild(meta);
 
             const backdrop = document.createElement('button');
@@ -75,11 +73,7 @@
             backdrop.id = 'mobile-more-backdrop';
             backdrop.className = 'mobile-more-backdrop';
             backdrop.setAttribute('aria-label', 'Zamknij menu');
-            backdrop.addEventListener('click', () => {
-                sheet.classList.remove('mobile-more-sheet-open');
-                backdrop.classList.remove('mobile-more-backdrop-open');
-                bottomNav.querySelector('[aria-expanded="true"]')?.setAttribute('aria-expanded', 'false');
-            });
+            backdrop.addEventListener('click', () => setMobileMoreSheetOpen(false));
 
             const sheet = document.createElement('section');
             sheet.id = 'mobile-more-sheet';
@@ -99,12 +93,7 @@
             close.className = 'mobile-more-sheet-close';
             close.setAttribute('aria-label', 'Zamknij menu');
             close.innerHTML = '<i class="fa-solid fa-xmark" aria-hidden="true"></i>';
-            close.addEventListener('click', () => {
-                sheet.classList.remove('mobile-more-sheet-open');
-                backdrop.classList.remove('mobile-more-backdrop-open');
-                bottomNav.querySelector('[aria-expanded="true"]')?.setAttribute('aria-expanded', 'false');
-                bottomNav.querySelector('.mobile-bottom-nav-item:last-of-type')?.focus();
-            });
+            close.addEventListener('click', () => setMobileMoreSheetOpen(false));
             sheetHeader.append(sheetTitle, close);
             sheet.append(handle, sheetHeader);
 
@@ -152,11 +141,51 @@
             document.body.appendChild(bottomNav);
             document.body.append(backdrop, sheet);
 
+            const getFocusableSheetElements = () => Array.from(sheet.querySelectorAll(
+                'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+            )).filter((element) => element.getClientRects().length > 0 && getComputedStyle(element).visibility !== 'hidden');
+
+            const setMobileMoreSheetOpen = (isOpen) => {
+                sheet.classList.toggle('mobile-more-sheet-open', isOpen);
+                backdrop.classList.toggle('mobile-more-backdrop-open', isOpen);
+                moreButton.setAttribute('aria-expanded', String(isOpen));
+                if (isOpen) {
+                    requestAnimationFrame(() => {
+                        if (sheet.classList.contains('mobile-more-sheet-open')) {
+                            getFocusableSheetElements()[0]?.focus();
+                        }
+                    });
+                } else {
+                    moreButton.focus();
+                }
+            };
+
             document.addEventListener('keydown', (event) => {
-                if (event.key === 'Escape' && sheet.classList.contains('mobile-more-sheet-open')) {
-                    sheet.classList.remove('mobile-more-sheet-open');
-                    backdrop.classList.remove('mobile-more-backdrop-open');
-                    bottomNav.querySelector('[aria-expanded="true"]')?.setAttribute('aria-expanded', 'false');
+                if (!sheet.classList.contains('mobile-more-sheet-open')) {
+                    return;
+                }
+                if (event.key === 'Escape') {
+                    event.preventDefault();
+                    setMobileMoreSheetOpen(false);
+                    return;
+                }
+                if (event.key !== 'Tab') {
+                    return;
+                }
+
+                const focusableElements = getFocusableSheetElements();
+                const firstElement = focusableElements[0];
+                const lastElement = focusableElements[focusableElements.length - 1];
+                if (!firstElement || !lastElement) {
+                    return;
+                }
+                const focusIsOutsideSheet = !sheet.contains(document.activeElement);
+                if (event.shiftKey && (document.activeElement === firstElement || focusIsOutsideSheet)) {
+                    event.preventDefault();
+                    lastElement.focus();
+                } else if (!event.shiftKey && (document.activeElement === lastElement || focusIsOutsideSheet)) {
+                    event.preventDefault();
+                    firstElement.focus();
                 }
             });
         }

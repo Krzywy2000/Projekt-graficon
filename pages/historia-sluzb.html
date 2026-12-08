@@ -45,6 +45,7 @@
                 margin-top: auto;
                 display: flex;
                 justify-content: flex-end;
+                gap: 0.5rem;
             }
             @media (max-width: 991.98px) {
                 .history-service-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -55,6 +56,7 @@
         </style>
     </head>
     <body class="app-shell d-flex flex-column min-vh-100 bg-body-tertiary text-light">
+        <a class="skip-link" href="#main-content">Pomiń nawigację i przejdź do treści głównej</a>
         <nav class="navbar navbar-expand-lg navbar-dark bg-dark" aria-label="Główna nawigacja">
             <div class="container">
                 <a class="navbar-brand" href="../index.html"><img src="../assets/logo-nowe/logo-poziome.png" alt="Graficon" width="152" height="44" class="img-fluid" style="object-fit: contain;"></a>
@@ -75,9 +77,13 @@
                 </div>
             </div>
         </nav>
-        <main class="container flex-grow-1 py-5">
-            <h1 class="h3 mb-1">Historia służb</h1>
-            <p class="text-body-secondary mb-4">Służby, które już się odbyły.</p>
+        <main id="main-content" tabindex="-1" class="container flex-grow-1 py-5">
+            <header class="app-page-header">
+                <div>
+                    <h1 class="h3 mb-1">Historia służb</h1>
+                    <p class="text-body-secondary mb-0">Służby, które już się odbyły.</p>
+                </div>
+            </header>
             <section class="card bg-body border-secondary shadow-lg" aria-labelledby="history-title">
                 <div class="card-body p-4 p-md-5">
                     <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-3">
@@ -85,7 +91,7 @@
                             <label class="form-label mb-1" for="history-month">Miesiąc</label>
                             <input id="history-month" type="month" class="form-control">
                         </div>
-                        <div class="form-check mb-2">
+                        <div class="form-check mb-2 history-all-filter">
                             <input id="history-all" class="form-check-input" type="checkbox">
                             <label class="form-check-label" for="history-all">Wszystkie miesiące</label>
                         </div>
@@ -93,7 +99,7 @@
                     <div class="row g-2 align-items-end mb-3">
                         <div class="col-12 col-md-7">
                             <label class="form-label mb-1" for="history-search">Szukaj</label>
-                            <input id="history-search" type="search" class="form-control" placeholder="Data, nazwa, miejsce, firma..." autocomplete="off">
+                            <input id="history-search" type="search" class="form-control" placeholder="Data, nazwa, miejsce, firma…" autocomplete="off">
                         </div>
                         <div class="col-12 col-md-5">
                             <label class="form-label mb-1" for="history-sort">Sortuj według</label>
@@ -106,6 +112,7 @@
                         </div>
                     </div>
                     <p id="history-results-count" class="small text-body-secondary" aria-live="polite"></p>
+                    <div id="history-message" class="d-none" role="status" aria-live="polite"></div>
                     <div id="history-body" class="history-service-grid"></div>
                     <div class="d-flex justify-content-between align-items-center gap-3 mt-3">
                         <button id="history-prev" type="button" class="btn btn-outline-light btn-sm">Poprzednia</button>
@@ -116,10 +123,11 @@
             </section>
         </main>
         <footer class="bg-dark text-white py-3">
-            <div class="container"><p class="text-white-50 small text-center mb-0">&copy; 2026 Graficon. Wszystkie prawa zastrzeżone. · Wersja 1.3</p></div>
+            <div class="container"><p class="text-white-50 small text-center mb-0">&copy; 2026 Graficon. Wszystkie prawa zastrzeżone. · Wersja 1.4</p></div>
         </footer>
         <script src="../assets/data-state.js"></script>
         <script src="../assets/navigation.js"></script>
+        <script src="../assets/csrf.js"></script>
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
         <script src="../assets/historia-sluzb.js"></script>
     </body>

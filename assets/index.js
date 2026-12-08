@@ -16,6 +16,16 @@ const otherUsersService = document.getElementById('other-users-service');
 const homeAlerts = document.getElementById('home-alerts');
 const welcomeMessage = document.getElementById('welcome-message');
 const welcomeEyebrow = document.getElementById('welcome-eyebrow');
+const welcomeSyncStatus = document.getElementById('welcome-sync-status');
+const welcomeSyncTime = document.getElementById('welcome-sync-time');
+const welcomeSyncResults = document.getElementById('welcome-sync-results');
+const setWelcomeSyncTime = (timestamp) => {
+    const syncDate = timestamp ? new Date(timestamp) : null;
+    const time = syncDate && !Number.isNaN(syncDate.getTime())
+        ? syncDate.toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' })
+        : '—';
+    welcomeSyncTime.textContent = `Ostatnia synchronizacja: ${time}`;
+};
 const defaultVehicleSection = document.getElementById('default-vehicle-section');
 const defaultVehicleNotes = document.getElementById('default-vehicle-notes');
 const defaultVehicleServices = document.getElementById('default-vehicle-services');
@@ -34,7 +44,7 @@ let defaultVehicleData = null;
 
 dataState.showPanelLoading(document.getElementById('upcoming-services-body'), 'Ładowanie najbliższych dni...');
 dataState.showPanelLoading(scheduleNotes, 'Sprawdzanie grafiku...');
-dataState.showPanelLoading(otherUsersService, 'Pobieranie udostępnionej służby...');
+dataState.showPanelLoading(otherUsersService, 'Pobieranie udostępnionych służb...');
 const ztmAnnouncementsLoadingBody = document.getElementById('ztm-announcements-body');
 if (ztmAnnouncementsLoadingBody) {
     dataState.showPanelLoading(ztmAnnouncementsLoadingBody, 'Ładowanie komunikatów ZTM...');
@@ -251,37 +261,36 @@ const renderHomeAlert = (type, html) => {
     alert.appendChild(closeButton);
     homeAlerts.appendChild(alert);
 };
-let syncSummary = null;
-const renderSyncSummaryItem = (message) => {
-    if (!syncSummary) {
-        syncSummary = document.createElement('details');
-        syncSummary.className = 'alert alert-info py-2 px-3 mb-2 small';
-        syncSummary.setAttribute('aria-label', 'Podsumowanie synchronizacji');
-
-        const summary = document.createElement('summary');
-        summary.className = 'd-flex align-items-center justify-content-between gap-2';
-        const title = document.createElement('span');
-        title.textContent = 'Synchronizacja zakończona';
-        const count = document.createElement('span');
-        count.className = 'badge text-bg-info';
-        count.dataset.syncCount = '';
-        summary.append(title, count);
-
-        const messages = document.createElement('ul');
-        messages.className = 'mb-0 mt-2 ps-3';
-        messages.dataset.syncMessages = '';
-        syncSummary.append(summary, messages);
-        homeAlerts.appendChild(syncSummary);
-    }
-
-    const messageList = syncSummary.querySelector('[data-sync-messages]');
+const syncSeverityOrder = { success: 0, warning: 1, error: 2 };
+let currentSyncSeverity = -1;
+const renderSyncSummaryItem = (message, type = 'success') => {
     const item = document.createElement('li');
-    item.textContent = message;
-    messageList.appendChild(item);
-    syncSummary.querySelector('[data-sync-count]').textContent = String(messageList.childElementCount);
+    item.className = `welcome-sync-item is-${type}`;
+    const indicator = document.createElement('span');
+    indicator.className = 'welcome-sync-indicator';
+    indicator.setAttribute('aria-hidden', 'true');
+    const label = document.createElement('span');
+    label.textContent = message;
+    item.append(indicator, label);
+    welcomeSyncResults.appendChild(item);
+
+    setWelcomeSyncTime(syncAt);
+
+    const severity = syncSeverityOrder[type];
+    if (severity >= currentSyncSeverity) {
+        currentSyncSeverity = severity;
+        welcomeSyncStatus.textContent = {
+            success: 'Synchronizacja zakończona.',
+            warning: 'Synchronizacja zakończona z ostrzeżeniem.',
+            error: 'Synchronizacja wymaga uwagi.',
+        }[type];
+    }
 };
 
 const syncParams = new URLSearchParams(window.location.search);
+const syncTimestamp = syncParams.get('sync_at');
+const parsedSyncAt = syncTimestamp ? new Date(syncTimestamp) : new Date();
+const syncAt = Number.isNaN(parsedSyncAt.getTime()) ? new Date() : parsedSyncAt;
 const gaitServicesSync = syncParams.get('gait_services') || syncParams.get('gait_sync');
 const gaitAnnouncementsSync = syncParams.get('gait_announcements');
 const ztmSync = syncParams.get('ztm_sync');
@@ -314,6 +323,7 @@ const loadWelcomeUser = () => fetch(`api/ustawienia.php?timestamp=${Date.now()}`
     .then((user) => {
         const fullName = `${user.imie || ''} ${user.nazwisko || ''}`.trim();
         welcomeMessage.textContent = fullName ? `Dzień dobry, ${fullName}!` : 'Dzień dobry!';
+        setWelcomeSyncTime(user.last_sync_at || (syncTimestamp ? syncAt : null));
         welcomeLoadError?.remove();
         welcomeLoadError = null;
     })
@@ -333,8 +343,10 @@ if (gaitServicesSync === 'success') {
 } else if (gaitServicesSync === 'overlap') {
     const imported = syncParams.get('imported') || 0;
     const updated = syncParams.get('updated') || 0;
+    renderSyncSummaryItem('Służby GAiT zsynchronizowane z wykrytymi nakładającymi się służbami.', 'warning');
     renderHomeAlert('warning', `Służby GAiT zsynchronizowane (dodano: ${imported}, zaktualizowano: ${updated}), ale wykryto służby nakładające się czasowo. Sprawdź grafik.`);
 } else if (gaitServicesSync === 'error') {
+    renderSyncSummaryItem('Nie udało się zsynchronizować służb GAiT.', 'error');
     renderHomeAlert('warning', 'Nie udało się zsynchronizować służb GAiT. Sprawdź dane logowania lub <a href="pages/dodaj-sluzbe.html" class="alert-link">zaimportuj grafik ręcznie</a>.');
 }
 
@@ -342,6 +354,7 @@ if (gaitAnnouncementsSync === 'success') {
     const announcements = syncParams.get('announcements') || 0;
     renderSyncSummaryItem(`Komunikaty GAiT zsynchronizowane. Dodano: ${announcements}.`);
 } else if (gaitAnnouncementsSync === 'error') {
+    renderSyncSummaryItem('Nie udało się zsynchronizować komunikatów GAiT.', 'error');
     renderHomeAlert('warning', 'Służby GAiT zostały zsynchronizowane, ale nie udało się zsynchronizować komunikatów GAiT.');
 }
 
@@ -349,6 +362,7 @@ if (ztmSync === 'success') {
     const count = syncParams.get('ztm_count') || 0;
     renderSyncSummaryItem(`Baza pojazdów ZTM zsynchronizowana. Znaleziono ${count} autobusów.`);
 } else if (ztmSync === 'error') {
+    renderSyncSummaryItem('Nie udało się zsynchronizować bazy pojazdów ZTM.', 'error');
     renderHomeAlert('warning', 'Nie udało się zsynchronizować bazy pojazdów ZTM.');
 }
 
@@ -356,6 +370,7 @@ if (cristalbusSync === 'success') {
     const saved = syncParams.get('gdansk_saved') || 0;
     renderSyncSummaryItem(`Historia usług pojazdów zsynchronizowana z Cristalbus. Wpisów: ${saved}.`);
 } else if (cristalbusSync === 'error') {
+    renderSyncSummaryItem('Nie udało się zsynchronizować historii usług pojazdów.', 'error');
     renderHomeAlert('warning', 'Nie udało się zsynchronizować historii serwisów pojazdów z Cristalbus.');
 }
 
@@ -424,7 +439,8 @@ const parseServiceBounds = (service) => {
     const start = new Date(`${date}T${service.godzina_rozpoczecia.slice(0, 8)}`);
     const end = new Date(`${date}T${service.godzina_zakoczenia.slice(0, 8)}`);
     if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return null;
-    if (end <= start) end.setDate(end.getDate() + 1);
+    if (hasVehicleCount(service)) end.setMinutes(end.getMinutes() + 1);
+    else if (end <= start) end.setDate(end.getDate() + 1);
     return { start, end };
 };
 const currentServiceDetailFields = [
@@ -481,6 +497,10 @@ const isServiceInProgress = (service, now) => {
     const bounds = parseServiceBounds(service);
     return bounds && bounds.start <= now && now < bounds.end;
 };
+const isServiceCompleted = (service, now) => {
+    const bounds = parseServiceBounds(service);
+    return bounds && bounds.end <= now;
+};
 
 const renderCurrentService = () => {
     if (!currentServiceBar) return;
@@ -493,7 +513,7 @@ const renderCurrentService = () => {
     const upcomingWithinFourHours = upcoming?.bounds.start - now <= 4 * 60 * 60 * 1000
         ? upcoming.service
         : null;
-    const upcomingToDisplay = upcoming?.service && (current ? upcoming.service : upcomingWithinFourHours);
+    const upcomingToDisplay = upcomingWithinFourHours;
 
     if (!current && !upcomingToDisplay) {
         currentServiceEnd = null;
@@ -590,7 +610,9 @@ const updateCurrentServiceCountdown = () => {
 let renderedUpcomingServiceItems = null;
 const renderUpcomingServices = () => {
     const now = new Date();
-    const upcomingServices = currentServiceCandidates.filter((service) => !isServiceInProgress(service, now));
+    const upcomingServices = currentServiceCandidates.filter((service) => (
+        !isServiceInProgress(service, now) && !isServiceCompleted(service, now)
+    ));
     renderedUpcomingServiceItems = upcomingServices;
 
     const weekCalendar = document.getElementById('home-week-calendar');
@@ -611,11 +633,18 @@ const renderUpcomingServices = () => {
                 String(first.godzina_rozpoczecia).localeCompare(String(second.godzina_rozpoczecia))
             ));
         const isToday = dateKey === `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-        const day = document.createElement('div');
+        const day = document.createElement('a');
         day.className = `home-week-day${isToday ? ' home-week-day-today' : ''}${dayServices.length ? ' home-week-day-has-service' : ' home-week-day-off'}`;
+        day.href = `pages/grafik.html?date=${encodeURIComponent(dateKey)}`;
+        const dateLabel = new Intl.DateTimeFormat('pl-PL', {
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long',
+        }).format(date);
+        day.setAttribute('aria-label', `Otwórz grafik: ${dateLabel}`);
         const name = document.createElement('span');
         name.className = 'home-week-day-name';
-        name.textContent = weekdayNames[index];
+        name.textContent = weekdayNames[(date.getDay() + 6) % 7];
         const number = document.createElement('span');
         number.className = 'home-week-day-number';
         number.textContent = String(date.getDate());
@@ -642,7 +671,7 @@ const renderUpcomingServices = () => {
     }
 
     if (upcomingServices.length === 0) {
-        servicesBody.innerHTML = '<div class="text-body-secondary">Brak najbliższych służb.</div>';
+        dataState.showPanelEmpty(servicesBody, 'Brak najbliższych służb.');
         return;
     }
 
@@ -652,16 +681,50 @@ const renderUpcomingServices = () => {
         item.className = 'home-upcoming-item';
         const date = document.createElement('div');
         date.className = 'home-upcoming-day';
-        const dateParts = String(service.Data).slice(0, 10).split('-');
-        date.textContent = dateParts.length === 3 ? dateParts[2] : '-';
+        const dateValue = String(service.Data).slice(0, 10);
+        const dateParts = dateValue.split('-');
+        const serviceDate = new Date(`${dateValue}T12:00:00`);
+        const dateNumber = document.createElement('span');
+        dateNumber.textContent = dateParts.length === 3 ? dateParts[2] : '-';
+        date.appendChild(dateNumber);
+        if (dateParts.length === 3 && !Number.isNaN(serviceDate.getTime())) {
+            const monthPart = new Intl.DateTimeFormat('pl-PL', {
+                day: 'numeric',
+                month: 'long',
+            }).formatToParts(serviceDate).find((part) => part.type === 'month');
+            const weekday = document.createElement('span');
+            weekday.className = 'home-upcoming-date-weekday';
+            weekday.textContent = new Intl.DateTimeFormat('pl-PL', { weekday: 'long' }).format(serviceDate);
+            date.title = new Intl.DateTimeFormat('pl-PL', {
+                day: 'numeric',
+                month: 'long',
+                weekday: 'long',
+            }).format(serviceDate);
+            if (monthPart) {
+                const month = document.createElement('span');
+                month.className = 'home-upcoming-date-month';
+                month.textContent = monthPart.value;
+                date.append(month);
+            }
+            date.append(weekday);
+        }
         const main = document.createElement('div');
         const name = document.createElement('div');
         name.className = 'home-upcoming-name';
         name.textContent = service.nazwa_sluzby || '-';
+        const startLocation = document.createElement('div');
+        startLocation.className = 'home-upcoming-location';
+        const startLocationLabel = document.createElement('span');
+        startLocationLabel.className = 'home-upcoming-location-label';
+        startLocationLabel.textContent = 'Miejsce startu:';
+        const startLocationValue = document.createElement('span');
+        startLocationValue.className = 'home-upcoming-location-value';
+        startLocationValue.textContent = service.miejsce_rozpoczecia || '-';
+        startLocation.append(startLocationLabel, startLocationValue);
         const meta = document.createElement('div');
         meta.className = 'home-upcoming-meta';
         meta.textContent = `${formatTime(service.godzina_rozpoczecia)}–${formatTime(service.godzina_zakoczenia)} · ${service.firma || 'Brak firmy'} · ${service.uwagi_grafikowe || 'Bez uwagi'}`;
-        main.append(name, meta);
+        main.append(name, startLocation, meta);
         const status = document.createElement('div');
         status.className = 'home-upcoming-status';
         if (bounds) {
@@ -922,27 +985,29 @@ const loadSharedService = () => {
         clearInterval(sharedServiceProgressTimer);
         sharedServiceProgressTimer = null;
     }
-    dataState.showPanelLoading(otherUsersService, 'Pobieranie udostępnionej służby...');
-    return fetch(`api/shared-service.php?timestamp=${Date.now()}`)
+    dataState.showPanelLoading(otherUsersService, 'Pobieranie udostępnionych służb...');
+    return fetch(`api/shared-service.php?all_users=1&timestamp=${Date.now()}`)
     .then((response) => {
         if (response.status === 401) {
             window.location.href = 'pages/logowanie.html';
             return Promise.reject(new Error('Wymagane logowanie.'));
         }
         if (!response.ok) {
-            throw new Error('Nie udało się pobrać udostępnionej służby.');
+            throw new Error('Nie udało się pobrać udostępnionych służb.');
         }
         return response.json();
     })
-    .then((service) => {
+    .then((services) => {
+        if (!Array.isArray(services)) {
+            throw new Error('Nieprawidłowa odpowiedź z udostępnionymi służbami.');
+        }
         dataState.setBusy(otherUsersService, false);
-        if (!service) {
-            otherUsersService.className = 'text-body-secondary';
-            otherUsersService.textContent = 'Brak udostępnionych najbliższych służb innych użytkowników.';
+        if (services.length === 0) {
+            dataState.showPanelEmpty(otherUsersService, 'Brak udostępnionych najbliższych służb innych użytkowników.');
             return;
         }
 
-        const includesVehicleCount = hasVehicleCount(service);
+        const includesVehicleCount = services.some(hasVehicleCount);
         const table = document.createElement('div');
         table.className = 'table-responsive home-shared-service-table-responsive';
         const headers = ['Osoba', 'Data', 'Nazwa służby'];
@@ -954,38 +1019,44 @@ const loadSharedService = () => {
         const headerRow = document.createElement('tr');
         headers.forEach((header) => {
             const cell = document.createElement('th');
+            cell.scope = 'col';
             cell.textContent = header;
             headerRow.appendChild(cell);
         });
         tableHead.appendChild(headerRow);
         tableElement.appendChild(tableHead);
         const tableBody = document.createElement('tbody');
-        const row = document.createElement('tr');
-        tableBody.appendChild(row);
         tableElement.appendChild(tableBody);
         table.appendChild(tableElement);
-        if (Number(service.is_active) === 1) {
-            row.classList.add('home-shared-service-active');
-        }
-        const values = [
-            ['person', 'Osoba', `${service.imie || ''} ${service.nazwisko || ''}`.trim() || '-'],
-            ['date', 'Data', formatServiceDate(service.Data)],
-            ['service-name', 'Nazwa służby', service.nazwa_sluzby || '-'],
-        ];
-        if (includesVehicleCount) values.push(['vehicle-count', 'Liczba pojazdów', service.liczba_pojazdow]);
-        values.push(
-            ['hours', 'Godziny', `${formatTime(service.godzina_rozpoczecia)}-${formatTime(service.godzina_zakoczenia)}`],
-            ['location', 'Miejsce', `${service.miejsce_rozpoczecia || '-'} - ${service.miejsce_zakonczenia || '-'}`],
-            ['company', 'Firma', service.firma || '-'],
-        );
-        values.forEach(([field, label, value]) => {
-            const cell = document.createElement('td');
-            cell.textContent = value;
-            cell.setAttribute('data-field', field);
-            cell.setAttribute('data-label', label);
-            row.appendChild(cell);
-        });
-        if (Number(service.is_active) === 1) {
+        const progressUpdates = [];
+        services.forEach((service) => {
+            const row = document.createElement('tr');
+            tableBody.appendChild(row);
+            if (Number(service.is_active) === 1) {
+                row.classList.add('home-shared-service-active');
+            }
+            const person = `${service.imie || ''} ${service.nazwisko || ''}`.trim() || '-';
+            const values = [
+                ['person', 'Osoba', person],
+                ['date', 'Data', formatServiceDate(service.Data)],
+                ['service-name', 'Nazwa służby', service.nazwa_sluzby || '-'],
+            ];
+            if (includesVehicleCount) values.push(['vehicle-count', 'Liczba pojazdów', hasVehicleCount(service) ? service.liczba_pojazdow : '-']);
+            values.push(
+                ['hours', 'Godziny', `${formatTime(service.godzina_rozpoczecia)}-${formatTime(service.godzina_zakoczenia)}`],
+                ['location', 'Miejsce', `${service.miejsce_rozpoczecia || '-'} - ${service.miejsce_zakonczenia || '-'}`],
+                ['company', 'Firma', service.firma || '-'],
+            );
+            values.forEach(([field, label, value]) => {
+                const cell = document.createElement('td');
+                cell.textContent = value;
+                cell.setAttribute('data-field', field);
+                cell.setAttribute('data-label', label);
+                if (field === 'vehicle-count' && !hasVehicleCount(service)) cell.classList.add('is-empty');
+                row.appendChild(cell);
+            });
+            if (Number(service.is_active) !== 1) return;
+
             const progressRow = document.createElement('tr');
             progressRow.className = 'home-shared-service-active home-shared-service-progress-row';
             const progressCell = document.createElement('td');
@@ -996,7 +1067,7 @@ const loadSharedService = () => {
             const progress = document.createElement('div');
             progress.className = 'current-service-progress home-shared-service-progress';
             progress.setAttribute('role', 'progressbar');
-            progress.setAttribute('aria-label', 'Postęp udostępnionej służby');
+            progress.setAttribute('aria-label', `Postęp udostępnionej służby: ${person}`);
             progress.setAttribute('aria-valuemin', '0');
             progress.setAttribute('aria-valuemax', '100');
             const progressFill = document.createElement('div');
@@ -1005,21 +1076,25 @@ const loadSharedService = () => {
             progressRow.appendChild(progressCell);
             tableBody.appendChild(progressRow);
 
-            const updateSharedServiceProgress = () => {
+            progressUpdates.push(() => {
                 const bounds = parseServiceBounds(service);
                 if (!bounds) return;
                 const now = new Date();
                 const percent = Math.min(100, Math.max(0, ((now - bounds.start) / (bounds.end - bounds.start)) * 100));
                 progress.setAttribute('aria-valuenow', String(Math.round(percent)));
                 progressFill.style.width = `${percent}%`;
-            };
-            updateSharedServiceProgress();
-            sharedServiceProgressTimer = setInterval(updateSharedServiceProgress, 30000);
+            });
+        });
+        if (progressUpdates.length > 0) {
+            const updateProgress = () => progressUpdates.forEach((update) => update());
+            updateProgress();
+            sharedServiceProgressTimer = setInterval(updateProgress, 30000);
         }
         otherUsersService.replaceChildren(table);
     })
-    .catch(() => {
-        dataState.showPanelError(otherUsersService, 'Nie udało się pobrać udostępnionej służby.', loadSharedService);
+    .catch((error) => {
+        console.error('Nie udało się pobrać udostępnionych służb.', error);
+        dataState.showPanelError(otherUsersService, 'Nie udało się pobrać udostępnionych służb.', loadSharedService);
     });
 };
 let sharedServiceProgressTimer = null;
@@ -1082,7 +1157,7 @@ const loadZtmAnnouncements = () => {
         }
         
         if (!data.items || data.items.length === 0) {
-            ztmAnnouncementsBody.innerHTML = '<div class="text-body-secondary">Brak komunikatów ZTM.</div>';
+            dataState.showPanelEmpty(ztmAnnouncementsBody, 'Brak komunikatów ZTM.');
             return;
         }
 
@@ -1187,7 +1262,7 @@ const renderGaitAnnouncementsPage = () => {
     gaitAnnouncementsBody.replaceChildren();
 
     if (gaitAnnouncements.length === 0) {
-        gaitAnnouncementsBody.innerHTML = '<div class="text-body-secondary">Brak komunikatów GAiT. Zaimportuj grafik z GAiT, aby je pobrać.</div>';
+        dataState.showPanelEmpty(gaitAnnouncementsBody, 'Brak komunikatów GAiT. Zaimportuj grafik z GAiT, aby je pobrać.');
     } else {
         const pageAnnouncements = gaitAnnouncements.slice(
             (gaitAnnouncementsPage - 1) * gaitAnnouncementsPageSize,

@@ -13,10 +13,27 @@ if (!isset($_SESSION['user_id'])) {
     exit;
 }
 
-const CURRENT_APP_VERSION = '1.3';
+const CURRENT_APP_VERSION = '1.4';
 
 // Historia zmian pokazywana w oknie pop-up po zalogowaniu (najnowsza wersja pierwsza).
 const CHANGELOG_HISTORY = [
+    [
+        'version' => '1.4',
+        'date' => '2026-12-08',
+        'items' => [
+            'Dodano jasny motyw Graficon Graphite & Lime i poprawiono czytelność interfejsu w obu motywach.',
+            'Ułatwiono korzystanie z aplikacji na telefonie: dopracowano karty, nawigację, kontrolki dotykowe i obsługę klawiaturą.',
+            'Kafelki najbliższych dni na stronie głównej pokazują prawidłowe dni tygodnia i pełne daty; kliknięcie otwiera Grafik na wybranym dniu.',
+            'Godziny dzisiejszych służb pozostają widoczne na stronie głównej także po ich zakończeniu.',
+            'Widok tygodnia pokazuje służby na osi czasu, także gdy kończą się po północy. Przycisk „Dziś” ułatwia powrót do bieżącego dnia.',
+            'Ulepszono mobilny przełącznik widoków Grafiku oraz wyrównano przyciski na kartach służb.',
+            'W Historii służb można edytować i usuwać zakończone służby; po edycji wrócisz do historii.',
+            'Na stronie głównej widać teraz najbliższą udostępnioną służbę każdego użytkownika, który włączył udostępnianie.',
+            'Ujednolicono komunikaty ładowania, błędów i pustych wyników, aby łatwiej było zrozumieć stan danych.',
+            'Na stronie głównej wyświetlane są wyniki ostatniej synchronizacji oraz godzina jej wykonania.',
+            'Dodano zabezpieczenie operacji edycji i usuwania służb oraz zapisywanie daty ostatniego udanego logowania.',
+        ],
+    ],
     [
         'version' => '1.3',
         'date' => '2026-12-06',

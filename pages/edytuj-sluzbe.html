@@ -15,6 +15,7 @@
         <link rel="stylesheet" href="../assets/theme.css">
     </head>
     <body class="app-shell d-flex flex-column min-vh-100 bg-body-tertiary text-light">
+        <a class="skip-link" href="#main-content">Pomiń nawigację i przejdź do treści głównej</a>
         <nav class="navbar navbar-expand-lg navbar-dark bg-dark" aria-label="Główna nawigacja">
             <div class="container">
                 <a class="navbar-brand" href="../index.html">
@@ -36,11 +37,15 @@
                 </div>
             </div>
         </nav>
-        <main class="container flex-grow-1 py-5">
+        <main id="main-content" tabindex="-1" class="container flex-grow-1 py-5">
             <section class="card bg-body border-secondary shadow-lg mx-auto" style="max-width: 900px;" aria-labelledby="edit-service-title">
                 <div class="card-body p-4 p-md-5">
-                    <h1 id="edit-service-title" class="h3 mb-1">Edytuj służbę</h1>
-                    <p class="text-body-secondary mb-4">Zmień dane wybranej służby.</p>
+                    <header class="app-page-header">
+                        <div>
+                            <h1 id="edit-service-title" class="h3 mb-1">Edytuj służbę</h1>
+                            <p class="text-body-secondary mb-0">Zmień dane wybranej służby.</p>
+                        </div>
+                    </header>
                     <div id="form-message" class="d-none" role="alert"></div>
                         <form id="edit-service-form" action="../api/edytuj-sluzbe.php" method="post" data-confirm-unsaved data-submitting-label="Zapisywanie zmian...">
                         <div class="alert alert-info py-2 d-none" data-draft-panel role="status" aria-live="polite">
@@ -53,6 +58,8 @@
                         <p class="form-text">Zmiany są automatycznie zapisywane jako szkic w tej karcie przeglądarki.</p>
                         <p id="recent-values-status" class="form-text" role="status" aria-live="polite">Podpowiedzi bazują na ostatnich wpisach zapisanych w tej przeglądarce.</p>
                         <input type="hidden" name="id" id="service-id">
+                        <input type="hidden" name="csrf_token" id="csrf-token">
+                        <input type="hidden" name="return_to" id="return-to">
                         <div class="row g-3">
                             <div class="col-12 col-md-4"><label for="date" class="form-label">Data</label><input type="date" class="form-control" id="date" name="date" required></div>
                             <div class="col-12 col-md-8"><label for="service-name" class="form-label">Nazwa służby</label><input type="text" class="form-control" id="service-name" name="service_name" maxlength="255" required></div>
@@ -64,19 +71,26 @@
                             <div class="col-12 col-md-6"><label for="fleet-number" class="form-label">Numer taborowy pojazdu</label><input type="text" class="form-control" id="fleet-number" name="fleet_number" maxlength="50"></div>
                             <div id="vehicle-count-field" class="col-12 col-md-6 d-none"><label for="vehicle-count" class="form-label">Liczba pojazdów</label><input type="number" class="form-control" id="vehicle-count" name="vehicle_count" min="1" max="9999" step="1"></div>
                             <div class="col-12"><label for="notes" class="form-label">Uwagi</label><textarea class="form-control" id="notes" name="notes" rows="3" maxlength="2000" aria-describedby="notes-help"></textarea><div id="notes-help" class="form-text">Aby uwzględnić pojazd w statystykach, wpisz jego numer z prefiksem „#”, np. #1234. Możesz wskazać kilka pojazdów.</div></div>
-                            <div class="col-12 d-flex justify-content-end gap-2 pt-3"><a class="btn btn-outline-light" href="grafik.html">Anuluj</a><button type="submit" class="btn btn-primary">Zapisz zmiany</button></div>
+                            <div class="col-12 d-flex justify-content-end gap-2 pt-3"><a id="edit-cancel" class="btn btn-outline-light" href="grafik.html">Anuluj</a><button type="submit" class="btn btn-primary" disabled>Zapisz zmiany</button></div>
                         </div>
                     </form>
                 </div>
             </section>
         </main>
         <script src="../assets/navigation.js"></script>
+        <script src="../assets/csrf.js"></script>
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
         <script>
             const params = new URLSearchParams(window.location.search);
             const id = params.get('id');
             const message = document.getElementById('form-message');
             const form = document.getElementById('edit-service-form');
+            const fromHistory = params.get('from') === 'history';
+            const cancelLink = document.getElementById('edit-cancel');
+            if (fromHistory) {
+                document.getElementById('return-to').value = 'history';
+                cancelLink.href = 'historia-sluzb.html';
+            }
             const showMessage = (className, text) => {
                 message.className = `alert ${className}`;
                 message.textContent = text;
@@ -86,6 +100,7 @@
             if (!id) {
                 showMessage('alert-danger', 'Brak identyfikatora służby.');
             } else {
+                Promise.all([
                     fetch(`../api/edytuj-sluzbe.php?id=${encodeURIComponent(id)}`)
                     .then((response) => {
                         if (response.status === 401) {
@@ -96,8 +111,10 @@
                             throw new Error('Nie znaleziono służby.');
                         }
                         return response.json();
-                    })
-                    .then((service) => {
+                    }),
+                    window.graficonGetCsrfToken(),
+                ])
+                    .then(([service, csrfToken]) => {
                         document.getElementById('date').value = service.Data;
                         document.getElementById('service-name').value = service.nazwa_sluzby;
                         document.getElementById('start-time').value = service.godzina_rozpoczecia.slice(0, 5);
@@ -114,6 +131,10 @@
                             });
                         }
                         document.getElementById('notes').value = service.uwagi || '';
+                        document.getElementById('csrf-token').value = csrfToken;
+                        if (fromHistory && /^\d{4}-\d{2}-\d{2}$/.test(service.Data)) {
+                            cancelLink.href = `historia-sluzb.html?month=${encodeURIComponent(service.Data.slice(0, 7))}`;
+                        }
                         form.dataset.draftKey = `graficon-service-draft:${id}`;
                         window.graficonRecentValues.bind(
                             form,
@@ -121,8 +142,12 @@
                             document.getElementById('recent-values-status')
                         );
                         window.graficonDrafts.bind(form, form.dataset.draftKey);
+                        form.querySelector('button[type="submit"]').disabled = false;
                     })
-                    .catch(() => showMessage('alert-danger', 'Nie udało się pobrać służby.'));
+                    .catch((error) => {
+                        console.error('Nie udało się przygotować edycji służby.', error);
+                        showMessage('alert-danger', 'Nie udało się przygotować edycji służby. Odśwież stronę i spróbuj ponownie.');
+                    });
             }
 
             const result = params.get('result');

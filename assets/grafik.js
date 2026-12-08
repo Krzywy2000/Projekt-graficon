@@ -78,6 +78,17 @@ const formatServiceDate = (value) => {
     const weekday = new Intl.DateTimeFormat('pl-PL', { weekday: 'long' }).format(date);
     return `${formattedDate} (${weekday})`;
 };
+const renderServiceDate = (element, formattedDate) => {
+    const match = String(formattedDate).match(/^(.*) \(([^()]*)\)$/);
+    if (!match) {
+        element.textContent = formattedDate;
+        return;
+    }
+    const weekday = document.createElement('span');
+    weekday.className = 'service-date-weekday';
+    weekday.textContent = ` (${match[2]})`;
+    element.replaceChildren(document.createTextNode(match[1]), weekday);
+};
 const calculateServiceDuration = (service) => {
     if (!service.godzina_rozpoczecia || !service.godzina_zakoczenia) return '-';
     try {
@@ -216,7 +227,7 @@ const calendarDayDetailsContent = document.getElementById('calendar-day-details-
 const projectCalendarMessage = document.getElementById('project-calendar-message');
 const mobileCalendarQuery = window.matchMedia('(max-width: 767.98px)');
 const calendarViewButtons = document.querySelectorAll('[data-calendar-view]');
-let calendarView = 'month';
+let calendarView = 'week';
 let calendarDate = new Date();
 let selectedCalendarDate = null;
 let allServices = [];
@@ -539,6 +550,14 @@ const formatCalendarDate = (date) => {
     const day = String(date.getDate()).padStart(2, '0');
     return `${year}-${month}-${day}`;
 };
+const requestedCalendarDate = new URLSearchParams(window.location.search).get('date');
+if (requestedCalendarDate) {
+    const parsedCalendarDate = new Date(`${requestedCalendarDate}T00:00:00`);
+    if (!Number.isNaN(parsedCalendarDate.getTime()) && formatCalendarDate(parsedCalendarDate) === requestedCalendarDate) {
+        calendarDate = parsedCalendarDate;
+        selectedCalendarDate = requestedCalendarDate;
+    }
+}
 const getServicesByDate = () => allServices.reduce((dates, service) => {
     dates[service.Data] = dates[service.Data] || [];
     dates[service.Data].push(service);
@@ -763,10 +782,7 @@ const renderCalendarList = (year, month) => {
     calendarGrid.replaceChildren();
 
     if (uniqueServices.size === 0) {
-        const empty = document.createElement('div');
-        empty.className = 'alert alert-info mb-0';
-        empty.textContent = 'Brak służb w tym miesiącu.';
-        calendarGrid.appendChild(empty);
+        dataState.showPanelEmpty(calendarGrid, 'Brak służb w tym miesiącu.');
         return;
     }
 
@@ -784,7 +800,7 @@ const renderCalendarList = (year, month) => {
 
         const date = document.createElement('div');
         date.className = 'calendar-list-date';
-        date.textContent = formatServiceDate(service.Data);
+        renderServiceDate(date, formatServiceDate(service.Data));
 
         const main = document.createElement('div');
         const title = document.createElement('div');
@@ -835,6 +851,240 @@ const renderCalendarList = (year, month) => {
         calendarGrid.appendChild(item);
     });
 };
+const getTimelineBounds = (date, startTime, endTime) => {
+    if (!date || !startTime || !endTime) return null;
+    const dateKey = String(date).slice(0, 10);
+    const start = new Date(`${dateKey}T${String(startTime).slice(0, 5)}:00`);
+    const end = new Date(`${dateKey}T${String(endTime).slice(0, 5)}:00`);
+    if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return null;
+    if (end <= start) end.setDate(end.getDate() + 1);
+    return { start, end };
+};
+const getTimelineDaySegment = (bounds, dayStart, dayEnd) => {
+    if (!bounds || bounds.end <= dayStart || bounds.start >= dayEnd) return null;
+    const getMinutes = (date) => date.getHours() * 60 + date.getMinutes() + date.getSeconds() / 60;
+    const startMinute = bounds.start <= dayStart ? 0 : getMinutes(bounds.start);
+    const endMinute = bounds.end >= dayEnd ? 1440 : getMinutes(bounds.end);
+    return endMinute > startMinute ? { startMinute, endMinute } : null;
+};
+const formatTimelineTime = (minutes) => {
+    const totalMinutes = Math.min(1440, Math.max(0, Math.floor(minutes)));
+    return `${String(Math.floor(totalMinutes / 60)).padStart(2, '0')}:${String(totalMinutes % 60).padStart(2, '0')}`;
+};
+const updateTimelineNowIndicator = () => {
+    const now = new Date();
+    const todayKey = formatCalendarDate(now);
+    const rows = calendarGrid.querySelectorAll('.calendar-timeline-day-row');
+    let todayRow = null;
+    rows.forEach((row) => {
+        row.classList.toggle('calendar-timeline-day-today', row.dataset.date === todayKey);
+        row.querySelector('.calendar-timeline-now')?.remove();
+        if (row.dataset.date === todayKey) todayRow = row;
+    });
+    if (!todayRow) return;
+
+    const currentMinute = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
+    const marker = document.createElement('span');
+    marker.className = 'calendar-timeline-now';
+    marker.setAttribute('role', 'img');
+    marker.setAttribute('aria-label', `Aktualna godzina: ${formatTimelineTime(currentMinute)}`);
+    marker.style.left = `${currentMinute / 1440 * 100}%`;
+    todayRow.querySelector('.calendar-timeline-track')?.appendChild(marker);
+};
+const renderCalendarWeekTimeline = (startDate, servicesByDate, holidayDates, projectByDate) => {
+    const layout = document.querySelector('.calendar-layout');
+    const timeline = document.createElement('div');
+    timeline.className = 'calendar-timeline';
+    timeline.tabIndex = 0;
+    timeline.setAttribute('role', 'region');
+    timeline.setAttribute('aria-label', 'Widok tygodnia, godziny od 00:00 do 24:00');
+    const inner = document.createElement('div');
+    inner.className = 'calendar-timeline-inner';
+    const header = document.createElement('div');
+    header.className = 'calendar-timeline-header';
+    const dayHeading = document.createElement('div');
+    dayHeading.className = 'calendar-timeline-axis-label';
+    dayHeading.textContent = 'Dzień';
+    const axis = document.createElement('div');
+    axis.className = 'calendar-timeline-axis';
+
+    for (let hour = 0; hour <= 24; hour++) {
+        const line = document.createElement('span');
+        line.className = 'calendar-timeline-hour-line';
+        if (hour % 3 !== 0) line.classList.add('calendar-timeline-hour-line-secondary');
+        if (hour === 24) line.style.right = '0';
+        else line.style.left = `${hour / 24 * 100}%`;
+        line.setAttribute('aria-hidden', 'true');
+        axis.appendChild(line);
+        if (hour % 3 === 0) {
+            const label = document.createElement('span');
+            label.className = 'calendar-timeline-hour-label';
+            if (hour % 6 !== 0) label.classList.add('calendar-timeline-hour-label-secondary');
+            if (hour === 0) label.classList.add('calendar-timeline-hour-label-start');
+            if (hour === 24) label.classList.add('calendar-timeline-hour-label-end');
+            label.style.left = `${hour / 24 * 100}%`;
+            label.textContent = hour === 24 ? '24:00' : `${String(hour).padStart(2, '0')}:00`;
+            axis.appendChild(label);
+        }
+    }
+
+    header.append(dayHeading, axis);
+    inner.appendChild(header);
+    const now = new Date();
+    const todayKey = formatCalendarDate(now);
+    const isCompactTimeline = mobileCalendarQuery.matches;
+    const laneHeight = isCompactTimeline ? 26 : 31;
+    const minimumTrackHeight = isCompactTimeline ? 46 : 58;
+
+    for (let index = 0; index < 7; index++) {
+        const date = new Date(startDate);
+        date.setDate(startDate.getDate() + index);
+        const dateKey = formatCalendarDate(date);
+        const previousDate = new Date(date);
+        previousDate.setDate(date.getDate() - 1);
+        const previousDateKey = formatCalendarDate(previousDate);
+        const dayStart = new Date(`${dateKey}T00:00:00`);
+        const dayEnd = new Date(dayStart);
+        dayEnd.setDate(dayEnd.getDate() + 1);
+        const dayServices = [
+            ...(servicesByDate[previousDateKey] || []),
+            ...(servicesByDate[dateKey] || []),
+        ];
+        const projectedEntries = [
+            ...(projectByDate[previousDateKey] || []),
+            ...(projectByDate[dateKey] || []),
+        ];
+        const segments = [];
+
+        dayServices.forEach((service) => {
+            const bounds = parseServiceBounds(service);
+            const segment = getTimelineDaySegment(bounds, dayStart, dayEnd);
+            if (segment) segments.push({ ...segment, type: 'service', service, bounds });
+        });
+        projectedEntries.forEach((entry) => {
+            const bounds = getTimelineBounds(entry.service_date, entry.start_time, entry.end_time);
+            const segment = getTimelineDaySegment(bounds, dayStart, dayEnd);
+            if (segment) segments.push({ ...segment, type: 'project', entry });
+        });
+        segments.sort((first, second) => (
+            first.startMinute - second.startMinute || first.endMinute - second.endMinute
+        ));
+
+        const laneEndMinutes = [];
+        segments.forEach((segment) => {
+            let lane = laneEndMinutes.findIndex((endMinute) => endMinute <= segment.startMinute);
+            if (lane === -1) {
+                lane = laneEndMinutes.length;
+                laneEndMinutes.push(segment.endMinute);
+            } else {
+                laneEndMinutes[lane] = segment.endMinute;
+            }
+            segment.lane = lane;
+        });
+
+        const dayRow = document.createElement('div');
+        dayRow.className = 'calendar-timeline-day-row';
+        if (dateKey === todayKey) dayRow.classList.add('calendar-timeline-day-today');
+        if (date.getDay() === 0 || date.getDay() === 6) dayRow.classList.add('calendar-timeline-day-weekend');
+        dayRow.dataset.date = dateKey;
+        dayRow.setAttribute('role', 'group');
+        dayRow.setAttribute('aria-label', date.toLocaleDateString('pl-PL', {
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long',
+        }));
+
+        const dayLabel = document.createElement('button');
+        dayLabel.type = 'button';
+        dayLabel.className = 'calendar-timeline-day-label';
+        dayLabel.setAttribute('aria-pressed', String(selectedCalendarDate === dateKey));
+        dayLabel.setAttribute('aria-label', `Pokaż szczegóły służb z dnia ${dayRow.getAttribute('aria-label')}`);
+        const weekday = document.createElement('span');
+        weekday.className = 'calendar-timeline-day-weekday';
+        weekday.textContent = date.toLocaleDateString('pl-PL', {
+            weekday: isCompactTimeline ? 'short' : 'long',
+        });
+        const dayDate = document.createElement('span');
+        dayDate.className = 'calendar-timeline-day-date';
+        dayDate.textContent = date.toLocaleDateString('pl-PL', { day: 'numeric', month: 'long' });
+        dayLabel.append(weekday, dayDate);
+        const holidayName = holidayDates.get(dateKey);
+        if (holidayName) {
+            const holiday = document.createElement('span');
+            holiday.className = 'calendar-timeline-day-holiday';
+            holiday.textContent = holidayName;
+            dayLabel.appendChild(holiday);
+        }
+
+        const selectDay = () => {
+            selectedCalendarDate = dateKey;
+            renderCalendar();
+        };
+        dayLabel.addEventListener('click', selectDay);
+
+        const track = document.createElement('div');
+        track.className = 'calendar-timeline-track';
+        track.setAttribute('aria-label', `Oś czasu dla dnia ${dayRow.getAttribute('aria-label')}`);
+        track.style.height = `${Math.max(minimumTrackHeight, laneEndMinutes.length * laneHeight + (isCompactTimeline ? 20 : 14))}px`;
+        for (let hour = 0; hour <= 24; hour++) {
+            const line = document.createElement('span');
+            line.className = 'calendar-timeline-hour-line';
+            if (hour % 3 !== 0) line.classList.add('calendar-timeline-hour-line-secondary');
+            if (hour === 24) line.style.right = '0';
+            else line.style.left = `${hour / 24 * 100}%`;
+            line.setAttribute('aria-hidden', 'true');
+            track.appendChild(line);
+        }
+        if (segments.length === 0) {
+            const empty = document.createElement('span');
+            empty.className = 'calendar-timeline-empty';
+            empty.textContent = 'Brak służb';
+            track.appendChild(empty);
+        }
+
+        segments.forEach((segment) => {
+            const isService = segment.type === 'service';
+            const label = isService
+                ? `${formatTimelineTime(segment.startMinute)}–${formatTimelineTime(segment.endMinute)} · ${segment.service.nazwa_sluzby || 'Służba'}`
+                : `${formatTimelineTime(segment.startMinute)}–${formatTimelineTime(segment.endMinute)} · ${segment.entry.note || segment.entry.company || 'Projekt'}`;
+            const bar = document.createElement(isService ? 'button' : 'div');
+            if (isService) bar.type = 'button';
+            bar.className = isService ? 'calendar-timeline-service' : 'calendar-timeline-project';
+            if (isService && segment.bounds.start <= now && now < segment.bounds.end) {
+                bar.classList.add('calendar-timeline-service-active');
+            } else if (isService && segment.bounds.start > now) {
+                bar.classList.add('calendar-timeline-service-upcoming');
+            }
+            bar.style.left = `${segment.startMinute / 1440 * 100}%`;
+            bar.style.width = `${Math.min(100 - segment.startMinute / 1440 * 100, Math.max((segment.endMinute - segment.startMinute) / 1440 * 100, 0.6))}%`;
+            bar.style.top = `${(isCompactTimeline ? 11 : 7) + segment.lane * laneHeight}px`;
+            bar.textContent = label;
+            bar.title = label;
+            bar.setAttribute('aria-label', label);
+            if (isService) {
+                bar.addEventListener('click', (event) => {
+                    event.stopPropagation();
+                    selectedCalendarDate = String(segment.service.Data).slice(0, 10);
+                    renderCalendar();
+                });
+            }
+            track.appendChild(bar);
+        });
+        track.addEventListener('click', (event) => {
+            if (!event.target.closest('.calendar-timeline-service')) selectDay();
+        });
+        dayRow.append(dayLabel, track);
+        inner.appendChild(dayRow);
+    }
+
+    timeline.appendChild(inner);
+    calendarGrid.replaceChildren(timeline);
+    updateTimelineNowIndicator();
+    calendarGrid.className = '';
+    document.getElementById('calendar-weekdays').classList.add('d-none');
+    layout.classList.remove('calendar-layout-list');
+    layout.classList.add('calendar-layout-timeline');
+};
 const renderCalendar = () => {
     if (!scheduleLoaded) return;
     if (!selectedCalendarDate) {
@@ -850,22 +1100,25 @@ const renderCalendar = () => {
     const monthKey = `${year}-${String(month + 1).padStart(2, '0')}`;
     if (pdfMonth) pdfMonth.value = monthKey;
     const view = calendarView;
+    const layout = document.querySelector('.calendar-layout');
     calendarGrid.replaceChildren();
     if (view === 'list') {
         calendarTitle.textContent = monthTitle;
-        document.querySelector('.calendar-layout').classList.add('calendar-layout-list');
+        layout.classList.remove('calendar-layout-timeline');
+        layout.classList.add('calendar-layout-list');
         renderCalendarList(year, month);
         return;
     }
     calendarGrid.className = 'd-flex flex-column gap-1';
     document.getElementById('calendar-weekdays').classList.remove('d-none');
-    document.querySelector('.calendar-layout').classList.remove('calendar-layout-list');
+    layout.classList.remove('calendar-layout-list', 'calendar-layout-timeline');
     document.getElementById('calendar-day-details-aside').classList.remove('d-none');
     let startDate;
     let daysToRender;
     let firstDayOffset = 0;
     if (view === 'week') {
         startDate = new Date(calendarDate);
+        startDate.setHours(0, 0, 0, 0);
         startDate.setDate(startDate.getDate() - ((startDate.getDay() + 6) % 7));
         daysToRender = 7;
         const endDate = new Date(startDate);
@@ -873,6 +1126,16 @@ const renderCalendar = () => {
         calendarTitle.textContent = `${startDate.toLocaleDateString('pl-PL', { day: 'numeric', month: 'short' })} – ${endDate.toLocaleDateString('pl-PL', { day: 'numeric', month: 'short', year: 'numeric' })}`;
         getHolidayDates(startDate.getFullYear()).forEach((name, date) => holidayDates.set(date, name));
         getHolidayDates(endDate.getFullYear()).forEach((name, date) => holidayDates.set(date, name));
+        const selectedDate = new Date(`${selectedCalendarDate}T00:00:00`);
+        const weekEndDate = new Date(endDate);
+        weekEndDate.setHours(23, 59, 59, 999);
+        if (selectedDate < startDate || selectedDate > weekEndDate) {
+            selectedCalendarDate = formatCalendarDate(startDate);
+        }
+        renderCalendarWeekTimeline(startDate, servicesByDate, holidayDates, projectByDate);
+        const selectedWeekRow = calendarGrid.querySelector(`[data-date="${selectedCalendarDate}"]`)?.parentElement;
+        renderCalendarDayDetails(servicesByDate, projectByDate, holidayDates, selectedWeekRow);
+        return;
     } else {
         startDate = new Date(year, month, 1);
         firstDayOffset = (startDate.getDay() + 6) % 7;
@@ -920,6 +1183,11 @@ const navigateCalendar = (direction) => {
 };
 document.getElementById('previous-period').addEventListener('click', () => navigateCalendar(-1));
 document.getElementById('next-period').addEventListener('click', () => navigateCalendar(1));
+document.getElementById('today-period').addEventListener('click', () => {
+    calendarDate = new Date();
+    selectedCalendarDate = formatCalendarDate(calendarDate);
+    renderCalendar();
+});
 calendarViewButtons.forEach((button) => {
     button.addEventListener('click', () => {
         calendarView = button.dataset.calendarView;
@@ -1059,7 +1327,10 @@ const addSelectionCheckbox = (row, service) => {
         updateSelectionState();
         updateSelectAllState(row.closest('tbody'), row.closest('tbody').id === 'schedule-body' ? selectAllSchedule : selectAllCompleted);
     });
-    cell.appendChild(checkbox);
+    const selectionControl = document.createElement('label');
+    selectionControl.className = 'service-selection-control';
+    selectionControl.appendChild(checkbox);
+    cell.appendChild(selectionControl);
     row.appendChild(cell);
 };
 const serviceColumnLabels = [
@@ -1109,6 +1380,7 @@ deleteSelectedButton.addEventListener('click', async () => {
     const body = new URLSearchParams();
     deletedIds.forEach((id) => body.append('ids[]', id));
     try {
+        body.set('csrf_token', await window.graficonGetCsrfToken());
         const response = await fetch('../api/usun-sluzbe.php', {
             method: 'POST',
             headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -1234,16 +1506,20 @@ const addDeleteButton = (actionCell, service, row) => {
             return;
         }
 
-        const body = new URLSearchParams({ id: service.id });
-        const response = await fetch('../api/usun-sluzbe.php', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-            body,
-        });
-
-        if (!response.ok) {
+        deleteButton.disabled = true;
+        try {
+            const body = new URLSearchParams({ id: service.id, csrf_token: await window.graficonGetCsrfToken() });
+            const response = await fetch('../api/usun-sluzbe.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body,
+            });
+            if (!response.ok) throw new Error('Nie udało się usunąć służby.');
+        } catch (error) {
+            console.error('Nie udało się usunąć służby.', error);
             scheduleMessage.className = 'alert alert-danger';
             scheduleMessage.textContent = 'Nie udało się usunąć służby.';
+            deleteButton.disabled = false;
             return;
         }
 
@@ -1364,7 +1640,11 @@ const renderSchedulePage = () => {
 
     if (filteredServices.length === 0) {
         const hasCriteria = scheduleSearch.value.trim() || companyFilter.value;
-        scheduleBody.innerHTML = `<tr class="data-state-row"><td colspan="11">${hasCriteria ? 'Brak służb pasujących do wybranych kryteriów.' : 'Brak najbliższych służb.'}</td></tr>`;
+        dataState.showTableEmpty(
+            scheduleBody,
+            11,
+            hasCriteria ? 'Brak służb pasujących do wybranych kryteriów.' : 'Brak najbliższych służb.'
+        );
     } else {
             filteredServices.slice((schedulePage - 1) * schedulePageSize, schedulePage * schedulePageSize).forEach((service) => {
             const row = document.createElement('tr');
@@ -1383,7 +1663,9 @@ const renderSchedulePage = () => {
                 const cell = document.createElement('td');
                 cell.dataset.label = serviceColumnLabels[index];
                 if (index === 2 && !hasVehicleCount(service)) cell.classList.add('mobile-hide');
-                if (index === 1) {
+                if (index === 0) {
+                    renderServiceDate(cell, value);
+                } else if (index === 1) {
                     cell.classList.add('service-name-cell');
                     const serviceName = document.createElement('span');
                     serviceName.className = 'service-name-title';
@@ -1460,6 +1742,7 @@ const updateLiveScheduleIndicators = () => {
     });
 };
 setInterval(updateLiveScheduleIndicators, 1000);
+setInterval(updateTimelineNowIndicator, 60_000);
 
 previousSchedulePage.addEventListener('click', () => {
     if (schedulePage > 1) {
@@ -1565,7 +1848,11 @@ const renderCompletedPage = () => {
     completedServicesBody.replaceChildren();
     if (filteredCompletedServices.length === 0) {
         const hasCriteria = completedSearch.value.trim() || companyFilter.value || completedServicesAll.checked;
-        completedServicesBody.innerHTML = `<tr class="data-state-row"><td colspan="11">${hasCriteria ? 'Brak zakończonych służb pasujących do wybranych kryteriów.' : 'Brak zakończonych służb w wybranym okresie.'}</td></tr>`;
+        dataState.showTableEmpty(
+            completedServicesBody,
+            11,
+            hasCriteria ? 'Brak zakończonych służb pasujących do wybranych kryteriów.' : 'Brak zakończonych służb w wybranym okresie.'
+        );
     } else {
         const pageServices = filteredCompletedServices.slice((completedPage - 1) * completedPageSize, completedPage * completedPageSize);
         pageServices.forEach((service) => {
@@ -1577,7 +1864,11 @@ const renderCompletedPage = () => {
                 const cell = document.createElement('td');
                 cell.dataset.label = serviceColumnLabels[index];
                 if (index === 2 && !hasVehicleCount(service)) cell.classList.add('mobile-hide');
-                cell.textContent = value;
+                if (index === 0) {
+                    renderServiceDate(cell, value);
+                } else {
+                    cell.textContent = value;
+                }
                 if (index === 4) addPreviousTime(cell, value, service.poprzednia_godzina_rozpoczecia, true);
                 if (index === 6) addPreviousTime(cell, value, service.poprzednia_godzina_zakonczenia);
                 row.appendChild(cell);

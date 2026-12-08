@@ -19,7 +19,7 @@
         gaitPage = Math.min(gaitPage, totalPages);
         gaitBody.replaceChildren();
         if (!gaitAnnouncements.length) {
-            gaitBody.innerHTML = '<div class="text-body-secondary p-3">Brak komunikatów GAiT.</div>';
+            window.graficonDataState.showPanelEmpty(gaitBody, 'Brak komunikatów GAiT.');
         } else {
             gaitAnnouncements.slice((gaitPage - 1) * pageSize, gaitPage * pageSize).forEach((item) => {
                 const link = document.createElement('a');
@@ -72,7 +72,11 @@
             window.graficonDataState.setBusy(ztmBody, false);
             ztmBody.replaceChildren();
             ztmLinks.replaceChildren();
-            (data.items || []).forEach((item) => {
+            const items = data.items || [];
+            if (items.length === 0) {
+                window.graficonDataState.showPanelEmpty(ztmBody, 'Brak komunikatów ZTM.');
+            }
+            items.forEach((item) => {
                 const link = document.createElement('a');
                 link.href = item.link;
                 link.target = '_blank';
@@ -89,8 +93,7 @@
                 title.textContent = item.title || '-';
                 text.append(date, title);
                 const badge = document.createElement('span');
-                badge.className = item.city === 'Gdańsk' ? 'badge text-bg-danger' : 'badge text-white';
-                if (item.city !== 'Gdańsk') badge.style.backgroundColor = '#55A6F6';
+                badge.className = item.city === 'Gdańsk' ? 'badge text-bg-danger' : 'badge badge-graficon-info';
                 badge.textContent = item.city ? `ZTM ${item.city}` : 'ZTM';
                 wrapper.append(text, badge);
                 link.appendChild(wrapper);

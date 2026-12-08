@@ -54,6 +54,9 @@ try {
     }
 
     session_regenerate_id(true);
+    $update = $connection->prepare('UPDATE users SET last_login_at = UTC_TIMESTAMP() WHERE id = :id');
+    $update->execute(['id' => $user['id']]);
+
     $_SESSION['user_id'] = $user['id'];
     $_SESSION['user_name'] = trim($user['imie'] . ' ' . $user['nazwisko']);
     $_SESSION['user_login'] = $user['login'];
@@ -96,9 +99,13 @@ try {
         $redirectQuery .= ($redirectQuery === '' ? '?' : '&') . 'cristalbus_sync=error';
     }
 
+    $syncAt = date(DATE_ATOM);
+    $_SESSION['data_sync_at'] = $syncAt;
+    $redirectQuery .= ($redirectQuery === '' ? '?' : '&') . 'sync_at=' . rawurlencode($syncAt);
     header('Location: ' . applicationPath('index.html' . $redirectQuery), true, 303);
     exit;
 } catch (PDOException $exception) {
+    error_log('Błąd bazy danych podczas logowania. Kod: ' . $exception->getCode());
     http_response_code(500);
     echo 'Wystąpił błąd podczas logowania.';
 }

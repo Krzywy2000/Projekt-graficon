@@ -41,6 +41,17 @@ html:not(.page-ready)::after {
     font-family: var(--bs-body-font-family, 'Montserrat', sans-serif);
 }
 
+html[data-bs-theme="light"]:not(.page-ready)::before {
+    background-color: #F6F8F9;
+    color: #1B2529;
+}
+
+html[data-bs-theme="light"]:not(.page-ready)::after {
+    border-color: rgba(38, 50, 56, 0.2);
+    border-top-color: #426400;
+    border-right-color: #5A666C;
+}
+
 @keyframes page-loading-spin {
     to {
         transform: rotate(360deg);

@@ -59,6 +59,7 @@
         </style>
     </head>
     <body class="app-shell d-flex flex-column min-vh-100 bg-body-tertiary text-light">
+        <a class="skip-link" href="#main-content">Pomiń nawigację i przejdź do treści głównej</a>
         <nav class="navbar navbar-expand-lg navbar-dark bg-dark" aria-label="Główna nawigacja">
             <div class="container">
                 <a class="navbar-brand" href="../index.html"><img src="../assets/logo-nowe/logo-poziome.png" alt="Graficon" width="152" height="44" class="img-fluid" style="object-fit: contain;"></a>
@@ -76,11 +77,15 @@
                 </div>
             </div>
         </nav>
-        <main class="container flex-grow-1 py-5">
+        <main id="main-content" tabindex="-1" class="container flex-grow-1 py-5">
             <section class="card bg-body border-secondary shadow-lg mx-auto" style="max-width: 720px;" aria-labelledby="settings-title">
                 <div class="card-body p-4 p-md-5">
-                    <h1 id="settings-title" class="h3 mb-1">Ustawienia użytkownika</h1>
-                    <p class="text-body-secondary mb-4">Zarządzaj danymi konta i zgodą na udostępnianie służb.</p>
+                    <header class="app-page-header">
+                        <div>
+                            <h1 id="settings-title" class="h3 mb-1">Ustawienia użytkownika</h1>
+                            <p class="text-body-secondary mb-0">Zarządzaj danymi konta i zgodą na udostępnianie służb.</p>
+                        </div>
+                    </header>
                     <div id="settings-message" class="d-none" role="alert"></div>
                     <form action="../api/ustawienia.php" method="post" data-confirm-unsaved data-submitting-label="Zapisywanie ustawień...">
                         <div class="row g-3">
@@ -174,6 +179,13 @@
                                 <div class="form-text">Kompaktowy widok zmniejsza odstępy na stronach aplikacji.</div>
                             </div>
                             <div class="col-12">
+                                <label for="interface-theme" class="form-label">Motyw kolorystyczny</label>
+                                <select id="interface-theme" class="form-select">
+                                    <option value="dark">Ciemny</option>
+                                    <option value="light">Jasny</option>
+                                </select>
+                            </div>
+                            <div class="col-12">
                                 <label for="statistics-default-month" class="form-label">Domyślny miesiąc statystyk</label>
                                 <select id="statistics-default-month" class="form-select">
                                     <option value="current">Bieżący miesiąc</option>
@@ -188,13 +200,14 @@
                 </div>
             </section>
         </main>
-        <footer class="bg-dark text-white py-3">        <div class="container"><p class="text-white-50 small text-center mb-0">&copy; 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.3</p></div></footer>
+        <footer class="bg-dark text-white py-3">        <div class="container"><p class="text-white-50 small text-center mb-0">&copy; 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.4</p></div></footer>
         <script>
             const form = document.querySelector('form');
             const message = document.getElementById('settings-message');
             const params = new URLSearchParams(window.location.search);
             const result = params.get('result');
             const interfaceDensity = document.getElementById('interface-density');
+            const interfaceTheme = document.getElementById('interface-theme');
             const defaultStatisticsMonth = document.getElementById('statistics-default-month');
             const preferencesStatus = document.getElementById('interface-preferences-status');
             const preferences = (() => {
@@ -210,13 +223,16 @@
                 }
             })();
             interfaceDensity.value = preferences.density === 'compact' ? 'compact' : 'comfortable';
+            interfaceTheme.value = preferences.theme === 'light' ? 'light' : 'dark';
             defaultStatisticsMonth.value = preferences.defaultStatisticsMonth === 'previous' ? 'previous' : 'current';
             const savePreferences = () => {
+                const nextPreferences = {
+                    density: interfaceDensity.value,
+                    theme: interfaceTheme.value,
+                    defaultStatisticsMonth: defaultStatisticsMonth.value,
+                };
+                window.graficonApplyThemePreference(nextPreferences.theme);
                 try {
-                    const nextPreferences = {
-                        density: interfaceDensity.value,
-                        defaultStatisticsMonth: defaultStatisticsMonth.value,
-                    };
                     localStorage.setItem('graficon-preferences', JSON.stringify(nextPreferences));
                     document.documentElement.dataset.interfaceDensity = nextPreferences.density === 'compact' ? 'compact' : '';
                     preferencesStatus.textContent = 'Preferencje zapisane.';
@@ -226,6 +242,7 @@
                 }
             };
             interfaceDensity.addEventListener('change', savePreferences);
+            interfaceTheme.addEventListener('change', savePreferences);
             defaultStatisticsMonth.addEventListener('change', savePreferences);
 
             let employmentRowCounter = 0;
