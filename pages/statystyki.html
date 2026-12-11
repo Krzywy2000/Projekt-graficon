@@ -9,12 +9,13 @@
         <link rel="icon" href="../assets/favicon/favicon-32.png?v=2" type="image/png" sizes="32x32">
         <link rel="apple-touch-icon" href="../assets/favicon/apple-touch-icon.png?v=2">
         <link rel="manifest" href="../manifest.webmanifest">
-        <link rel="stylesheet" href="../assets/loading.css">
+        <link rel="stylesheet" href="../assets/loading.css?v=2">
         <script src="../assets/loading.js"></script>
         <meta name="theme-color" content="#111719">
         <link rel="stylesheet" href="../assets/theme.css">
     </head>
     <body class="app-shell d-flex flex-column min-vh-100 bg-body-tertiary text-light">
+        <a class="skip-link" href="#main-content">Pomiń nawigację i przejdź do treści głównej</a>
         <nav class="navbar navbar-expand-lg navbar-dark bg-dark" aria-label="Główna nawigacja">
             <div class="container">
                 <a class="navbar-brand" href="../index.html">
@@ -36,15 +37,15 @@
                 </div>
             </div>
         </nav>
-        <main class="container flex-grow-1 py-5">
+        <main id="main-content" tabindex="-1" class="container flex-grow-1 py-5">
             <div id="statistics-message" class="d-none" role="alert"></div>
             <section class="mb-4" aria-labelledby="statistics-summary-title">
-                <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+                <div class="app-page-header">
                     <div>
                         <h1 id="statistics-summary-title" class="h3 mb-1">Statystyki</h1>
                         <p class="text-body-secondary mb-0">Najważniejsze dane dla wybranego miesiąca.</p>
                     </div>
-                    <div>
+                    <div class="app-page-header-actions">
                         <label class="form-label mb-1" for="statistics-month">Miesiąc</label>
                         <input id="statistics-month" type="month" class="form-control" aria-label="Wybierz miesiąc">
                     </div>
@@ -142,7 +143,7 @@
                     <section class="card h-100 bg-body border-secondary shadow-lg" aria-labelledby="company-monthly-title">
                         <div class="card-body p-4">
                             <h2 id="company-monthly-title" class="h3 mb-4">Godziny według firm — miesiąc</h2>
-                            <p id="company-monthly-empty" class="text-white-50 mb-0 d-none"></p>
+                            <p id="company-monthly-empty" class="app-data-state app-data-state-empty mb-0 d-none" role="status" aria-live="polite"></p>
                             <div class="company-chart-content d-none">
                                 <div class="company-chart-wrapper mx-auto mb-4" style="position: relative; height: 260px; max-width: 420px;">
                                     <canvas id="company-chart-monthly"></canvas>
@@ -174,7 +175,7 @@
                     <section class="card h-100 bg-body border-secondary shadow-lg" aria-labelledby="company-general-title">
                         <div class="card-body p-4">
                             <h2 id="company-general-title" class="h3 mb-4">Godziny według firm — ogółem</h2>
-                            <p id="company-general-empty" class="text-white-50 mb-0 d-none"></p>
+                            <p id="company-general-empty" class="app-data-state app-data-state-empty mb-0 d-none" role="status" aria-live="polite"></p>
                             <div class="company-chart-content d-none">
                                 <div class="company-chart-wrapper mx-auto mb-4" style="position: relative; height: 260px; max-width: 420px;">
                                     <canvas id="company-chart-general"></canvas>
@@ -282,7 +283,7 @@
         </main>
         <footer class="bg-dark text-white py-3">
             <div class="container">
-                <p class="text-white-50 small text-center mb-0">&copy; 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.3</p>
+                <p class="text-white-50 small text-center mb-0">&copy; 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.5</p>
             </div>
         </footer>
         <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js" integrity="sha384-Sse/HDqcypGpyTDpvZOJNnG0TT3feGQUkF9H+mnRvic+LjR+K1NhTt8f51KIQ3v3" crossorigin="anonymous"></script>
@@ -326,7 +327,21 @@
             monthInput.value = formatMonthInput(currentMonth);
             comparisonMonthInput.value = formatMonthInput(new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1, 1));
 
-            const companyChartColors = ['#B6F23A', '#87939B', '#E9EEF0', '#D1F783', '#9FCA7A', '#5F6F75', '#FFFFFF', '#8CAA5A', '#AEB8BC'];
+            const chartTheme = getComputedStyle(document.documentElement);
+            if (typeof Chart !== 'undefined') {
+                Chart.defaults.color = chartTheme.getPropertyValue('--graficon-muted').trim();
+            }
+            const companyChartColors = [
+                '#B6F23A',
+                chartTheme.getPropertyValue('--graficon-cyan').trim(),
+                chartTheme.getPropertyValue('--graficon-chart-neutral').trim(),
+                '#D1F783',
+                '#9FCA7A',
+                '#5F6F75',
+                chartTheme.getPropertyValue('--graficon-chart-contrast').trim(),
+                '#8CAA5A',
+                '#AEB8BC',
+            ];
             const companyCharts = {};
 
             const formatCompanyHours = (seconds) => {
@@ -370,12 +385,7 @@
                     body.appendChild(row);
                 });
                 if (companies.length === 0) {
-                    const row = document.createElement('tr');
-                    const cell = document.createElement('td');
-                    cell.colSpan = 4;
-                    cell.textContent = 'Brak danych o firmach.';
-                    row.appendChild(cell);
-                    body.appendChild(row);
+                    dataState.showTableEmpty(body, 4, 'Brak danych o firmach.');
                 }
                 document.getElementById(totalId).textContent = hasRatedCompanies ? formatCurrency(totalAmount) : '—';
             };
@@ -407,12 +417,18 @@
 
                 if (typeof Chart === 'undefined') {
                     emptyMessage.textContent = 'Nie udało się załadować biblioteki wykresu.';
+                    emptyMessage.classList.remove('app-data-state-empty');
+                    emptyMessage.classList.add('alert', 'alert-danger', 'app-data-state-error');
+                    emptyMessage.setAttribute('role', 'alert');
                     emptyMessage.classList.remove('d-none');
                     content.classList.add('d-none');
                     return;
                 }
                 if (companyHours.length === 0) {
                     emptyMessage.textContent = 'Brak danych o firmach.';
+                    emptyMessage.classList.remove('alert', 'alert-danger', 'app-data-state-error');
+                    emptyMessage.classList.add('app-data-state-empty');
+                    emptyMessage.setAttribute('role', 'status');
                     emptyMessage.classList.remove('d-none');
                     content.classList.add('d-none');
                     return;
@@ -462,7 +478,7 @@
                         datasets: [{
                             data: companyHours.map((entry) => Math.round((entry.seconds / 3600) * 100) / 100),
                             backgroundColor: labels.map((label) => colorMap.get(label)),
-                            borderColor: '#182125',
+                            borderColor: chartTheme.getPropertyValue('--graficon-chart-border').trim(),
                             borderWidth: 2,
                         }],
                     },
@@ -612,12 +628,7 @@
                     vehicleBody.replaceChildren();
 
                     if (vehicleRows.length === 0) {
-                        const row = document.createElement('tr');
-                        const cell = document.createElement('td');
-                        cell.colSpan = 2;
-                        cell.textContent = 'Brak danych dla zalogowanego użytkownika.';
-                        row.appendChild(cell);
-                        vehicleBody.appendChild(row);
+                        dataState.showTableEmpty(vehicleBody, 2, 'Brak danych dla zalogowanego użytkownika.');
                     } else {
                         vehicleRows.forEach((entry) => {
                             const row = document.createElement('tr');
@@ -646,7 +657,7 @@
                 })
                 .catch(() => {
                     if (requestId !== latestStatisticsRequest) return;
-                    comparisonBody.innerHTML = '<tr><td colspan="4" class="text-danger">Nie udało się załadować porównania. Spróbuj ponownie.</td></tr>';
+                    dataState.showTableError(comparisonBody, 4, 'Nie udało się załadować porównania.', loadStatistics);
                     statisticsBodies.forEach(([body]) => {
                         dataState.setBusy(body, false);
                         body.replaceChildren();

@@ -45,6 +45,7 @@ try {
     $servicesToInsert = [];
     $isGaitImport = isset($_POST['gait_login'], $_POST['gait_password']);
     $isPdfImport = isset($_POST['pdf_services']);
+    $isMpkPdfImport = isset($_POST['mpk_pdf_import']) && $_POST['mpk_pdf_import'] === '1';
 
     if (isset($_POST['service_type'])) {
         if ($_POST['service_type'] !== 'wodory') {
@@ -132,6 +133,32 @@ try {
         );
         exit;
     } elseif ($isPdfImport) {
+        $mpkEmployment = null;
+        if ($isMpkPdfImport) {
+            $employmentId = filter_var($_POST['mpk_employment_id'] ?? null, FILTER_VALIDATE_INT);
+            if ($employmentId === false || $employmentId === null || $employmentId < 1) {
+                throw new RuntimeException('Nie wybrano zatrudnienia MPK.');
+            }
+
+            $employmentStatement = $connection->prepare(
+                'SELECT company, city, employee_number
+                 FROM user_employments
+                 WHERE id = :id AND user_id = :user_id
+                 LIMIT 1'
+            );
+            $employmentStatement->execute([
+                'id' => $employmentId,
+                'user_id' => $_SESSION['user_id'],
+            ]);
+            $mpkEmployment = $employmentStatement->fetch();
+            if ($mpkEmployment === false
+                || stripos((string) $mpkEmployment['company'], 'mpk') === false
+                || strcasecmp(trim((string) $mpkEmployment['city']), 'Poznań') !== 0
+                || trim((string) $mpkEmployment['employee_number']) === '') {
+                throw new RuntimeException('Wybrane zatrudnienie MPK nie ma poprawnego numeru służbowego.');
+            }
+        }
+
         $pdfServices = json_decode((string) $_POST['pdf_services'], true, 512, JSON_THROW_ON_ERROR);
         if (!is_array($pdfServices) || $pdfServices === []) {
             throw new RuntimeException('Plik PDF nie zawiera służb.');
@@ -143,7 +170,9 @@ try {
             $startPlace = trim((string) ($service['start_place'] ?? '-'));
             $endTime = trim((string) ($service['end_time'] ?? ''));
             $endPlace = trim((string) ($service['end_place'] ?? '-'));
-            $company = trim((string) ($service['company'] ?? 'PDF'));
+            $company = $mpkEmployment !== null
+                ? (string) $mpkEmployment['company']
+                : trim((string) ($service['company'] ?? 'PDF'));
             $validDate = DateTime::createFromFormat('Y-m-d', $date);
             $validStartTime = DateTime::createFromFormat('H:i', $startTime);
             $validEndTime = DateTime::createFromFormat('H:i', $endTime);

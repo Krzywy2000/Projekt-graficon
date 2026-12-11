@@ -7,23 +7,244 @@
         <link rel="icon" href="assets/favicon/favicon-32.png?v=2" type="image/png" sizes="32x32">
         <link rel="apple-touch-icon" href="assets/favicon/apple-touch-icon.png?v=2">
         <link rel="manifest" href="manifest.webmanifest">
-        <link rel="stylesheet" href="assets/loading.css">
+        <link rel="stylesheet" href="assets/loading.css?v=2">
         <script src="assets/loading.js"></script>
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
         <style>
             .welcome-header {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 1.5rem;
                 margin-bottom: 1.5rem;
-                padding: 0.95rem 1rem 1.05rem;
-                border: 1px solid rgba(85, 166, 246, 0.25);
-                border-left: 3px solid #55A6F6;
-                border-bottom: 1px solid rgba(135, 147, 155, 0.32);
-                background: linear-gradient(135deg, rgba(85, 166, 246, 0.12), rgba(24, 33, 37, 0.78));
+                padding: 0 0 1rem;
+                border-bottom: 1px solid var(--graficon-line);
+            }
+
+            .welcome-copy {
+                flex: 1 1 auto;
+                min-width: 0;
+            }
+
+            .welcome-heading-row {
+                display: flex;
+                align-items: flex-start;
+                justify-content: space-between;
+                gap: 1rem;
+            }
+
+            .welcome-heading-copy {
+                min-width: 0;
+            }
+
+            .home-notification-dropdown {
+                position: relative;
+                z-index: 5;
+                flex: 0 0 auto;
+            }
+
+            .home-notification-toggle {
+                position: relative;
+                display: grid;
+                width: 3rem;
+                height: 3rem;
+                place-items: center;
+                border: 1px solid var(--graficon-line);
+                border-radius: 0.9rem;
+                background: var(--graficon-surface-light);
+                color: var(--graficon-text);
+                font-size: 1.1rem;
+                transition: border-color 150ms ease, color 150ms ease, transform 150ms ease;
+            }
+
+            .home-notification-toggle:hover {
+                transform: translateY(-1px);
+                border-color: var(--graficon-accent-border);
+                color: var(--graficon-accent-text);
+            }
+
+            .home-notification-toggle:focus-visible {
+                outline: 2px solid var(--graficon-accent-border);
+                outline-offset: 3px;
+            }
+
+            .home-notification-count {
+                position: absolute;
+                top: -0.35rem;
+                right: -0.35rem;
+                display: grid;
+                min-width: 1.25rem;
+                height: 1.25rem;
+                place-items: center;
+                padding: 0 0.25rem;
+                border: 2px solid var(--graficon-surface);
+                border-radius: 999px;
+                background: var(--graficon-accent-border);
+                color: var(--graficon-navy);
+                font-size: 0.65rem;
+                font-weight: 800;
+                line-height: 1;
+            }
+
+            .home-notification-count[hidden] {
+                display: none;
+            }
+
+            .home-notification-menu {
+                width: min(24rem, calc(100vw - 4rem));
+                max-height: min(70vh, 30rem);
+                overflow: hidden;
+                padding: 0;
+                border: 1px solid var(--graficon-line);
+                border-radius: 0.9rem;
+                background: var(--graficon-surface);
+                color: var(--graficon-text);
+                box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, 0.28);
+            }
+
+            .home-notification-menu-header,
+            .home-notification-vehicle-link {
+                padding: 0.85rem 1rem;
+            }
+
+            .home-notification-menu-header {
+                border-bottom: 1px solid var(--graficon-line);
+            }
+
+            .home-notification-menu-header h2 {
+                margin: 0;
+                color: var(--graficon-text);
+                font-size: 0.9rem;
+                font-weight: 700;
+            }
+
+            .home-notification-menu-header p {
+                margin: 0.2rem 0 0;
+                color: var(--graficon-muted);
+                font-size: 0.75rem;
+            }
+
+            .home-notification-group-label {
+                padding: 0.65rem 1rem 0.25rem;
+                color: var(--graficon-muted);
+                font-size: 0.68rem;
+                font-weight: 800;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+            }
+
+            .home-notification-list {
+                max-height: min(35vh, 16rem);
+                overflow-y: auto;
+            }
+
+            .home-notification-empty {
+                margin: 0;
+                padding: 1rem;
+                color: var(--graficon-muted);
+                font-size: 0.85rem;
+            }
+
+            .home-notification-item {
+                padding: 0.85rem 1rem;
+                border-bottom: 1px solid var(--graficon-line);
+            }
+
+            .home-notification-item:last-child {
+                border-bottom: 0;
+            }
+
+            .home-notification-item-header {
+                display: flex;
+                justify-content: space-between;
+                gap: 0.75rem;
+                margin-bottom: 0.35rem;
+            }
+
+            .home-notification-vehicle {
+                color: var(--graficon-accent-text);
+                font-size: 0.8rem;
+                font-weight: 700;
+            }
+
+            .home-notification-date,
+            .home-notification-author {
+                color: var(--graficon-muted);
+                font-size: 0.7rem;
+            }
+
+            .home-notification-date {
+                flex: 0 0 auto;
+            }
+
+            .home-notification-note {
+                margin: 0;
+                color: var(--graficon-text);
+                font-size: 0.82rem;
+                line-height: 1.4;
+                overflow-wrap: anywhere;
+                white-space: pre-wrap;
+            }
+
+            .home-notification-author {
+                margin: 0.35rem 0 0;
+            }
+
+            .home-notification-announcements {
+                padding: 0.75rem 1rem;
+                border-top: 1px solid var(--graficon-line);
+                background: var(--graficon-surface-light);
+            }
+
+            .home-notification-announcements h3 {
+                margin: 0;
+                color: var(--graficon-text);
+                font-size: 0.8rem;
+                font-weight: 700;
+            }
+
+            .home-notification-announcements p {
+                margin: 0.25rem 0 0.55rem;
+                color: var(--graficon-muted);
+                font-size: 0.72rem;
+            }
+
+            .home-notification-announcements a {
+                color: var(--graficon-accent-text);
+                font-size: 0.75rem;
+                font-weight: 700;
+                text-decoration: none;
+            }
+
+            .home-notification-announcements a:hover,
+            .home-notification-announcements a:focus-visible {
+                text-decoration: underline;
+            }
+
+            .home-notification-vehicle-link {
+                display: block;
+                border-top: 1px solid var(--graficon-line);
+                color: var(--graficon-accent-text);
+                font-size: 0.8rem;
+                font-weight: 700;
+                text-decoration: none;
+            }
+
+            .home-notification-vehicle-link:hover {
+                background: var(--graficon-surface-light);
+                color: var(--graficon-accent-text);
+            }
+
+            @media (prefers-reduced-motion: reduce) {
+                .home-notification-toggle {
+                    transition: none;
+                }
             }
 
             .welcome-eyebrow {
                 display: block;
                 margin-bottom: 0.25rem;
-                color: #55A6F6;
+                color: var(--graficon-accent-text);
                 font-size: 0.68rem;
                 font-weight: 700;
                 letter-spacing: 0.11em;
@@ -31,7 +252,7 @@
             }
 
             .welcome-header h1 {
-                color: #FFFFFF;
+                color: var(--graficon-text);
                 font-size: clamp(1.55rem, 2.6vw, 2.15rem);
                 line-height: 1.05;
                 font-weight: 700;
@@ -39,8 +260,117 @@
 
             .welcome-subtitle {
                 margin: 0.45rem 0 0;
-                color: #87939B;
+                color: var(--graficon-muted);
                 font-size: 0.9rem;
+            }
+
+            .welcome-sync-panel {
+                flex: 0 1 21rem;
+                min-width: 15rem;
+                padding: 0.25rem 0 0.25rem 1rem;
+                border-left: 1px solid var(--graficon-line);
+            }
+
+            .welcome-sync-heading {
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+                color: var(--graficon-accent-text);
+                font-size: 0.82rem;
+                font-weight: 700;
+            }
+
+            .welcome-sync-status {
+                margin: 0.35rem 0 0;
+                color: var(--graficon-muted);
+                font-size: 0.74rem;
+                line-height: 1.3;
+            }
+
+            .welcome-sync-time {
+                margin: 0.2rem 0 0;
+                color: var(--graficon-text);
+                font-size: 0.74rem;
+                font-variant-numeric: tabular-nums;
+            }
+
+            .welcome-sync-list {
+                display: grid;
+                gap: 0.3rem;
+                margin: 0.55rem 0 0;
+                padding: 0;
+                list-style: none;
+            }
+
+            .welcome-sync-details {
+                margin-top: 0.45rem;
+            }
+
+            .welcome-sync-details > summary {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 0.75rem;
+                min-height: 36px;
+                color: var(--graficon-accent-text);
+                font-size: 0.72rem;
+                font-weight: 700;
+                cursor: pointer;
+                list-style: none;
+            }
+
+            .welcome-sync-details > summary::-webkit-details-marker {
+                display: none;
+            }
+
+            .welcome-sync-details > summary::after {
+                content: "+";
+                font-size: 1rem;
+            }
+
+            .welcome-sync-details[open] > summary::after {
+                content: "−";
+            }
+
+            .welcome-sync-details > summary:focus-visible {
+                border-radius: 0.35rem;
+                outline: 2px solid var(--graficon-accent-border);
+                outline-offset: 2px;
+            }
+
+            .welcome-sync-details .welcome-sync-list {
+                margin-top: 0.35rem;
+            }
+
+            .welcome-sync-item {
+                display: grid;
+                grid-template-columns: 0.45rem minmax(0, 1fr);
+                align-items: start;
+                gap: 0.45rem;
+                color: var(--graficon-text);
+                font-size: 0.72rem;
+                line-height: 1.3;
+                overflow-wrap: anywhere;
+            }
+
+            .welcome-sync-indicator {
+                width: 0.45rem;
+                height: 0.45rem;
+                margin-top: 0.2rem;
+                border-radius: 50%;
+                background: var(--graficon-success);
+            }
+
+            .welcome-sync-item.is-warning .welcome-sync-indicator {
+                background: var(--graficon-warning);
+            }
+
+            .welcome-sync-item.is-info .welcome-sync-indicator {
+                background: var(--graficon-muted);
+            }
+
+            .welcome-sync-item.is-error .welcome-sync-indicator {
+                background: var(--graficon-error);
             }
 
             .home-week-calendar {
@@ -51,22 +381,35 @@
             }
 
             .home-week-day {
+                display: block;
                 min-height: 86px;
                 padding: 0.65rem 0.35rem;
-                border: 1px solid rgba(135, 147, 155, 0.32);
+                border: 1px solid var(--graficon-line);
                 border-radius: 0.5rem;
-                background: #263238;
+                background: var(--graficon-surface-light);
+                color: inherit;
                 text-align: center;
+                text-decoration: none;
+                cursor: pointer;
+            }
+
+            .home-week-day:hover {
+                border-color: var(--graficon-accent-border);
+            }
+
+            .home-week-day:focus-visible {
+                outline: 2px solid var(--graficon-accent-border);
+                outline-offset: 2px;
             }
 
             .home-week-day-today {
-                border-color: #B6F23A;
+                border-color: var(--graficon-accent-border);
                 background: rgba(182, 242, 58, 0.08);
             }
 
             .home-week-day-name {
                 display: block;
-                color: #87939B;
+                color: var(--graficon-muted);
                 font-size: 0.68rem;
                 font-weight: 700;
                 text-transform: uppercase;
@@ -75,19 +418,19 @@
             .home-week-day-number {
                 display: block;
                 margin-top: 0.2rem;
-                color: #FFFFFF;
+                color: var(--graficon-text);
                 font-size: 1.15rem;
                 font-weight: 700;
             }
 
             .home-week-day-today .home-week-day-number {
-                color: #B6F23A;
+                color: var(--graficon-accent-text);
             }
 
             .home-week-day-status {
                 display: block;
                 margin-top: 0.35rem;
-                color: #87939B;
+                color: var(--graficon-muted);
                 font-size: 0.7rem;
                 line-height: 1.15;
             }
@@ -98,11 +441,11 @@
             }
 
             .home-week-day-has-service .home-week-day-status {
-                color: #55A6F6;
+                color: var(--graficon-info);
             }
 
             .home-week-day-off .home-week-day-status {
-                color: #87939B;
+                color: var(--graficon-muted);
             }
 
             .home-upcoming-list {
@@ -114,32 +457,54 @@
             .home-upcoming-item {
                 display: grid;
                 grid-template-columns: 52px minmax(140px, 1fr) auto;
-                align-items: center;
+                align-items: start;
                 gap: 0.75rem;
                 min-height: 64px;
                 padding: 0.65rem 0.75rem;
-                border: 1px solid rgba(135, 147, 155, 0.32);
+                border: 1px solid var(--graficon-line);
                 border-radius: 0.5rem;
-                background: #263238;
-            }
-
-            .home-upcoming-item-expanded {
-                align-items: start;
+                background: var(--graficon-surface-light);
+                transition: border-color 180ms ease, box-shadow 180ms ease;
             }
 
             .home-upcoming-details-panel {
                 grid-column: 1 / -1;
                 display: grid;
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-                gap: 0.35rem 1rem;
+                grid-template-rows: minmax(0, 0fr);
+                min-width: 0;
+                min-height: 0;
                 width: 100%;
-                margin-top: 0.25rem;
-                padding-top: 0.65rem;
-                border-top: 1px solid rgba(135, 147, 155, 0.32);
+                margin-top: 0;
+                padding-top: 0;
+                border-top: 0 solid var(--graficon-line);
+                overflow: hidden;
+                opacity: 0;
+                visibility: hidden;
+                transition:
+                    grid-template-rows 220ms ease,
+                    margin-top 220ms ease,
+                    padding-top 220ms ease,
+                    border-top-width 220ms ease,
+                    opacity 180ms ease,
+                    visibility 220ms ease;
             }
 
-            .home-upcoming-details-panel[hidden] {
-                display: none;
+            .home-upcoming-item-expanded .home-upcoming-details-panel {
+                grid-template-rows: minmax(0, 1fr);
+                margin-top: 0.25rem;
+                padding-top: 0.65rem;
+                border-top-width: 1px;
+                opacity: 1;
+                visibility: visible;
+            }
+
+            .home-upcoming-details-content {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 0.35rem 1rem;
+                min-width: 0;
+                min-height: 0;
+                overflow: hidden;
             }
 
             .home-upcoming-detail-row {
@@ -147,12 +512,12 @@
                 justify-content: space-between;
                 gap: 0.75rem;
                 min-width: 0;
-                color: #87939B;
+                color: var(--graficon-muted);
                 font-size: 0.78rem;
             }
 
             .home-upcoming-detail-row strong {
-                color: #FFFFFF;
+                color: var(--graficon-text);
                 text-align: right;
                 overflow-wrap: anywhere;
             }
@@ -162,24 +527,165 @@
             }
 
             .home-upcoming-day {
-                color: #FFFFFF;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 0.1rem;
+                color: var(--graficon-text);
                 font-size: 1.25rem;
                 font-weight: 700;
+                line-height: 1.05;
+            }
+
+            .home-upcoming-date-month,
+            .home-upcoming-date-weekday {
+                color: var(--graficon-muted);
+                font-size: 0.66rem;
+                font-weight: 600;
+                line-height: 1.2;
+                white-space: nowrap;
             }
 
             .home-upcoming-name {
-                color: #FFFFFF;
+                min-width: 0;
+                color: var(--graficon-text);
                 font-size: 0.95rem;
                 font-weight: 700;
+                overflow-wrap: anywhere;
+            }
+
+            .home-upcoming-main {
+                min-width: 0;
+            }
+
+            .home-upcoming-title-row {
+                display: flex;
+                align-items: baseline;
+                flex-wrap: wrap;
+                gap: 0.25rem 0.5rem;
+                min-width: 0;
+            }
+
+            #upcoming-services-body > .home-upcoming-item.home-upcoming-item-night {
+                --night-card-text: #F4F6F8;
+                --night-card-muted: #A7B0BB;
+                --night-card-surface: #141922;
+                --night-card-line: rgba(215, 227, 242, 0.24);
+                --night-card-moon: #D7E3F2;
+                color: var(--night-card-text);
+                border-color: var(--night-card-line);
+                background:
+                    radial-gradient(circle at 92% 12%, rgba(215, 227, 242, 0.12), transparent 4.5rem),
+                    linear-gradient(130deg, #171B24 0%, #080A0F 65%, #111722 100%);
+                box-shadow: inset 3px 0 0 var(--night-card-moon);
+            }
+
+            .home-upcoming-night-label {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.3rem;
+                margin-top: 0;
+                color: var(--night-card-moon);
+                font-size: 0.68rem;
+                font-weight: 700;
+                line-height: 1.35;
+                text-transform: uppercase;
+                white-space: nowrap;
+            }
+
+            #upcoming-services-body > .home-upcoming-item.home-upcoming-item-night .home-upcoming-night-label i {
+                filter: drop-shadow(0 0 0.3rem rgba(215, 227, 242, 0.65));
+            }
+
+            #upcoming-services-body > .home-upcoming-item.home-upcoming-item-night .home-upcoming-day,
+            #upcoming-services-body > .home-upcoming-item.home-upcoming-item-night .home-upcoming-name,
+            #upcoming-services-body > .home-upcoming-item.home-upcoming-item-night .home-upcoming-location-value,
+            #upcoming-services-body > .home-upcoming-item.home-upcoming-item-night .home-upcoming-detail-row strong {
+                color: var(--night-card-text);
+            }
+
+            #upcoming-services-body > .home-upcoming-item.home-upcoming-item-night .home-upcoming-date-month,
+            #upcoming-services-body > .home-upcoming-item.home-upcoming-item-night .home-upcoming-date-weekday,
+            #upcoming-services-body > .home-upcoming-item.home-upcoming-item-night .home-upcoming-location-label,
+            #upcoming-services-body > .home-upcoming-item.home-upcoming-item-night .home-upcoming-meta,
+            #upcoming-services-body > .home-upcoming-item.home-upcoming-item-night .home-upcoming-status,
+            #upcoming-services-body > .home-upcoming-item.home-upcoming-item-night .home-upcoming-detail-row {
+                color: var(--night-card-muted);
+            }
+
+            #upcoming-services-body > .home-upcoming-item.home-upcoming-item-night .home-upcoming-note {
+                border-color: var(--night-card-line);
+                background: var(--night-card-surface);
+                color: var(--night-card-muted);
+            }
+
+            #upcoming-services-body > .home-upcoming-item.home-upcoming-item-night .home-upcoming-details-panel {
+                border-color: var(--night-card-line);
+            }
+
+            #upcoming-services-body > .home-upcoming-item.home-upcoming-item-night .home-upcoming-details {
+                border-color: var(--night-card-line);
+                color: var(--night-card-text);
+            }
+
+            #upcoming-services-body > .home-upcoming-item.home-upcoming-item-night .home-upcoming-details:hover,
+            #upcoming-services-body > .home-upcoming-item.home-upcoming-item-night .home-upcoming-details:focus-visible {
+                border-color: var(--night-card-moon);
+                color: var(--night-card-moon);
+            }
+
+            #upcoming-services-body > .home-upcoming-item.home-upcoming-item-night.home-upcoming-item-expanded .home-upcoming-details {
+                border-color: var(--night-card-moon);
+                background: var(--night-card-moon);
+                color: #080A0F;
+            }
+
+            .home-upcoming-note {
+                display: inline-flex;
+                max-width: 100%;
+                min-width: 0;
+                padding: 0.1rem 0.45rem;
+                border: 1px solid var(--graficon-line);
+                border-radius: 999px;
+                background: var(--graficon-surface);
+                color: var(--graficon-muted);
+                font-size: 0.72rem;
+                font-weight: 600;
+                line-height: 1.35;
+                overflow-wrap: anywhere;
+            }
+
+            .home-upcoming-location {
+                display: flex;
+                gap: 0.35rem;
+                min-width: 0;
+                font-size: 0.78rem;
+                line-height: 1.3;
+            }
+
+            .home-upcoming-location-label {
+                flex: 0 0 auto;
+                color: var(--graficon-muted);
+                font-weight: 600;
+            }
+
+            .home-upcoming-location-value {
+                min-width: 0;
+                color: var(--graficon-text);
+                overflow-wrap: anywhere;
             }
 
             .home-upcoming-meta {
-                color: #87939B;
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                gap: 0.35rem;
+                color: var(--graficon-muted);
                 font-size: 0.78rem;
             }
 
             .home-upcoming-status {
-                color: #55A6F6;
+                color: var(--graficon-info);
                 font-size: 0.68rem;
                 font-weight: 700;
                 text-transform: uppercase;
@@ -193,10 +699,10 @@
                 min-width: 104px;
                 height: 32px;
                 padding: 0.35rem 0.55rem;
-                border: 1px solid rgba(135, 147, 155, 0.32);
+                border: 1px solid var(--graficon-line);
                 border-radius: 999px;
                 background: transparent;
-                color: #87939B;
+                color: var(--graficon-muted);
                 display: inline-flex;
                 align-items: center;
                 justify-content: center;
@@ -204,18 +710,19 @@
                 font-size: 0.72rem;
                 font-weight: 700;
                 cursor: pointer;
+                transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
             }
 
             .home-upcoming-details:hover,
             .home-upcoming-details:focus-visible {
-                border-color: #B6F23A;
-                color: #B6F23A;
+                border-color: var(--graficon-accent-border);
+                color: var(--graficon-accent-text);
             }
 
             .home-upcoming-item-expanded .home-upcoming-details {
-                border-color: #55A6F6;
-                background: #55A6F6;
-                color: #111719;
+                border-color: var(--graficon-info);
+                background: var(--graficon-info);
+                color: var(--graficon-info-contrast);
             }
 
             @media (max-width: 575.98px) {
@@ -229,7 +736,7 @@
                 }
 
                 .home-week-day-status {
-                    font-size: 0.58rem;
+                    font-size: 0.75rem;
                 }
 
                 .home-upcoming-item {
@@ -240,13 +747,24 @@
                     grid-column: 2;
                 }
 
-                .home-upcoming-details-panel {
+                .home-upcoming-details-content {
                     grid-template-columns: 1fr;
                 }
 
                 .welcome-header {
+                    flex-direction: column;
+                    align-items: stretch;
+                    gap: 0.85rem;
                     margin-bottom: 1rem;
-                    padding: 0.8rem 0.85rem 0.9rem;
+                    padding: 0 0 0.85rem;
+                }
+
+                .welcome-sync-panel {
+                    flex: 0 0 auto;
+                    min-width: 0;
+                    padding: 0.75rem 0 0;
+                    border-top: 1px solid var(--graficon-line);
+                    border-left: 0;
                 }
 
                 .welcome-header h1 {
@@ -259,7 +777,7 @@
                 }
 
                 .home-week-day-name {
-                    font-size: 0.58rem;
+                    font-size: 0.75rem;
                 }
 
                 .home-week-day-number {
@@ -267,9 +785,19 @@
                 }
 
                 .home-week-day-time {
+                    display: grid;
+                    grid-template-columns: minmax(0, 1fr);
+                    justify-items: center;
                     white-space: normal;
-                    font-size: 0.46rem;
-                    line-height: 1.1;
+                    font-size: 0.75rem;
+                    font-weight: 600;
+                    line-height: 1.15;
+                    font-variant-numeric: tabular-nums;
+                }
+
+                .home-week-day-time-separator {
+                    font-size: 0.65rem;
+                    line-height: 0.75;
                 }
 
                 .home-upcoming-item {
@@ -340,7 +868,7 @@
 
 
             .current-service-bar {
-                margin: -0.75rem 0 1.5rem;
+                margin: 0 0 1rem;
                 display: flex;
                 flex-wrap: wrap;
                 align-items: center;
@@ -358,16 +886,19 @@
                 flex-wrap: wrap;
                 align-items: center;
                 gap: 0.25rem 1rem;
-                border-radius: 0.375rem;
-                color: #111719;
+                border: 1px solid var(--bs-border-color);
+                border-left: 4px solid var(--graficon-green);
+                border-radius: 0.75rem;
+                background: var(--bs-secondary-bg);
+                color: var(--bs-body-color);
             }
 
             .current-service-card-active {
-                background: #B6F23A;
+                border-left-color: var(--graficon-green);
             }
 
             .current-service-card-upcoming {
-                background: #F5B942;
+                border-left-color: var(--graficon-warning);
             }
 
             .current-service-bar[hidden] {
@@ -375,17 +906,17 @@
             }
 
             .current-service-card-active .badge {
-                background: #111719;
-                color: #B6F23A;
+                background: rgba(182, 242, 58, 0.14);
+                color: var(--graficon-accent-text);
             }
 
             .current-service-card-upcoming .badge {
-                background: #111719;
-                color: #F5B942;
+                background: rgba(245, 185, 66, 0.14);
+                color: var(--graficon-warning);
             }
 
             .current-service-card-upcoming .current-service-link {
-                color: #111719;
+                color: var(--bs-body-color);
             }
 
             .current-service-countdown-break {
@@ -397,20 +928,23 @@
                 flex: 0 0 auto;
                 padding: 0.2rem 0.55rem;
                 border-radius: 999px;
-                background: rgba(32, 42, 53, 0.12);
+                background: rgba(135, 147, 155, 0.16);
+                color: var(--bs-body-color);
                 font-variant-numeric: tabular-nums;
                 font-weight: 700;
                 white-space: nowrap;
             }
 
             .current-service-bar .current-service-link {
-                padding: 0;
-                border: 0;
+                min-height: 44px;
+                padding: 0.45rem 0.7rem;
+                border: 1px solid var(--graficon-line);
+                border-radius: 0.5rem;
                 background: none;
-                color: #111719;
+                color: var(--bs-body-color);
                 font: inherit;
                 font-weight: 600;
-                text-decoration: underline;
+                text-decoration: none;
                 cursor: pointer;
             }
 
@@ -419,18 +953,36 @@
                 margin-top: 0.4rem;
                 height: 4px;
                 border-radius: 2px;
-                background: rgba(32, 42, 53, 0.25);
+                background: rgba(135, 147, 155, 0.3);
                 overflow: hidden;
             }
 
             .current-service-progress > div {
                 height: 100%;
-                background: #111719;
+                background: var(--graficon-green);
             }
 
             @media (max-width: 575.98px) {
                 .current-service-card {
                     flex-basis: 100%;
+                }
+            }
+
+            @media (min-width: 576px) and (max-width: 767.98px) {
+                .home-week-day-time {
+                    display: grid;
+                    grid-template-columns: minmax(0, 1fr);
+                    justify-items: center;
+                    white-space: normal;
+                    font-size: 0.75rem;
+                    font-weight: 600;
+                    line-height: 1.15;
+                    font-variant-numeric: tabular-nums;
+                }
+
+                .home-week-day-time-separator {
+                    font-size: 0.65rem;
+                    line-height: 0.75;
                 }
             }
 
@@ -440,11 +992,21 @@
                 margin-right: auto;
                 margin-left: auto;
             }
+
+            @media (prefers-reduced-motion: reduce) {
+                .home-upcoming-item,
+                .home-upcoming-details,
+                .home-upcoming-details i,
+                .home-upcoming-details-panel {
+                    transition-duration: 0.01ms;
+                }
+            }
         </style>
         <meta name="theme-color" content="#111719">
         <link rel="stylesheet" href="assets/theme.css">
     </head>
-    <body class="app-shell d-flex flex-column min-vh-100 bg-body-tertiary text-light">
+    <body class="app-shell prototype-home d-flex flex-column min-vh-100 bg-body-tertiary text-light">
+        <a class="skip-link" href="#main-content">Pomiń nawigację i przejdź do treści głównej</a>
         <nav class="navbar navbar-expand-lg navbar-dark bg-dark" aria-label="Główna nawigacja">
             <div class="container">
                 <a class="navbar-brand" href="index.html">
@@ -480,13 +1042,73 @@
                 </div>
             </div>
         </nav>
-        <main class="container home-main flex-grow-1 py-5">
-            <div class="welcome-header" aria-live="polite">
-                <span id="welcome-eyebrow" class="welcome-eyebrow"></span>
-                <h1 id="welcome-message" class="mb-0">Dzień dobry</h1>
-                <p class="welcome-subtitle">Twój dzień pracy i najważniejsze informacje w jednym miejscu.</p>
+        <main id="main-content" tabindex="-1" class="container home-main flex-grow-1 py-5">
+            <div class="welcome-header">
+                <div class="welcome-copy">
+                    <div class="welcome-heading-row">
+                        <div class="welcome-heading-copy" aria-live="polite">
+                            <span id="welcome-eyebrow" class="welcome-eyebrow"></span>
+                            <h1 id="welcome-message" class="mb-0">Dzień dobry</h1>
+                        </div>
+                        <div class="dropdown home-notification-dropdown" aria-live="off">
+                            <button id="vehicle-notifications-toggle" class="home-notification-toggle" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" aria-controls="vehicle-notifications-menu" aria-label="Powiadomienia i komunikaty">
+                                <i class="fa-solid fa-bell" aria-hidden="true"></i>
+                                <span id="vehicle-notifications-count" class="home-notification-count" aria-hidden="true" hidden></span>
+                            </button>
+                            <div id="vehicle-notifications-menu" class="dropdown-menu dropdown-menu-end home-notification-menu" aria-labelledby="vehicle-notifications-title">
+                                <div class="home-notification-menu-header">
+                                    <h2 id="vehicle-notifications-title">Powiadomienia i komunikaty</h2>
+                                    <p id="vehicle-notifications-summary">Ładowanie powiadomień...</p>
+                                </div>
+                                <div class="home-notification-group-label">Nowe uwagi do pojazdów</div>
+                                <div id="vehicle-notifications-list" class="home-notification-list" aria-live="polite" aria-busy="true">
+                                    <p class="home-notification-empty">Ładowanie powiadomień...</p>
+                                </div>
+                                <a class="home-notification-vehicle-link" href="pages/baza-pojazdow.html">Otwórz bazę pojazdów <span aria-hidden="true">→</span></a>
+                                <section class="home-notification-announcements" aria-labelledby="home-notification-announcements-title">
+                                    <h3 id="home-notification-announcements-title">Komunikaty GAiT i ZTM</h3>
+                                    <p id="home-notification-announcements-summary" aria-live="polite">Ładowanie komunikatów...</p>
+                                    <a href="pages/komunikaty.html">Otwórz komunikaty <span aria-hidden="true">→</span></a>
+                                </section>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="welcome-subtitle">Twój dzień pracy i najważniejsze informacje w jednym miejscu.</p>
+                    <div class="prototype-home-actions" aria-label="Szybkie akcje">
+                        <a class="prototype-home-action prototype-home-action-primary" href="pages/dodaj-sluzbe.html">
+                            <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                            Dodaj służbę
+                        </a>
+                        <a class="prototype-home-action" href="pages/grafik.html">
+                            <i class="fa-solid fa-calendar-days" aria-hidden="true"></i>
+                            Otwórz grafik
+                        </a>
+                    </div>
+                </div>
+                <aside class="welcome-sync-panel" aria-label="Synchronizacja danych" role="status">
+                    <div class="welcome-sync-heading">
+                        <i class="fa-solid fa-rotate" aria-hidden="true"></i>
+                        <span>Synchronizacja danych</span>
+                    </div>
+                    <p id="welcome-sync-status" class="welcome-sync-status">Raport pojawi się po zalogowaniu.</p>
+                    <p id="welcome-sync-time" class="welcome-sync-time">Ostatnia synchronizacja: —</p>
+                    <details id="welcome-sync-details" class="welcome-sync-details">
+                        <summary id="welcome-sync-details-summary">Szczegóły synchronizacji</summary>
+                        <ul id="welcome-sync-results" class="welcome-sync-list"></ul>
+                    </details>
+                </aside>
             </div>
-            <div id="current-service-bar" class="current-service-bar" role="status" hidden></div>
+            <section id="home-focus-section" class="home-focus-section" aria-labelledby="home-focus-title" hidden>
+                <div class="home-focus-heading">
+                    <div>
+                        <span class="home-focus-eyebrow">NAJWAŻNIEJSZE</span>
+                        <h2 id="home-focus-title">Co mnie czeka?</h2>
+                        <p id="home-focus-summary" class="mb-0">Najbliższa służba i jej szczegóły.</p>
+                    </div>
+                    <a class="home-focus-calendar" href="pages/grafik.html">Pełny grafik <span aria-hidden="true">→</span></a>
+                </div>
+                <div id="current-service-bar" class="current-service-bar" role="status" aria-label="Status służby" hidden></div>
+            </section>
             <div id="home-alerts" class="mb-4"></div>
             <div class="row g-4 home-dashboard">
                 <div class="col-12">
@@ -544,12 +1166,13 @@
                                 <h2 id="default-vehicle-title" class="h4 card-title mb-0">Mój pojazd domyślny</h2>
                                 <button id="default-vehicle-details-button" type="button" class="btn btn-outline-info btn-sm" data-bs-toggle="modal" data-bs-target="#default-vehicle-details-modal">Szczegóły pojazdu</button>
                             </div>
-                            <div class="row g-4">
-                                <div class="col-12 col-lg-5">
+                            <p id="default-vehicle-empty-state" class="home-vehicle-empty-state" role="status" hidden>Brak otwartych uwag ani dzisiejszych służb dla pojazdu.</p>
+                            <div class="row g-4" id="default-vehicle-content">
+                                <div class="col-12 col-lg-5" id="default-vehicle-notes-section">
                                     <h3 class="h6">Uwagi dotyczące wozu</h3>
                                     <div id="default-vehicle-notes" class="list-group"></div>
                                 </div>
-                                <div class="col-12 col-lg-7">
+                                <div class="col-12 col-lg-7" id="default-vehicle-services-section">
                                     <h3 class="h6">Dzisiejsze służby</h3>
                                     <div class="table-responsive">
                                         <table class="table table-dark table-striped align-middle mb-0">
@@ -568,7 +1191,7 @@
                     </section>
                 </div>
                 <div class="col-12 col-xxl-4">
-                    <section class="card h-100 bg-body border-secondary shadow-sm" aria-labelledby="schedule-notes-title">
+                    <section class="card bg-body border-secondary shadow-sm" aria-labelledby="schedule-notes-title">
                         <div class="card-body">
                             <h2 id="schedule-notes-title" class="h4 card-title">Uwagi dotyczące grafiku</h2>
                             <div id="schedule-notes" class="text-body-secondary">Sprawdzanie grafiku...</div>
@@ -578,32 +1201,60 @@
                 <div class="col-12 col-xxl-6" id="gait-announcements-section" hidden>
                     <section class="card bg-body border-secondary shadow-sm" aria-labelledby="gait-announcements-title">
                         <div class="card-body">
-                            <h2 id="gait-announcements-title" class="h4 card-title">Komunikaty GAiT</h2>
-                            <div id="gait-announcements-body" class="list-group list-group-flush overflow-auto" style="max-height: 420px;"></div>
-                            <hr class="border-secondary my-3">
-                            <div class="d-flex justify-content-between align-items-center gap-3 mt-3">
-                                <button id="previous-gait-announcements-page" type="button" class="btn btn-outline-light btn-sm">Poprzednia</button>
-                                <span id="gait-announcements-page-info" class="text-body-secondary small"></span>
-                                <button id="next-gait-announcements-page" type="button" class="btn btn-outline-light btn-sm">Następna</button>
-                            </div>
+                            <details class="home-dashboard-disclosure">
+                                <summary class="home-disclosure-summary">
+                                    <h2 id="gait-announcements-title" class="h4 card-title mb-0">Komunikaty GAiT</h2>
+                                    <span class="home-disclosure-state">
+                                        <span class="home-disclosure-collapsed-label">Pokaż</span>
+                                        <span class="home-disclosure-expanded-label">Ukryj</span>
+                                    </span>
+                                </summary>
+                                <div class="home-disclosure-content">
+                                    <div id="gait-announcements-body" class="list-group list-group-flush overflow-auto" style="max-height: 420px;"></div>
+                                    <hr class="border-secondary my-3">
+                                    <div class="d-flex justify-content-between align-items-center gap-3 mt-3">
+                                        <button id="previous-gait-announcements-page" type="button" class="btn btn-outline-light btn-sm">Poprzednia</button>
+                                        <span id="gait-announcements-page-info" class="text-body-secondary small"></span>
+                                        <button id="next-gait-announcements-page" type="button" class="btn btn-outline-light btn-sm">Następna</button>
+                                    </div>
+                                </div>
+                            </details>
                         </div>
                     </section>
                 </div>
                 <div class="col-12 col-xxl-6" id="ztm-section">
                     <section class="card bg-body border-secondary shadow-sm" aria-labelledby="ztm-announcements-title">
                         <div class="card-body">
-                            <h2 id="ztm-announcements-title" class="h4 card-title">Komunikaty ZTM</h2>
-                            <div id="ztm-announcements-body" class="list-group list-group-flush overflow-auto" style="max-height: 420px;"></div>
-                            <hr class="border-secondary my-3">
-                            <div id="ztm-links" class="d-flex flex-wrap gap-2"></div>
+                            <details class="home-dashboard-disclosure">
+                                <summary class="home-disclosure-summary">
+                                    <h2 id="ztm-announcements-title" class="h4 card-title mb-0">Komunikaty ZTM</h2>
+                                    <span class="home-disclosure-state">
+                                        <span class="home-disclosure-collapsed-label">Pokaż</span>
+                                        <span class="home-disclosure-expanded-label">Ukryj</span>
+                                    </span>
+                                </summary>
+                                <div class="home-disclosure-content">
+                                    <div id="ztm-announcements-body" class="list-group list-group-flush overflow-auto" style="max-height: 420px;"></div>
+                                    <hr class="border-secondary my-3">
+                                    <div id="ztm-links" class="d-flex flex-wrap gap-2"></div>
+                                </div>
+                            </details>
                         </div>
                     </section>
                 </div>
                 <div class="col-12">
                     <section class="card bg-body border-secondary shadow-sm" aria-labelledby="other-users-service-title">
                         <div class="card-body">
-                            <h2 id="other-users-service-title" class="h4 card-title">Najbliższa służba innych użytkowników</h2>
-                            <div id="other-users-service" class="text-body-secondary">Pobieranie udostępnionej służby...</div>
+                            <details class="home-dashboard-disclosure">
+                                <summary class="home-disclosure-summary">
+                                    <h2 id="other-users-service-title" class="h4 card-title mb-0">Najbliższe służby innych użytkowników</h2>
+                                    <span class="home-disclosure-state">
+                                        <span class="home-disclosure-collapsed-label">Pokaż</span>
+                                        <span class="home-disclosure-expanded-label">Ukryj</span>
+                                    </span>
+                                </summary>
+                                <div id="other-users-service" class="home-disclosure-content text-body-secondary">Pobieranie udostępnionych służb...</div>
+                            </details>
                         </div>
                     </section>
                 </div>
@@ -642,44 +1293,51 @@
             </div>
         </div>
         <div class="modal fade" id="default-vehicle-details-modal" tabindex="-1" aria-labelledby="default-vehicle-details-title" aria-hidden="true">
-            <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <div class="modal-dialog modal-xl modal-dialog-scrollable">
                 <div class="modal-content bg-body text-light">
-                    <div class="modal-header">
-                        <div>
+                    <div class="modal-header vehicle-modal-hero">
+                        <img id="default-vehicle-photo" class="vehicle-modal-hero-image d-none" alt="Zdjęcie pojazdu" width="640" height="360">
+                        <p id="default-vehicle-photo-status" class="vehicle-modal-photo-status small text-body-secondary mb-0">Sprawdzanie zdjęcia pojazdu...</p>
+                        <div class="vehicle-modal-hero-content">
                             <h2 class="modal-title h5" id="default-vehicle-details-title">Szczegóły pojazdu</h2>
-                            <span id="default-vehicle-seat-type" class="badge d-none"></span>
+                            <div class="vehicle-modal-badges">
+                                <span id="default-vehicle-seat-type" class="badge d-none"></span>
+                                <span id="default-vehicle-historic-badge" class="badge vehicle-historic-badge d-none">Zabytek</span>
+                            </div>
                         </div>
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Zamknij"></button>
                     </div>
-                    <div class="modal-body">
+                    <div class="modal-body vehicle-modal-body">
                         <div class="row g-4">
                             <div class="col-12 col-lg-6">
-                                <h3 class="h6">Dane szczegółowe</h3>
-                                <dl id="default-vehicle-details-list" class="row mb-0"></dl>
+                                <section class="vehicle-modal-panel" aria-labelledby="default-vehicle-data-heading">
+                                    <h3 id="default-vehicle-data-heading" class="vehicle-modal-section-title">Dane szczegółowe</h3>
+                                    <dl id="default-vehicle-details-list" class="vehicle-details-grid mb-0"></dl>
+                                </section>
                             </div>
                             <div class="col-12 col-lg-6">
-                                <img id="default-vehicle-photo" class="img-fluid rounded border border-secondary d-none mb-3" alt="Zdjęcie pojazdu">
-                                <p id="default-vehicle-photo-status" class="small text-body-secondary mb-3">Sprawdzanie zdjęcia pojazdu...</p>
-                                <h3 class="h6">Ostatnie wykonywane służby</h3>
-                                <p id="default-vehicle-history-status" class="small text-body-secondary">Trwa odczyt historii...</p>
-                                <div class="table-responsive">
-                                    <table class="table table-dark table-sm align-middle">
-                                        <thead>
-                                            <tr>
-                                                <th scope="col">Data</th>
-                                                <th scope="col">Służba</th>
-                                                <th scope="col">Od</th>
-                                                <th scope="col">Do</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="default-vehicle-history-body"></tbody>
-                                    </table>
-                                </div>
+                                <section class="vehicle-modal-panel" aria-labelledby="default-vehicle-history-heading">
+                                    <h3 id="default-vehicle-history-heading" class="vehicle-modal-section-title">Ostatnie wykonywane służby</h3>
+                                    <p id="default-vehicle-history-status" class="small text-body-secondary vehicle-history-status" aria-live="polite">Trwa odczyt historii...</p>
+                                    <div class="table-responsive vehicle-history-table-wrap">
+                                        <table class="table table-sm align-middle vehicle-history-table">
+                                            <thead>
+                                                <tr>
+                                                    <th scope="col">Data</th>
+                                                    <th scope="col">Służba</th>
+                                                    <th scope="col">Od</th>
+                                                    <th scope="col">Do</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="default-vehicle-history-body"></tbody>
+                                        </table>
+                                    </div>
+                                </section>
                             </div>
                         </div>
                         <div class="mt-4 pt-4 border-top border-secondary">
-                            <h3 class="h6">Uwagi</h3>
-                            <p id="default-vehicle-notes-status" class="small text-body-secondary">Trwa odczyt uwag...</p>
+                            <h3 class="vehicle-modal-section-title">Uwagi</h3>
+                            <p id="default-vehicle-notes-status" class="small text-body-secondary" aria-live="polite">Trwa odczyt uwag...</p>
                             <div id="default-vehicle-notes-list" class="list-group"></div>
                         </div>
                     </div>
@@ -703,12 +1361,13 @@
                     </div>
                 </div>
                 <hr class="border-secondary my-4">
-                <p class="text-white-50 small mb-0 text-center">&copy; 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.3</p>
+                <p class="text-white-50 small mb-0 text-center">&copy; 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.5</p>
             </div>
         </footer>
         <script src="assets/data-state.js"></script>
         <script src="assets/navigation.js"></script>
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+        <script src="assets/service-reminders.js"></script>
         <script src="assets/index.js"></script>
     </body>
 </html>

@@ -9,38 +9,15 @@
         <link rel="icon" href="../assets/favicon/favicon-32.png?v=2" type="image/png" sizes="32x32">
         <link rel="apple-touch-icon" href="../assets/favicon/apple-touch-icon.png?v=2">
         <link rel="manifest" href="../manifest.webmanifest">
-        <link rel="stylesheet" href="../assets/loading.css">
+        <link rel="stylesheet" href="../assets/loading.css?v=2">
         <style>
             html:not(.vehicles-ready) body {
                 visibility: hidden;
             }
-            html:not(.vehicles-ready)::before {
-                content: var(--vehicle-loading-message, 'Przygotowujemy Twój grafik');
-                animation: vehicle-loading-message 1.8s ease-in-out infinite;
-                color: #FFFFFF;
-                font-size: 1.05rem;
-                font-weight: 600;
-                letter-spacing: 0.02em;
-                text-shadow: 0 0 1.5rem rgba(182, 242, 58, 0.32);
-                will-change: opacity, transform;
-            }
-
-            @keyframes vehicle-loading-message {
-                0%,
-                100% {
-                    opacity: 0.58;
-                    transform: translateY(0.2rem);
-                }
-
-                50% {
-                    opacity: 1;
-                    transform: translateY(0);
-                }
-            }
         </style>
         <script src="../assets/loading.js"></script>
         <script>
-            document.documentElement.style.setProperty('--vehicle-loading-message', '\'Ładowanie listy pojazdów ZTM\'');
+            window.graficonSetLoadingMessage('Ładowanie listy pojazdów ZTM');
             window.addEventListener('load', () => {
                 if (!document.documentElement.classList.contains('vehicles-ready')) {
                     document.documentElement.classList.remove('page-ready');
@@ -49,8 +26,10 @@
         </script>
         <meta name="theme-color" content="#111719">
         <link rel="stylesheet" href="../assets/theme.css">
+        <script src="../assets/custom-select.js" defer></script>
     </head>
     <body class="app-shell d-flex flex-column min-vh-100 bg-body-tertiary text-light">
+        <a class="skip-link" href="#main-content">Pomiń nawigację i przejdź do treści głównej</a>
         <nav class="navbar navbar-expand-lg navbar-dark bg-dark" aria-label="Główna nawigacja">
             <div class="container">
                 <a class="navbar-brand" href="../index.html">
@@ -72,49 +51,57 @@
                 </div>
             </div>
         </nav>
-        <main class="flex-grow-1 py-5 vehicles-main" style="width: 100%; padding-left: 1rem; padding-right: 1rem;">
-            <section class="card bg-body border-secondary shadow-lg mx-auto vehicles-section" aria-labelledby="vehicles-title">
-                <div class="card-body p-4 p-md-5">
-                    <h1 id="vehicles-title" class="h3 mb-1">Baza pojazdów</h1>
-                    <p class="text-body-secondary mb-4">Autobusy z oficjalnej bazy pojazdów ZTM w Gdańsku.</p>
+        <main id="main-content" tabindex="-1" class="flex-grow-1 py-5 vehicles-main" style="width: 100%; padding-left: 1rem; padding-right: 1rem;">
+            <section class="vehicles-section" aria-labelledby="vehicles-title">
+                <div class="vehicles-section-content">
+                    <header class="app-page-header">
+                        <div>
+                            <h1 id="vehicles-title" class="h3 mb-1">Baza pojazdów</h1>
+                            <p class="text-body-secondary mb-0">Autobusy z oficjalnej bazy pojazdów ZTM w Gdańsku.</p>
+                        </div>
+                    </header>
                     <div id="vehicles-message" class="d-none" role="alert"></div>
-                    <div class="row g-2 align-items-end mb-2 compact-filter-controls">
-                        <div class="col-12 col-md-6 col-xl-4 filter-search-control">
-                            <div class="d-flex justify-content-between gap-2">
-                                <label for="vehicle-search" class="form-label mb-1">Szukaj pojazdów</label>
-                                <button id="vehicle-search-clear" type="button" class="btn btn-link btn-sm p-0 d-none" aria-label="Wyczyść wyszukiwanie pojazdów">Wyczyść</button>
+                    <div class="vehicles-controls" role="group" aria-label="Wyszukiwanie i filtrowanie bazy pojazdów">
+                        <div class="row g-2 align-items-end compact-filter-controls">
+                            <div class="col-12 col-md-6 col-xl-4 filter-search-control">
+                                <div class="d-flex justify-content-between gap-2">
+                                    <label for="vehicle-search" class="form-label mb-1">Szukaj pojazdów</label>
+                                    <button id="vehicle-search-clear" type="button" class="btn btn-link btn-sm p-0 d-none" aria-label="Wyczyść wyszukiwanie pojazdów">Wyczyść</button>
+                                </div>
+                                <input id="vehicle-search" type="search" class="form-control form-control-sm" placeholder="Numer, operator, marka, model…" autocomplete="off">
                             </div>
-                            <input id="vehicle-search" type="search" class="form-control form-control-sm" placeholder="Numer, operator, marka, model..." autocomplete="off">
+                            <div class="col-12 col-md-6 col-xl-3 filter-operator-control">
+                                <label for="operator-filter" class="form-label mb-1">Operator</label>
+                                <select id="operator-filter" class="form-select form-select-sm">
+                                    <option value="">Wszyscy operatorzy</option>
+                                </select>
+                            </div>
+                            <div class="col-8 col-md-6 col-xl-3 filter-sort-control">
+                                <label for="vehicle-sort" class="form-label mb-1">Sortuj według</label>
+                                <select id="vehicle-sort" class="form-select form-select-sm">
+                                    <option value="default">Domyślna kolejność</option>
+                                    <option value="code">Numer taborowy</option>
+                                    <option value="operator">Operator</option>
+                                    <option value="model">Marka i model</option>
+                                    <option value="year">Rok produkcji</option>
+                                </select>
+                            </div>
+                            <div class="col-4 col-md-6 col-xl-auto d-flex align-items-end filter-direction-control">
+                                <button id="vehicle-sort-direction" type="button" class="btn btn-outline-light sort-direction-button" aria-label="Sortowanie rosnąco. Kliknij, aby zmienić kierunek." title="Sortowanie rosnąco">
+                                    <svg class="sort-direction-icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M12 19V5m0 0-7 7m7-7 7 7"></path>
+                                    </svg>
+                                </button>
+                            </div>
                         </div>
-                        <div class="col-12 col-md-6 col-xl-3 filter-operator-control">
-                            <label for="operator-filter" class="form-label mb-1">Operator</label>
-                            <select id="operator-filter" class="form-select form-select-sm">
-                                <option value="">Wszyscy operatorzy</option>
-                            </select>
-                        </div>
-                        <div class="col-8 col-md-6 col-xl-3 filter-sort-control">
-                            <label for="vehicle-sort" class="form-label mb-1">Sortuj według</label>
-                            <select id="vehicle-sort" class="form-select form-select-sm">
-                                <option value="default">Domyślna kolejność</option>
-                                <option value="code">Numer taborowy</option>
-                                <option value="operator">Operator</option>
-                                <option value="model">Marka i model</option>
-                                <option value="year">Rok produkcji</option>
-                            </select>
-                        </div>
-                        <div class="col-4 col-md-6 col-xl-auto d-flex align-items-end filter-direction-control">
-                            <button id="vehicle-sort-direction" type="button" class="btn btn-outline-light sort-direction-button" aria-label="Sortowanie rosnąco. Kliknij, aby zmienić kierunek." title="Sortowanie rosnąco">
-                                <svg class="sort-direction-icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M12 19V5m0 0-7 7m7-7 7 7"></path>
-                                </svg>
-                            </button>
+                        <div class="vehicles-controls-status">
+                            <p id="vehicle-results-count" class="mb-0" aria-live="polite"></p>
+                            <div class="vehicles-controls-status-meta">
+                                <p id="vehicles-sync-status" class="small text-body-secondary mb-0" aria-live="polite">Trwa synchronizacja z ZTM...</p>
+                                <button id="vehicle-filters-clear" type="button" class="btn btn-link btn-sm p-0 d-none">Wyczyść filtry</button>
+                            </div>
                         </div>
                     </div>
-                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-                        <p id="vehicle-results-count" class="small text-body-secondary mb-0" aria-live="polite"></p>
-                        <button id="vehicle-filters-clear" type="button" class="btn btn-link btn-sm p-0 d-none">Wyczyść filtry</button>
-                    </div>
-                    <p id="vehicles-sync-status" class="small text-body-secondary" aria-live="polite">Trwa synchronizacja z ZTM...</p>
                     <div id="vehicles-grid-wrapper">
                         <div id="vehicles-body"></div>
                     </div>
@@ -135,67 +122,96 @@
                             </ul>
                         </nav>
                     </div>
+                    <section class="latest-vehicle-notes-section" aria-labelledby="latest-vehicle-notes-title">
+                        <div class="latest-vehicle-notes-header">
+                            <div>
+                                <h2 id="latest-vehicle-notes-title" class="h5 mb-0">Najnowsze wpisy</h2>
+                                <p class="mb-0">Ostatnie uwagi i informacje przypisane do pojazdów.</p>
+                            </div>
+                            <p id="latest-vehicle-notes-status" class="latest-vehicle-notes-status mb-0" role="status" aria-live="polite">
+                                Trwa odczyt najnowszych wpisów...
+                            </p>
+                        </div>
+                        <div class="table-responsive latest-vehicle-notes-table-wrap">
+                            <table class="table table-sm table-hover align-middle mb-0 latest-vehicle-notes-table">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Pojazd</th>
+                                        <th scope="col">Wpis</th>
+                                        <th scope="col">Autor</th>
+                                        <th scope="col">Data</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="latest-vehicle-notes-body"></tbody>
+                            </table>
+                        </div>
+                    </section>
                 </div>
             </section>
         </main>
         <footer class="bg-dark text-white py-3">
             <div class="container">
-                <p class="text-white-50 small text-center mb-0">&copy; 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.3</p>
+                <p class="text-white-50 small text-center mb-0">&copy; 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.5</p>
             </div>
         </footer>
         <div class="modal fade" id="vehicle-details-modal" tabindex="-1" aria-labelledby="vehicle-details-title" aria-hidden="true">
-            <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <div class="modal-dialog modal-xl modal-dialog-scrollable">
                 <div class="modal-content bg-body text-light">
-                    <div class="modal-header">
-                        <div class="d-flex flex-wrap align-items-center gap-2">
+                    <div class="modal-header vehicle-modal-hero">
+                        <img id="vehicle-photo" class="vehicle-modal-hero-image d-none" alt="Zdjęcie pojazdu" width="640" height="360">
+                        <p id="vehicle-photo-status" class="vehicle-modal-photo-status small text-body-secondary mb-0">Brak dodanego zdjęcia.</p>
+                        <div class="vehicle-modal-hero-content">
                             <h2 id="vehicle-details-title" class="modal-title h5 mb-0">Szczegóły pojazdu</h2>
-                            <span id="vehicle-seat-type-badge" class="badge text-white d-none"></span>
+                            <div class="vehicle-modal-badges">
+                                <span id="vehicle-seat-type-badge" class="badge text-white d-none"></span>
+                                <span id="vehicle-historic-badge" class="badge vehicle-historic-badge d-none">Zabytek</span>
+                            </div>
                         </div>
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Zamknij"></button>
                     </div>
-                    <div class="modal-body">
+                    <div class="modal-body vehicle-modal-body">
                         <div class="row g-4">
                             <div class="col-12 col-lg-6">
-                                <h3 class="h6">Dane szczegółowe</h3>
-                                <dl id="vehicle-details-list" class="row mb-0"></dl>
-                                <div class="mt-3">
-                                    <label for="vehicle-seat-type" class="form-label">Typ fotela</label>
-                                    <select id="vehicle-seat-type" class="form-select">
-                                        <option value="">Nie określono</option>
-                                        <option value="old">Fotel starego typu</option>
-                                        <option value="new">Fotel nowego typu</option>
-                                    </select>
-                                    <p id="vehicle-seat-type-status" class="small text-body-secondary mt-1 mb-0" aria-live="polite"></p>
-                                </div>
+                                <section class="vehicle-modal-panel" aria-labelledby="vehicle-data-heading">
+                                    <h3 id="vehicle-data-heading" class="vehicle-modal-section-title">Dane szczegółowe</h3>
+                                    <dl id="vehicle-details-list" class="vehicle-details-grid mb-0"></dl>
+                                    <div class="vehicle-modal-setting mt-4">
+                                        <label for="vehicle-seat-type" class="form-label">Typ fotela</label>
+                                        <select id="vehicle-seat-type" class="form-select">
+                                            <option value="">Nie określono</option>
+                                            <option value="old">Fotel starego typu</option>
+                                            <option value="new">Fotel nowego typu</option>
+                                        </select>
+                                        <p id="vehicle-seat-type-status" class="small text-body-secondary mt-2 mb-0" aria-live="polite"></p>
+                                    </div>
+                                </section>
                             </div>
                             <div class="col-12 col-lg-6">
-                                <div class="mb-4">
-                                    <img id="vehicle-photo" class="img-fluid rounded border border-secondary d-none" alt="Zdjęcie pojazdu">
-                                    <p id="vehicle-photo-status" class="small text-body-secondary mb-0">Brak dodanego zdjęcia.</p>
-                                </div>
-                                <h3 class="h6">Ostatnie wykonywane służby</h3>
-                                <p id="vehicle-history-status" class="small text-body-secondary">Trwa odczyt zapisanej historii...</p>
-                                <div class="table-responsive">
-                                    <table class="table table-dark table-sm align-middle">
-                                        <thead>
-                                            <tr>
-                                                <th scope="col">Data</th>
-                                                <th scope="col">Służba</th>
-                                                <th scope="col">Od</th>
-                                                <th scope="col">Do</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="vehicle-history-body"></tbody>
-                                    </table>
-                                </div>
+                                <section class="vehicle-modal-panel" aria-labelledby="vehicle-history-heading">
+                                    <h3 id="vehicle-history-heading" class="vehicle-modal-section-title">Ostatnie wykonywane służby</h3>
+                                    <p id="vehicle-history-status" class="small text-body-secondary vehicle-history-status" aria-live="polite">Trwa odczyt zapisanej historii...</p>
+                                    <div class="table-responsive vehicle-history-table-wrap">
+                                        <table class="table table-sm align-middle vehicle-history-table">
+                                            <thead>
+                                                <tr>
+                                                    <th scope="col">Data</th>
+                                                    <th scope="col">Służba</th>
+                                                    <th scope="col">Od</th>
+                                                    <th scope="col">Do</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="vehicle-history-body"></tbody>
+                                        </table>
+                                    </div>
+                                </section>
                             </div>
                         </div>
                         <div class="mt-4 pt-4 border-top border-secondary">
-                            <h3 class="h6">Uwagi</h3>
+                            <h3 class="vehicle-modal-section-title">Uwagi</h3>
                             <form id="vehicle-note-form" class="mb-3" data-confirm-unsaved data-unsaved-async>
                                 <label for="vehicle-note" class="visually-hidden">Treść uwagi</label>
-                                <textarea id="vehicle-note" class="form-control mb-2" rows="3" maxlength="2000" placeholder="Wpisz uwagę dotyczącą pojazdu..." required></textarea>
-                                <div class="d-flex justify-content-between align-items-center gap-3">
+                                <textarea id="vehicle-note" class="form-control mb-2" rows="3" maxlength="2000" placeholder="Wpisz uwagę dotyczącą pojazdu…" required></textarea>
+                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
                                     <p id="vehicle-notes-status" class="small text-body-secondary mb-0" aria-live="polite">Trwa odczyt uwag...</p>
                                     <button type="submit" class="btn btn-primary btn-sm">Dodaj uwagę</button>
                                 </div>
@@ -203,7 +219,7 @@
                             <div id="vehicle-notes-list" class="list-group"></div>
                         </div>
                         <div class="mt-4 pt-4 border-top border-secondary">
-                            <h3 class="h6">Zdjęcie pojazdu</h3>
+                            <h3 class="vehicle-modal-section-title">Zdjęcie pojazdu</h3>
                             <form id="vehicle-photo-form" class="d-flex flex-wrap align-items-end gap-2" data-confirm-unsaved data-unsaved-async>
                                 <div class="flex-grow-1">
                                     <label for="vehicle-photo-file" class="form-label">Dodaj zdjęcie pojazdu</label>
@@ -237,6 +253,7 @@
             const vehicleDetailsModal = document.getElementById('vehicle-details-modal');
             const vehicleDetailsTitle = document.getElementById('vehicle-details-title');
             const vehicleSeatTypeBadge = document.getElementById('vehicle-seat-type-badge');
+            const vehicleHistoricBadge = document.getElementById('vehicle-historic-badge');
             const vehicleDetailsList = document.getElementById('vehicle-details-list');
             const vehicleHistoryStatus = document.getElementById('vehicle-history-status');
             const vehicleHistoryBody = document.getElementById('vehicle-history-body');
@@ -244,6 +261,8 @@
             const vehicleNote = document.getElementById('vehicle-note');
             const vehicleNotesStatus = document.getElementById('vehicle-notes-status');
             const vehicleNotesList = document.getElementById('vehicle-notes-list');
+            const latestVehicleNotesStatus = document.getElementById('latest-vehicle-notes-status');
+            const latestVehicleNotesBody = document.getElementById('latest-vehicle-notes-body');
             const vehicleSeatType = document.getElementById('vehicle-seat-type');
             const vehicleSeatTypeStatus = document.getElementById('vehicle-seat-type-status');
             const vehiclePhoto = document.getElementById('vehicle-photo');
@@ -349,6 +368,9 @@
 
             const loadVehicleSeatType = (vehicleCode) => {
                 vehicleSeatType.value = '';
+                if (window.GraficonCustomSelect) {
+                    window.GraficonCustomSelect.refresh(vehicleSeatType);
+                }
                 vehicleSeatTypeStatus.textContent = 'Trwa odczyt typu fotela...';
                 fetch(`../api/ztm-pojazd-atrybut.php?vehicle=${encodeURIComponent(vehicleCode)}&timestamp=${Date.now()}`)
                     .then((response) => {
@@ -359,6 +381,9 @@
                     })
                     .then((data) => {
                         vehicleSeatType.value = data.seat_type || '';
+                        if (window.GraficonCustomSelect) {
+                            window.GraficonCustomSelect.refresh(vehicleSeatType);
+                        }
                         updateSeatTypeAppearance();
                         vehicleSeatTypeStatus.textContent = 'Typ fotela zapisuje się automatycznie.';
                     })
@@ -489,10 +514,71 @@
                     });
             };
 
+            const renderLatestVehicleNotes = (notes) => {
+                latestVehicleNotesBody.replaceChildren();
+                if (notes.length === 0) {
+                    latestVehicleNotesStatus.textContent = 'Brak zapisanych wpisów.';
+                    const row = document.createElement('tr');
+                    const cell = document.createElement('td');
+                    cell.colSpan = 4;
+                    cell.className = 'text-body-secondary py-3';
+                    cell.textContent = 'Nie dodano jeszcze żadnych uwag do pojazdów.';
+                    row.appendChild(cell);
+                    latestVehicleNotesBody.appendChild(row);
+                    return;
+                }
+
+                latestVehicleNotesStatus.textContent = `Wyświetlono ${notes.length} najnowszych wpisów.`;
+                notes.forEach((entry) => {
+                    const row = document.createElement('tr');
+                    const vehicleCell = document.createElement('th');
+                    vehicleCell.scope = 'row';
+                    vehicleCell.className = 'text-nowrap';
+                    vehicleCell.dataset.label = 'Pojazd';
+                    vehicleCell.textContent = entry.vehicle_code || '-';
+                    const noteCell = document.createElement('td');
+                    noteCell.className = 'text-break';
+                    noteCell.dataset.label = 'Wpis';
+                    noteCell.textContent = entry.note || '';
+                    const authorCell = document.createElement('td');
+                    authorCell.dataset.label = 'Autor';
+                    authorCell.textContent = entry.author || 'Nieznany autor';
+                    const dateCell = document.createElement('td');
+                    dateCell.className = 'text-nowrap';
+                    dateCell.dataset.label = 'Data';
+                    dateCell.textContent = entry.created_at || '-';
+                    row.append(vehicleCell, noteCell, authorCell, dateCell);
+                    latestVehicleNotesBody.appendChild(row);
+                });
+            };
+
+            const loadLatestVehicleNotes = () => {
+                fetch(`../api/vehicle-latest-notes.php?timestamp=${Date.now()}`)
+                    .then((response) => {
+                        if (!response.ok) {
+                            throw new Error('Nie udało się pobrać najnowszych wpisów.');
+                        }
+                        return response.json();
+                    })
+                    .then((data) => renderLatestVehicleNotes(data.notes ?? []))
+                    .catch(() => {
+                        latestVehicleNotesStatus.textContent = 'Nie udało się odczytać najnowszych wpisów.';
+                        const row = document.createElement('tr');
+                        const cell = document.createElement('td');
+                        cell.colSpan = 4;
+                        cell.className = 'text-danger py-3';
+                        cell.textContent = 'Wpisy są chwilowo niedostępne.';
+                        row.appendChild(cell);
+                        latestVehicleNotesBody.replaceChildren(row);
+                    });
+            };
+
             const showVehicleDetails = (vehicle) => {
                 activeVehicleCode = vehicle.vehicle_code;
                 const details = vehicle.details ?? {};
                 vehicleDetailsTitle.textContent = `Szczegóły pojazdu ${vehicle.vehicle_code}`;
+                const historicStatus = formatDetailValue(details.historicVehicle).trim().toLocaleLowerCase('pl-PL');
+                vehicleHistoricBadge.classList.toggle('d-none', historicStatus !== 'tak');
                 vehicleDetailsList.replaceChildren();
                 vehiclePhotoForm.reset();
                 loadVehiclePhoto(vehicle.vehicle_code);
@@ -503,20 +589,20 @@
                         return;
                     }
                     const term = document.createElement('dt');
-                    term.className = 'col-sm-5';
+                    term.className = 'vehicle-detail-label';
                     term.textContent = label;
                     const description = document.createElement('dd');
-                    description.className = 'col-sm-7';
+                    description.className = 'vehicle-detail-value';
                     description.textContent = formatDetailValue(details[key]);
                     vehicleDetailsList.append(term, description);
                 });
 
                 if (details.url) {
                     const term = document.createElement('dt');
-                    term.className = 'col-sm-5';
+                    term.className = 'vehicle-detail-label';
                     term.textContent = 'Źródło';
                     const description = document.createElement('dd');
-                    description.className = 'col-sm-7';
+                    description.className = 'vehicle-detail-value';
                     const link = document.createElement('a');
                     link.href = details.url;
                     link.target = '_blank';
@@ -527,10 +613,10 @@
                 }
 
                 const defaultUserTerm = document.createElement('dt');
-                defaultUserTerm.className = 'col-sm-5';
+                defaultUserTerm.className = 'vehicle-detail-label';
                 defaultUserTerm.textContent = 'Domyślny użytkownik';
                 const defaultUserDescription = document.createElement('dd');
-                defaultUserDescription.className = 'col-sm-7';
+                defaultUserDescription.className = 'vehicle-detail-value';
                 defaultUserDescription.textContent = vehicle.default_user || 'Brak';
                 vehicleDetailsList.append(defaultUserTerm, defaultUserDescription);
 
@@ -698,7 +784,9 @@
 
                 if (sortedVehicles.length === 0) {
                     const emptyDiv = document.createElement('div');
-                    emptyDiv.className = 'vehicles-empty-state';
+                    emptyDiv.className = 'vehicles-empty-state app-data-state app-data-state-empty';
+                    emptyDiv.setAttribute('role', 'status');
+                    emptyDiv.setAttribute('aria-live', 'polite');
                     const title = document.createElement('div');
                     title.className = 'vehicles-empty-state-title';
                     title.textContent = 'Brak pojazdów';
@@ -725,6 +813,9 @@
                     
                     const imageUrl = `../api/ztm-pojazd-zdjecie.php?vehicle=${encodeURIComponent(entry.vehicle_code)}&timestamp=${Date.now()}`;
                     const img = document.createElement('img');
+                    img.width = 320;
+                    img.height = 156;
+                    img.loading = 'lazy';
                     img.src = imageUrl;
                     img.alt = `Pojazd ${entry.vehicle_code}`;
                     img.onerror = () => {
@@ -754,7 +845,6 @@
                         badgesContainer.appendChild(charBadge);
                     }
 
-                    imageContainer.appendChild(badgesContainer);
                     card.appendChild(imageContainer);
 
                     // Body
@@ -780,6 +870,7 @@
                     modelInfo.appendChild(year);
 
                     body.appendChild(modelInfo);
+                    body.appendChild(badgesContainer);
                     card.appendChild(body);
 
                     // Footer with button
@@ -879,12 +970,12 @@
                     const errorDiv = document.createElement('div');
                     errorDiv.className = 'vehicles-empty-state';
                     const alert = document.createElement('div');
-                    alert.className = 'alert alert-danger mb-0';
+                    alert.className = 'alert alert-danger mb-0 app-data-state app-data-state-error';
                     alert.setAttribute('role', 'alert');
                     alert.innerHTML = '<strong>Błąd!</strong> Nie udało się pobrać bazy autobusów ZTM.';
                     const retryButton = document.createElement('button');
                     retryButton.type = 'button';
-                    retryButton.className = 'btn btn-outline-danger btn-sm mt-2';
+                    retryButton.className = 'btn btn-outline-danger btn-sm mt-2 app-data-state-retry';
                     retryButton.textContent = 'Spróbuj ponownie';
                     retryButton.addEventListener('click', loadVehicles);
                     errorDiv.appendChild(alert);
@@ -895,6 +986,7 @@
                     document.documentElement.classList.add('page-ready');
                 });
             };
+            loadLatestVehicleNotes();
             loadVehicles();
 
             operatorFilter.addEventListener('change', () => {
@@ -917,6 +1009,9 @@
             vehicleFiltersClear.addEventListener('click', () => {
                 vehicleSearch.value = '';
                 operatorFilter.value = '';
+                if (window.GraficonCustomSelect) {
+                    window.GraficonCustomSelect.refresh(operatorFilter);
+                }
                 localStorage.removeItem('graficon-vehicle-search');
                 localStorage.removeItem('graficon-vehicle-operator');
                 updateVehicleFilterControls();

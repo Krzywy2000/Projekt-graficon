@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/csrf.php';
 
 session_start();
 header('Content-Type: application/json; charset=utf-8');
@@ -18,6 +19,8 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     echo json_encode(['message' => 'Niedozwolona metoda.'], JSON_UNESCAPED_UNICODE);
     exit;
 }
+
+requireCsrfToken();
 
 $ids = $_POST['ids'] ?? ($_POST['id'] ?? []);
 $ids = is_array($ids) ? $ids : [$ids];

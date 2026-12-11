@@ -223,6 +223,7 @@ function ensureApplicationDataTables(PDO $connection): void
             id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
             user_id BIGINT UNSIGNED NOT NULL,
             company VARCHAR(255) NOT NULL,
+            employee_number VARCHAR(50) NULL,
             city VARCHAR(255) NOT NULL DEFAULT \'\',
             contract_type ENUM(\'umowa_zlecenie\', \'umowa_o_prace\') NOT NULL,
             employment_rate DECIMAL(3,2) NULL,
@@ -233,6 +234,9 @@ function ensureApplicationDataTables(PDO $connection): void
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
     );
     $employmentColumns = $connection->query('SHOW COLUMNS FROM user_employments')->fetchAll(PDO::FETCH_COLUMN);
+    if (!in_array('employee_number', $employmentColumns, true)) {
+        $connection->exec('ALTER TABLE user_employments ADD COLUMN employee_number VARCHAR(50) NULL AFTER company');
+    }
     if (!in_array('city', $employmentColumns, true)) {
         $connection->exec('ALTER TABLE user_employments ADD COLUMN city VARCHAR(255) NOT NULL DEFAULT \'\' AFTER company');
     }
