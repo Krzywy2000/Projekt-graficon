@@ -10,6 +10,7 @@ const deleteSelectedButton = document.getElementById('delete-selected');
 const bulkCompanyName = document.getElementById('bulk-company-name');
 const bulkCompanyApplyButton = document.getElementById('bulk-company-apply');
 const selectedCount = document.getElementById('selected-count');
+const selectionActions = document.getElementById('schedule-selection-actions');
 const selectAllSchedule = document.getElementById('select-all-schedule');
 const selectAllCompleted = document.getElementById('select-all-completed');
 const companyFilter = document.getElementById('company-filter');
@@ -22,6 +23,8 @@ const previousSchedulePage = document.getElementById('previous-schedule-page');
 const nextSchedulePage = document.getElementById('next-schedule-page');
 const schedulePageInfo = document.getElementById('schedule-page-info');
 const pdfMonth = document.getElementById('pdf-month');
+const pdfMonthMonth = document.getElementById('pdf-month-month');
+const pdfMonthYear = document.getElementById('pdf-month-year');
 const completedServicesMonth = document.getElementById('completed-services-month');
 const completedServicesAll = document.getElementById('completed-services-all');
 const scheduleSearch = document.getElementById('schedule-search');
@@ -30,6 +33,24 @@ const scheduleSort = document.getElementById('schedule-sort');
 const completedSort = document.getElementById('completed-sort');
 const scheduleSortDirectionButton = document.getElementById('schedule-sort-direction');
 const completedSortDirectionButton = document.getElementById('completed-sort-direction');
+const scheduleConflictsFilterButton = document.getElementById('schedule-filter-conflicts');
+const scheduleOutdatedFilterButton = document.getElementById('schedule-filter-outdated');
+const scheduleConflictCount = document.getElementById('schedule-conflict-count');
+const scheduleOutdatedCount = document.getElementById('schedule-outdated-count');
+const pageUrlParameters = new URLSearchParams(window.location.search);
+let scheduleUrlStateReady = false;
+const trackedUrlParameters = [
+    'date',
+    'view',
+    'selected',
+    'schedule_search',
+    'company',
+    'schedule_sort',
+    'schedule_direction',
+    'schedule_page',
+    'schedule_conflicts',
+    'schedule_outdated',
+];
 const restoreSelectPreference = (select, key) => {
     const savedValue = localStorage.getItem(key);
     if (savedValue && Array.from(select.options).some((option) => option.value === savedValue)) {
@@ -51,12 +72,24 @@ const formatServiceCount = (count) => {
 const updateSearchClearButton = (input, button) => {
     button.classList.toggle('d-none', input.value.length === 0);
 };
-scheduleSearch.value = localStorage.getItem('graficon-schedule-search') || '';
-restoreSelectPreference(scheduleSort, 'graficon-schedule-sort');
+scheduleSearch.value = pageUrlParameters.has('schedule_search')
+    ? pageUrlParameters.get('schedule_search') || ''
+    : localStorage.getItem('graficon-schedule-search') || '';
+const requestedScheduleSort = pageUrlParameters.get('schedule_sort');
+if (
+    pageUrlParameters.has('schedule_sort')
+    && Array.from(scheduleSort.options).some((option) => option.value === requestedScheduleSort)
+) {
+    scheduleSort.value = requestedScheduleSort;
+} else if (!pageUrlParameters.has('schedule_sort')) {
+    restoreSelectPreference(scheduleSort, 'graficon-schedule-sort');
+}
 updateSearchClearButton(scheduleSearch, scheduleSearchClear);
 setSortDirectionButton(
     scheduleSortDirectionButton,
-    localStorage.getItem('graficon-schedule-sort-direction') === 'desc' ? 'desc' : 'asc'
+    pageUrlParameters.has('schedule_direction')
+        ? (pageUrlParameters.get('schedule_direction') === 'desc' ? 'desc' : 'asc')
+        : (localStorage.getItem('graficon-schedule-sort-direction') === 'desc' ? 'desc' : 'asc')
 );
 if (completedSearch) {
     completedSearch.value = localStorage.getItem('graficon-completed-search') || '';
@@ -170,6 +203,8 @@ const getFilteredScheduleServices = () => {
     const filtered = scheduleServices.filter((service) => (
         (!selectedCompany || service.firma === selectedCompany)
         && (!searchValue || searchServiceText(service).includes(searchValue))
+        && (!showOnlyScheduleConflicts || hasScheduleConflict(service))
+        && (!showOnlyScheduleOutdated || hasScheduleOutdated(service))
     ));
     return sortServices(filtered, scheduleSort.value, scheduleSortDirectionButton.dataset.direction);
 };
@@ -219,6 +254,7 @@ const isOutdatedGaitService = (service) => {
 const selectedIds = new Set();
 const companies = new Set();
 const calendarGrid = document.getElementById('calendar-grid');
+const calendarLegend = document.getElementById('calendar-legend');
 const calendarTitle = document.getElementById('calendar-title');
 const calendarWeekdays = document.getElementById('calendar-weekdays');
 const calendarDayDetails = document.getElementById('calendar-day-details');
@@ -226,8 +262,28 @@ const calendarDayDetailsTitle = document.getElementById('calendar-day-details-ti
 const calendarDayDetailsContent = document.getElementById('calendar-day-details-content');
 const projectCalendarMessage = document.getElementById('project-calendar-message');
 const mobileCalendarQuery = window.matchMedia('(max-width: 767.98px)');
+const allServicesDetails = document.getElementById('all-services-details');
+if (mobileCalendarQuery.matches) allServicesDetails.open = false;
 const calendarViewButtons = document.querySelectorAll('[data-calendar-view]');
-let calendarView = 'week';
+const mobileCalendarViewKey = 'graficon-calendar-view-mobile';
+const validCalendarViews = new Set(['month', 'week', 'list']);
+const calendarUrlParameters = pageUrlParameters;
+const savedMobileCalendarView = localStorage.getItem(mobileCalendarViewKey);
+const defaultCalendarView = mobileCalendarQuery.matches
+    ? (validCalendarViews.has(savedMobileCalendarView) ? savedMobileCalendarView : 'list')
+    : 'week';
+const requestedCalendarView = calendarUrlParameters.get('view');
+let calendarView = validCalendarViews.has(requestedCalendarView)
+    ? requestedCalendarView
+    : defaultCalendarView;
+const nextScheduledServiceButton = document.getElementById('next-scheduled-service');
+const updateCalendarViewButtons = () => {
+    calendarViewButtons.forEach((button) => {
+        const isActive = button.dataset.calendarView === calendarView;
+        button.classList.toggle('active', isActive);
+        button.setAttribute('aria-pressed', String(isActive));
+    });
+};
 let calendarDate = new Date();
 let selectedCalendarDate = null;
 let allServices = [];
@@ -274,11 +330,32 @@ let completedPage = 1;
 const completedPageSize = 10;
 let scheduleServices = [];
 let scheduleLoaded = false;
-let schedulePage = 1;
+const requestedSchedulePage = Number(pageUrlParameters.get('schedule_page'));
+let schedulePage = Number.isSafeInteger(requestedSchedulePage) && requestedSchedulePage > 0
+    ? requestedSchedulePage
+    : 1;
 const schedulePageSize = 10;
 let scheduleOverlapIds = new Set();
 let scheduleOutdatedIds = new Set();
+let showOnlyScheduleConflicts = pageUrlParameters.get('schedule_conflicts') === '1';
+let showOnlyScheduleOutdated = pageUrlParameters.get('schedule_outdated') === '1';
+let initialScheduleListState = null;
 let renderedActiveScheduleIds = new Set();
+const hasScheduleConflict = (service) => (
+    scheduleOverlapIds.has(service.id) || scheduleOverlapIds.has(String(service.id))
+);
+const hasScheduleOutdated = (service) => (
+    scheduleOutdatedIds.has(service.id) || scheduleOutdatedIds.has(String(service.id))
+);
+const updateScheduleIssueFilterControls = () => {
+    scheduleConflictCount.textContent = String(scheduleServices.filter(hasScheduleConflict).length);
+    scheduleOutdatedCount.textContent = String(scheduleServices.filter(hasScheduleOutdated).length);
+    scheduleConflictsFilterButton.classList.toggle('active', showOnlyScheduleConflicts);
+    scheduleConflictsFilterButton.setAttribute('aria-pressed', String(showOnlyScheduleConflicts));
+    scheduleOutdatedFilterButton.classList.toggle('active', showOnlyScheduleOutdated);
+    scheduleOutdatedFilterButton.setAttribute('aria-pressed', String(showOnlyScheduleOutdated));
+};
+updateScheduleIssueFilterControls();
 dataState.showTableLoading(scheduleBody, 11, 'Ładowanie nadchodzących służb...');
 if (completedServicesBody) dataState.showTableLoading(completedServicesBody, 11, 'Ładowanie zakończonych służb...');
 const serviceDetailsModal = new bootstrap.Modal(document.getElementById('service-details-modal'));
@@ -287,6 +364,59 @@ const serviceDetailsList = document.getElementById('service-details-list');
 const serviceDetailsEdit = document.getElementById('service-details-edit');
 const currentDate = new Date();
 const currentMonth = `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, '0')}`;
+const populatePdfMonthPicker = () => {
+    if (!pdfMonthMonth || !pdfMonthYear) return;
+
+    const monthNames = Array.from({ length: 12 }, (_, index) => {
+        const monthName = new Date(2020, index, 1).toLocaleDateString('pl-PL', { month: 'long' });
+        return monthName.charAt(0).toLocaleUpperCase('pl-PL') + monthName.slice(1);
+    });
+    monthNames.forEach((monthName, index) => {
+        const option = document.createElement('option');
+        option.value = String(index + 1).padStart(2, '0');
+        option.textContent = monthName;
+        pdfMonthMonth.appendChild(option);
+    });
+
+    for (let year = 1900; year <= 2100; year += 1) {
+        const option = document.createElement('option');
+        option.value = String(year);
+        option.textContent = String(year);
+        pdfMonthYear.appendChild(option);
+    }
+};
+const ensurePdfMonthYearOption = (year) => {
+    if (!pdfMonthYear || Array.from(pdfMonthYear.options).some((option) => option.value === year)) return;
+
+    const option = document.createElement('option');
+    option.value = year;
+    option.textContent = year;
+    const nextOption = Array.from(pdfMonthYear.options).find((candidate) => Number(candidate.value) > Number(year));
+    pdfMonthYear.insertBefore(option, nextOption || null);
+};
+const syncPdfMonthPicker = () => {
+    if (!pdfMonth?.value || !pdfMonthMonth || !pdfMonthYear) return;
+
+    const [year, month] = pdfMonth.value.split('-');
+    ensurePdfMonthYearOption(year);
+    pdfMonthMonth.value = month;
+    pdfMonthYear.value = year;
+    window.GraficonCustomSelect?.refresh(pdfMonthMonth);
+    window.GraficonCustomSelect?.refresh(pdfMonthYear);
+};
+const updatePdfMonth = () => {
+    if (!pdfMonth || !pdfMonthMonth?.value || !pdfMonthYear?.value) return;
+
+    const nextValue = `${pdfMonthYear.value}-${pdfMonthMonth.value}`;
+    if (pdfMonth.value === nextValue) return;
+
+    pdfMonth.value = nextValue;
+    pdfMonth.dispatchEvent(new Event('input', { bubbles: true }));
+    pdfMonth.dispatchEvent(new Event('change', { bubbles: true }));
+};
+populatePdfMonthPicker();
+pdfMonthMonth?.addEventListener('change', updatePdfMonth);
+pdfMonthYear?.addEventListener('change', updatePdfMonth);
 const savedCompletedMonth = localStorage.getItem('graficon-completed-month');
 if (completedServicesMonth && completedServicesAll) {
     completedServicesMonth.value = savedCompletedMonth && /^\d{4}-(0[1-9]|1[0-2])$/.test(savedCompletedMonth)
@@ -295,11 +425,13 @@ if (completedServicesMonth && completedServicesAll) {
     completedServicesAll.checked = localStorage.getItem('graficon-completed-all') === '1';
     completedServicesMonth.disabled = completedServicesAll.checked;
 }
-pdfMonth.value = currentMonth;
+if (pdfMonth) {
+    pdfMonth.value = currentMonth;
+    syncPdfMonthPicker();
+}
 
 generatePdfButton.addEventListener('click', async () => {
-    const selectedMonth = `${calendarDate.getFullYear()}-${String(calendarDate.getMonth() + 1).padStart(2, '0')}`;
-    if (pdfMonth) pdfMonth.value = selectedMonth;
+    const selectedMonth = pdfMonth?.value || `${calendarDate.getFullYear()}-${String(calendarDate.getMonth() + 1).padStart(2, '0')}`;
 
     generatePdfButton.disabled = true;
     let exportContainer;
@@ -550,19 +682,114 @@ const formatCalendarDate = (date) => {
     const day = String(date.getDate()).padStart(2, '0');
     return `${year}-${month}-${day}`;
 };
-const requestedCalendarDate = new URLSearchParams(window.location.search).get('date');
-if (requestedCalendarDate) {
-    const parsedCalendarDate = new Date(`${requestedCalendarDate}T00:00:00`);
-    if (!Number.isNaN(parsedCalendarDate.getTime()) && formatCalendarDate(parsedCalendarDate) === requestedCalendarDate) {
-        calendarDate = parsedCalendarDate;
-        selectedCalendarDate = requestedCalendarDate;
+const parseCalendarDate = (value) => {
+    if (!value) return null;
+    const parsedDate = new Date(`${value}T00:00:00`);
+    return !Number.isNaN(parsedDate.getTime()) && formatCalendarDate(parsedDate) === value
+        ? parsedDate
+        : null;
+};
+const requestedCalendarDate = parseCalendarDate(calendarUrlParameters.get('date'));
+const requestedSelectedDate = parseCalendarDate(calendarUrlParameters.get('selected'));
+if (requestedCalendarDate) calendarDate = requestedCalendarDate;
+if (calendarUrlParameters.has('selected')) {
+    if (requestedSelectedDate) {
+        selectedCalendarDate = formatCalendarDate(requestedSelectedDate);
+        if (!requestedCalendarDate) calendarDate = requestedSelectedDate;
     }
+} else if (requestedCalendarDate) {
+    selectedCalendarDate = formatCalendarDate(requestedCalendarDate);
 }
+let calendarUrlStateInitialized = trackedUrlParameters
+    .some((parameter) => calendarUrlParameters.has(parameter));
+const initialCalendarState = {
+    calendarDate: new Date(calendarDate),
+    selectedCalendarDate,
+    calendarView,
+};
+const syncCalendarUrl = (historyMode = 'replace') => {
+    if (historyMode !== 'push' && !calendarUrlStateInitialized) return;
+
+    const parameters = new URLSearchParams(window.location.search);
+    parameters.set('date', formatCalendarDate(calendarDate));
+    parameters.set('view', calendarView);
+    parameters.set('selected', selectedCalendarDate || '');
+    if (scheduleUrlStateReady) {
+        const searchValue = scheduleSearch.value.trim();
+        if (searchValue) parameters.set('schedule_search', scheduleSearch.value);
+        else parameters.delete('schedule_search');
+
+        if (companyFilter.value) parameters.set('company', companyFilter.value);
+        else parameters.delete('company');
+
+        if (scheduleSort.value !== 'default') parameters.set('schedule_sort', scheduleSort.value);
+        else parameters.delete('schedule_sort');
+
+        const sortDirection = scheduleSortDirectionButton.dataset.direction;
+        if (sortDirection !== 'asc') parameters.set('schedule_direction', sortDirection);
+        else parameters.delete('schedule_direction');
+
+        if (schedulePage > 1) parameters.set('schedule_page', String(schedulePage));
+        else parameters.delete('schedule_page');
+
+        if (showOnlyScheduleConflicts) parameters.set('schedule_conflicts', '1');
+        else parameters.delete('schedule_conflicts');
+
+        if (showOnlyScheduleOutdated) parameters.set('schedule_outdated', '1');
+        else parameters.delete('schedule_outdated');
+    }
+    const nextUrl = `${window.location.pathname}?${parameters.toString()}${window.location.hash}`;
+    const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    if (nextUrl === currentUrl) {
+        calendarUrlStateInitialized = true;
+        return;
+    }
+
+    const method = historyMode === 'push' ? 'pushState' : 'replaceState';
+    window.history[method](window.history.state, '', nextUrl);
+    calendarUrlStateInitialized = true;
+};
+const syncScheduleUrl = (historyMode = 'push') => {
+    syncCalendarUrl(calendarUrlStateInitialized ? historyMode : 'push');
+};
 const getServicesByDate = () => allServices.reduce((dates, service) => {
     dates[service.Data] = dates[service.Data] || [];
     dates[service.Data].push(service);
     return dates;
 }, {});
+const getNextServiceGap = (service) => {
+    const currentBounds = parseServiceBounds(service);
+    if (!currentBounds) return null;
+
+    let nextService = null;
+    allServices.forEach((candidate) => {
+        if (String(candidate.id) === String(service.id)) return;
+        const bounds = parseServiceBounds(candidate);
+        if (
+            bounds
+            && bounds.start >= currentBounds.start
+            && (!nextService || bounds.start < nextService.bounds.start)
+        ) {
+            nextService = { service: candidate, bounds };
+        }
+    });
+
+    if (!nextService || nextService.bounds.start < currentBounds.end) return null;
+    return {
+        service: nextService.service,
+        minutes: Math.floor((nextService.bounds.start - currentBounds.end) / 60000),
+    };
+};
+const formatServiceGap = (minutes) => {
+    const days = Math.floor(minutes / 1440);
+    const hours = Math.floor((minutes % 1440) / 60);
+    const remainingMinutes = minutes % 60;
+    return [
+        days > 0 ? `${days} d` : '',
+        hours > 0 ? `${hours} godz.` : '',
+        remainingMinutes > 0 ? `${remainingMinutes} min` : '',
+    ].filter(Boolean).join(' ') || '0 min';
+};
 const getProjectByDate = () => (showProject ? projectEntries : []).reduce((dates, entry) => {
     dates[entry.service_date] = dates[entry.service_date] || [];
     dates[entry.service_date].push(entry);
@@ -600,15 +827,26 @@ const appendDayContents = (cell, date, services, holidayName, projected = []) =>
 
     if (services.length) {
         const count = document.createElement('small');
-        count.className = 'calendar-day-meta d-block text-info';
+        count.className = 'calendar-day-meta calendar-day-count d-block text-info';
         count.textContent = `${services.length} ${serviceLabel(services.length)}`;
         cell.appendChild(count);
         services.slice(0, 2).forEach((service) => {
-            const name = document.createElement('small');
-            name.className = 'calendar-day-service text-body-secondary';
-            name.title = service.nazwa_sluzby;
-            name.textContent = service.nazwa_sluzby;
-            cell.appendChild(name);
+            const row = document.createElement('div');
+            row.className = 'calendar-day-service';
+            const name = document.createElement('span');
+            name.className = 'calendar-day-service-name';
+            name.textContent = service.nazwa_sluzby || 'Służba';
+            const startTime = String(service.godzina_rozpoczecia || '').slice(0, 5);
+            const endTime = String(service.godzina_zakoczenia || '').slice(0, 5);
+            row.title = `${name.textContent}${startTime && endTime ? ` · ${startTime}–${endTime}` : ''}`;
+            row.appendChild(name);
+            if (startTime && endTime) {
+                const time = document.createElement('span');
+                time.className = 'calendar-day-service-time';
+                time.textContent = `${startTime}–${endTime}`;
+                row.appendChild(time);
+            }
+            cell.appendChild(row);
         });
         if (services.length > 2) {
             const more = document.createElement('small');
@@ -661,17 +899,43 @@ const renderCalendarDayDetails = (servicesByDate, projectByDate, holidayDates, s
         calendarDayDetailsContent.appendChild(holiday);
     }
 
-    if (services.length === 0 && projected.length === 0) {
+    const summary = document.createElement('div');
+    summary.className = 'calendar-day-summary';
+    const serviceCount = document.createElement('span');
+    serviceCount.className = 'calendar-day-summary-chip';
+    serviceCount.textContent = `${services.length} ${serviceLabel(services.length)}`;
+    summary.appendChild(serviceCount);
+    if (projected.length > 0) {
+        const projectCount = document.createElement('span');
+        projectCount.className = 'calendar-day-summary-chip calendar-day-summary-chip-project';
+        projectCount.textContent = `Projekt: ${projected.length}`;
+        summary.appendChild(projectCount);
+    }
+    const addServiceLink = document.createElement('a');
+    addServiceLink.className = 'btn btn-primary btn-sm calendar-day-add-service';
+    addServiceLink.href = `dodaj-sluzbe.html?date=${encodeURIComponent(selectedCalendarDate)}`;
+    addServiceLink.textContent = 'Dodaj służbę';
+    summary.appendChild(addServiceLink);
+    calendarDayDetailsContent.appendChild(summary);
+
+    if (services.length === 0) {
+        const emptyState = document.createElement('div');
+        emptyState.className = 'calendar-day-empty-state';
         const emptyMessage = document.createElement('p');
-        emptyMessage.className = 'text-body-secondary mb-0';
-        emptyMessage.textContent = 'Brak służb w tym dniu.';
-        calendarDayDetailsContent.appendChild(emptyMessage);
-    } else {
+        emptyMessage.className = 'text-body-secondary small mb-3';
+        emptyMessage.textContent = projected.length > 0
+            ? 'Nie ma jeszcze przypisanej rzeczywistej służby na ten dzień.'
+            : 'Brak służb w tym dniu.';
+        emptyState.appendChild(emptyMessage);
+        calendarDayDetailsContent.appendChild(emptyState);
+    }
+
+    if (services.length > 0 || projected.length > 0) {
         const list = document.createElement('div');
-        list.className = 'd-flex flex-column gap-2';
+        list.className = 'calendar-day-entry-list';
         services.forEach((service) => {
             const item = document.createElement('div');
-            item.className = 'border-bottom border-secondary pb-2';
+            item.className = 'calendar-day-service-item';
             const name = document.createElement('div');
             name.className = 'fw-semibold text-break';
             name.textContent = service.nazwa_sluzby || 'Służba';
@@ -679,17 +943,73 @@ const renderCalendarDayDetails = (servicesByDate, projectByDate, holidayDates, s
             details.className = 'small text-body-secondary';
             details.textContent = `${formatTime(service.godzina_rozpoczecia)}–${formatTime(service.godzina_zakoczenia)} · ${service.firma || 'Brak firmy'}`;
             item.append(name, details);
+
+            if (scheduleOverlapIds.has(service.id) || scheduleOverlapIds.has(String(service.id))) {
+                const overlapWarning = document.createElement('p');
+                overlapWarning.className = 'calendar-day-overlap-warning small mb-0 mt-2';
+                overlapWarning.textContent = 'Konflikt godzin — ta służba nakłada się na inną.';
+                item.appendChild(overlapWarning);
+            }
+
+            const serviceGap = getNextServiceGap(service);
+            if (serviceGap) {
+                const nextService = serviceGap.service;
+                const nextStart = formatTime(nextService.godzina_rozpoczecia);
+                const nextDate = String(nextService.Data).slice(0, 10) === selectedCalendarDate
+                    ? ''
+                    : ` · ${formatServiceDate(nextService.Data)}`;
+                const gap = document.createElement('p');
+                gap.className = 'calendar-day-service-gap small mb-0 mt-2';
+                gap.textContent = serviceGap.minutes === 0
+                    ? `Bez przerwy do kolejnej służby · ${nextStart}${nextDate}`
+                    : `Przerwa do kolejnej służby: ${formatServiceGap(serviceGap.minutes)} · ${nextStart}${nextDate}`;
+                item.appendChild(gap);
+            }
+
+            const location = [
+                service.miejsce_rozpoczecia,
+                service.miejsce_zakonczenia,
+            ].filter((value) => value && value !== '-').join(' → ');
+            if (location) {
+                const locationText = document.createElement('div');
+                locationText.className = 'small text-body-secondary mt-1';
+                locationText.textContent = location;
+                item.appendChild(locationText);
+            }
+
+            if (service.numer_taborowy) {
+                const vehicle = document.createElement('div');
+                vehicle.className = 'small text-body-secondary mt-1';
+                vehicle.textContent = `Pojazd: ${service.numer_taborowy}`;
+                item.appendChild(vehicle);
+            }
+
+            const note = service.uwagi || service.uwagi_grafikowe;
+            if (note) {
+                const noteText = document.createElement('p');
+                noteText.className = 'calendar-day-service-note small mb-0 mt-2';
+                noteText.textContent = note;
+                item.appendChild(noteText);
+            }
+
+            const actions = document.createElement('div');
+            actions.className = 'calendar-day-service-actions mt-2';
             const showDetails = document.createElement('button');
             showDetails.type = 'button';
             showDetails.className = 'btn btn-outline-info btn-sm mt-2';
-            showDetails.textContent = 'Pełne szczegóły';
+            showDetails.textContent = 'Szczegóły';
             showDetails.addEventListener('click', () => showServiceDetails(service.id));
-            item.appendChild(showDetails);
+            const editLink = document.createElement('a');
+            editLink.className = 'btn btn-outline-light btn-sm mt-2';
+            editLink.href = `edytuj-sluzbe.html?id=${encodeURIComponent(service.id)}`;
+            editLink.textContent = 'Edytuj';
+            actions.append(showDetails, editLink);
+            item.appendChild(actions);
             list.appendChild(item);
         });
         projected.forEach((entry) => {
             const item = document.createElement('div');
-            item.className = 'border-bottom border-secondary pb-2';
+            item.className = 'calendar-day-project-item';
             const name = document.createElement('div');
             name.className = 'fw-semibold text-break';
             name.textContent = `Projekt · ${entry.note || `${entry.start_time}–${entry.end_time}`}`;
@@ -716,6 +1036,9 @@ const createCalendarDay = (date, servicesByDate, holidayDates, projectByDate = {
     const dayBorderClass = isRedDay ? 'border-danger' : isSaturday ? 'border-warning' : 'border-secondary';
     const cell = document.createElement('div');
     cell.className = `calendar-day border ${dayBorderClass}`;
+    if (isSaturday) cell.classList.add('calendar-day-saturday');
+    if (date.getDay() === 0) cell.classList.add('calendar-day-sunday');
+    if (holidayName) cell.classList.add('calendar-day-date-holiday');
     if (isToday) {
         cell.classList.add('calendar-day-today');
         cell.setAttribute('aria-current', 'date');
@@ -745,11 +1068,11 @@ const createCalendarDay = (date, servicesByDate, holidayDates, projectByDate = {
         const activateDay = (restoreFocus = false) => {
             if (mobileCalendarQuery.matches) {
                 selectedCalendarDate = selectedCalendarDate === dateKey ? null : dateKey;
-                renderCalendar();
+                renderCalendar('push');
                 if (restoreFocus) calendarGrid.querySelector(`[data-date="${dateKey}"]`)?.focus();
             } else {
                 selectedCalendarDate = dateKey;
-                renderCalendar();
+                renderCalendar('push');
             }
         };
         cell.addEventListener('click', activateDay);
@@ -765,9 +1088,14 @@ const createCalendarDay = (date, servicesByDate, holidayDates, projectByDate = {
 };
 const renderCalendarList = (year, month) => {
     const monthKey = `${year}-${String(month + 1).padStart(2, '0')}`;
+    const now = new Date();
     const uniqueServices = new Map();
     allServices
-        .filter((service) => String(service.Data ?? '').slice(0, 7) === monthKey)
+        .filter((service) => {
+            if (String(service.Data ?? '').slice(0, 7) !== monthKey) return false;
+            const bounds = parseServiceBounds(service);
+            return !bounds || bounds.end > now;
+        })
         .sort((first, second) => {
             const dateComparison = String(first.Data).localeCompare(String(second.Data));
             return dateComparison || String(first.godzina_rozpoczecia).localeCompare(String(second.godzina_rozpoczecia));
@@ -782,13 +1110,12 @@ const renderCalendarList = (year, month) => {
     calendarGrid.replaceChildren();
 
     if (uniqueServices.size === 0) {
-        dataState.showPanelEmpty(calendarGrid, 'Brak służb w tym miesiącu.');
+        dataState.showPanelEmpty(calendarGrid, 'Brak trwających lub nadchodzących służb w tym miesiącu.');
         return;
     }
 
     uniqueServices.forEach((service) => {
         const bounds = parseServiceBounds(service);
-        const now = new Date();
         const isActive = bounds && bounds.start <= now && now < bounds.end;
         const upcomingBounds = getUpcomingServiceCountdown(service, now);
         const status = isActive ? 'Trwa' : upcomingBounds ? 'Za niecałe 4 godz.' : bounds && bounds.start > now ? 'Nadchodząca' : 'Zakończona';
@@ -889,12 +1216,16 @@ const updateTimelineNowIndicator = () => {
     marker.setAttribute('role', 'img');
     marker.setAttribute('aria-label', `Aktualna godzina: ${formatTimelineTime(currentMinute)}`);
     marker.style.left = `${currentMinute / 1440 * 100}%`;
-    todayRow.querySelector('.calendar-timeline-track')?.appendChild(marker);
+    const track = todayRow.querySelector('.calendar-timeline-track');
+    if (mobileCalendarQuery.matches) track?.prepend(marker);
+    else track?.appendChild(marker);
 };
 const renderCalendarWeekTimeline = (startDate, servicesByDate, holidayDates, projectByDate) => {
     const layout = document.querySelector('.calendar-layout');
+    const isCompactTimeline = mobileCalendarQuery.matches;
     const timeline = document.createElement('div');
     timeline.className = 'calendar-timeline';
+    timeline.classList.toggle('calendar-timeline-mobile', isCompactTimeline);
     timeline.tabIndex = 0;
     timeline.setAttribute('role', 'region');
     timeline.setAttribute('aria-label', 'Widok tygodnia, godziny od 00:00 do 24:00');
@@ -932,7 +1263,6 @@ const renderCalendarWeekTimeline = (startDate, servicesByDate, holidayDates, pro
     inner.appendChild(header);
     const now = new Date();
     const todayKey = formatCalendarDate(now);
-    const isCompactTimeline = mobileCalendarQuery.matches;
     const laneHeight = isCompactTimeline ? 26 : 31;
     const minimumTrackHeight = isCompactTimeline ? 46 : 58;
 
@@ -964,7 +1294,7 @@ const renderCalendarWeekTimeline = (startDate, servicesByDate, holidayDates, pro
         projectedEntries.forEach((entry) => {
             const bounds = getTimelineBounds(entry.service_date, entry.start_time, entry.end_time);
             const segment = getTimelineDaySegment(bounds, dayStart, dayEnd);
-            if (segment) segments.push({ ...segment, type: 'project', entry });
+            if (segment) segments.push({ ...segment, type: 'project', entry, bounds });
         });
         segments.sort((first, second) => (
             first.startMinute - second.startMinute || first.endMinute - second.endMinute
@@ -1018,7 +1348,7 @@ const renderCalendarWeekTimeline = (startDate, servicesByDate, holidayDates, pro
 
         const selectDay = () => {
             selectedCalendarDate = dateKey;
-            renderCalendar();
+            renderCalendar('push');
         };
         dayLabel.addEventListener('click', selectDay);
 
@@ -1044,12 +1374,22 @@ const renderCalendarWeekTimeline = (startDate, servicesByDate, holidayDates, pro
 
         segments.forEach((segment) => {
             const isService = segment.type === 'service';
+            const continuesFromPreviousDay = segment.bounds.start < dayStart;
+            const continuesIntoNextDay = segment.bounds.end > dayEnd;
+            const timeLabel = `${continuesFromPreviousDay ? '← ' : ''}${formatTimelineTime(segment.startMinute)}–${formatTimelineTime(segment.endMinute)}${continuesIntoNextDay ? ' →' : ''}`;
             const label = isService
-                ? `${formatTimelineTime(segment.startMinute)}–${formatTimelineTime(segment.endMinute)} · ${segment.service.nazwa_sluzby || 'Służba'}`
-                : `${formatTimelineTime(segment.startMinute)}–${formatTimelineTime(segment.endMinute)} · ${segment.entry.note || segment.entry.company || 'Projekt'}`;
+                ? `${timeLabel} · ${segment.service.nazwa_sluzby || 'Służba'}${isCompactTimeline && segment.service.firma ? ` · ${segment.service.firma}` : ''}`
+                : `${timeLabel} · ${segment.entry.note || segment.entry.company || 'Projekt'}`;
+            const continuation = [
+                continuesFromPreviousDay ? 'kontynuuje z poprzedniego dnia' : '',
+                continuesIntoNextDay ? 'kontynuuje następnego dnia' : '',
+            ].filter(Boolean).join('; ');
+            const accessibleLabel = continuation ? `${label} (${continuation})` : label;
             const bar = document.createElement(isService ? 'button' : 'div');
             if (isService) bar.type = 'button';
             bar.className = isService ? 'calendar-timeline-service' : 'calendar-timeline-project';
+            if (continuesFromPreviousDay) bar.classList.add('calendar-timeline-continues-from-previous');
+            if (continuesIntoNextDay) bar.classList.add('calendar-timeline-continues-into-next');
             if (isService && segment.bounds.start <= now && now < segment.bounds.end) {
                 bar.classList.add('calendar-timeline-service-active');
             } else if (isService && segment.bounds.start > now) {
@@ -1059,13 +1399,13 @@ const renderCalendarWeekTimeline = (startDate, servicesByDate, holidayDates, pro
             bar.style.width = `${Math.min(100 - segment.startMinute / 1440 * 100, Math.max((segment.endMinute - segment.startMinute) / 1440 * 100, 0.6))}%`;
             bar.style.top = `${(isCompactTimeline ? 11 : 7) + segment.lane * laneHeight}px`;
             bar.textContent = label;
-            bar.title = label;
-            bar.setAttribute('aria-label', label);
+            bar.title = accessibleLabel;
+            bar.setAttribute('aria-label', accessibleLabel);
             if (isService) {
                 bar.addEventListener('click', (event) => {
                     event.stopPropagation();
                     selectedCalendarDate = String(segment.service.Data).slice(0, 10);
-                    renderCalendar();
+                    renderCalendar('push');
                 });
             }
             track.appendChild(bar);
@@ -1085,7 +1425,61 @@ const renderCalendarWeekTimeline = (startDate, servicesByDate, holidayDates, pro
     layout.classList.remove('calendar-layout-list');
     layout.classList.add('calendar-layout-timeline');
 };
-const renderCalendar = () => {
+const getNextScheduledService = () => {
+    const now = new Date();
+    return allServices
+        .map((service) => ({ service, bounds: parseServiceBounds(service) }))
+        .filter(({ bounds }) => bounds && bounds.start > now)
+        .sort((first, second) => first.bounds.start - second.bounds.start)[0]?.service || null;
+};
+const updateNextScheduledServiceButton = () => {
+    if (!nextScheduledServiceButton) return;
+    const service = getNextScheduledService();
+    nextScheduledServiceButton.disabled = !service;
+    nextScheduledServiceButton.setAttribute(
+        'aria-label',
+        service
+            ? `Przejdź do najbliższej służby ${service.nazwa_sluzby || ''}`
+            : 'Brak nadchodzących służb'
+    );
+};
+const renderCalendarMonthOverview = (servicesByDate, projectByDate, monthKey) => {
+    const overview = document.getElementById('calendar-month-overview');
+    overview.replaceChildren();
+
+    const monthServices = Object.entries(servicesByDate)
+        .filter(([date]) => date.slice(0, 7) === monthKey)
+        .flatMap(([, services]) => services);
+    const serviceDays = Object.entries(servicesByDate)
+        .filter(([date, services]) => date.slice(0, 7) === monthKey && services.length > 0)
+        .length;
+    const summaryItems = [
+        { value: monthServices.length, label: 'służb w miesiącu' },
+        { value: serviceDays, label: 'dni ze służbą' },
+    ];
+
+    if (showProject) {
+        const projectedCount = Object.entries(projectByDate)
+            .filter(([date]) => date.slice(0, 7) === monthKey)
+            .reduce((total, [, entries]) => total + entries.length, 0);
+        summaryItems.push({ value: projectedCount, label: 'służb w projekcie' });
+    }
+
+    summaryItems.forEach(({ value, label }) => {
+        const item = document.createElement('div');
+        item.className = 'calendar-month-overview-item';
+        const count = document.createElement('span');
+        count.className = 'calendar-month-overview-value';
+        count.textContent = String(value);
+        const description = document.createElement('span');
+        description.className = 'calendar-month-overview-label';
+        description.textContent = label;
+        item.append(count, description);
+        overview.appendChild(item);
+    });
+};
+const renderCalendarContent = () => {
+    updateNextScheduledServiceButton();
     if (!scheduleLoaded) return;
     if (!selectedCalendarDate) {
         selectedCalendarDate = formatCalendarDate(new Date());
@@ -1098,8 +1492,14 @@ const renderCalendar = () => {
     const projectByDate = getProjectByDate();
     const holidayDates = getHolidayDates(year);
     const monthKey = `${year}-${String(month + 1).padStart(2, '0')}`;
-    if (pdfMonth) pdfMonth.value = monthKey;
+    if (pdfMonth) {
+        pdfMonth.value = monthKey;
+        syncPdfMonthPicker();
+    }
     const view = calendarView;
+    const monthOverview = document.getElementById('calendar-month-overview');
+    calendarLegend.classList.toggle('d-none', view !== 'week');
+    monthOverview.classList.toggle('d-none', view !== 'month');
     const layout = document.querySelector('.calendar-layout');
     calendarGrid.replaceChildren();
     if (view === 'list') {
@@ -1142,6 +1542,7 @@ const renderCalendar = () => {
         const daysInMonth = new Date(year, month + 1, 0).getDate();
         daysToRender = daysInMonth;
         calendarTitle.textContent = monthTitle;
+        renderCalendarMonthOverview(servicesByDate, projectByDate, monthKey);
         const selectedMonth = selectedCalendarDate.slice(0, 7);
         if (selectedMonth !== `${year}-${String(month + 1).padStart(2, '0')}`) {
             selectedCalendarDate = formatCalendarDate(startDate);
@@ -1172,6 +1573,94 @@ const renderCalendar = () => {
     renderCalendarDayDetails(servicesByDate, projectByDate, holidayDates, selectedWeekRow);
 };
 
+const renderCalendar = (historyMode = 'replace') => {
+    renderCalendarContent();
+    syncCalendarUrl(historyMode);
+};
+const restoreScheduleListState = (parameters) => {
+    const fallback = initialScheduleListState || {
+        search: scheduleSearch.value,
+        company: companyFilter.value,
+        sort: scheduleSort.value,
+        direction: scheduleSortDirectionButton.dataset.direction,
+        page: 1,
+        conflicts: false,
+        outdated: false,
+    };
+    const requestedSort = parameters.get('schedule_sort');
+    const requestedCompany = parameters.has('company')
+        ? parameters.get('company') || ''
+        : fallback.company;
+    const requestedPage = Number(parameters.get('schedule_page'));
+    scheduleSearch.value = parameters.has('schedule_search')
+        ? parameters.get('schedule_search') || ''
+        : fallback.search;
+    companyFilter.value = Array.from(companyFilter.options)
+        .some((option) => option.value === requestedCompany)
+        ? requestedCompany
+        : '';
+    scheduleSort.value = Array.from(scheduleSort.options)
+        .some((option) => option.value === requestedSort)
+        ? requestedSort
+        : fallback.sort;
+    setSortDirectionButton(
+        scheduleSortDirectionButton,
+        parameters.has('schedule_direction')
+            ? (parameters.get('schedule_direction') === 'desc' ? 'desc' : 'asc')
+            : fallback.direction
+    );
+    schedulePage = parameters.has('schedule_page')
+        && Number.isSafeInteger(requestedPage)
+        && requestedPage > 0
+        ? requestedPage
+        : fallback.page;
+    showOnlyScheduleConflicts = parameters.has('schedule_conflicts')
+        ? parameters.get('schedule_conflicts') === '1'
+        : fallback.conflicts;
+    showOnlyScheduleOutdated = parameters.has('schedule_outdated')
+        ? parameters.get('schedule_outdated') === '1'
+        : fallback.outdated;
+    if (window.GraficonCustomSelect) {
+        window.GraficonCustomSelect.refresh(companyFilter);
+        window.GraficonCustomSelect.refresh(scheduleSort);
+    }
+
+    localStorage.setItem('graficon-schedule-search', scheduleSearch.value);
+    localStorage.setItem('graficon-company-filter', companyFilter.value);
+    localStorage.setItem('graficon-schedule-sort', scheduleSort.value);
+    localStorage.setItem('graficon-schedule-sort-direction', scheduleSortDirectionButton.dataset.direction);
+    updateSearchClearButton(scheduleSearch, scheduleSearchClear);
+    updateScheduleIssueFilterControls();
+    if (scheduleUrlStateReady) applyTableFilters(false);
+};
+const restoreCalendarState = () => {
+    const parameters = new URLSearchParams(window.location.search);
+    const requestedDate = parseCalendarDate(parameters.get('date'));
+    const requestedSelectedDate = parseCalendarDate(parameters.get('selected'));
+    calendarUrlStateInitialized = trackedUrlParameters
+        .some((parameter) => parameters.has(parameter));
+    calendarDate = requestedDate || new Date(initialCalendarState.calendarDate);
+    calendarView = validCalendarViews.has(parameters.get('view'))
+        ? parameters.get('view')
+        : initialCalendarState.calendarView;
+
+    if (parameters.has('selected')) {
+        selectedCalendarDate = requestedSelectedDate
+            ? formatCalendarDate(requestedSelectedDate)
+            : null;
+        if (!requestedDate && requestedSelectedDate) calendarDate = requestedSelectedDate;
+    } else {
+        selectedCalendarDate = requestedDate
+            ? formatCalendarDate(requestedDate)
+            : initialCalendarState.selectedCalendarDate;
+    }
+
+    restoreScheduleListState(parameters);
+    updateCalendarViewButtons();
+    renderCalendar();
+};
+window.addEventListener('popstate', restoreCalendarState);
+
 const navigateCalendar = (direction) => {
     selectedCalendarDate = null;
     if (calendarView === 'week') {
@@ -1179,28 +1668,50 @@ const navigateCalendar = (direction) => {
     } else {
         calendarDate = new Date(calendarDate.getFullYear(), calendarDate.getMonth() + direction, 1);
     }
-    renderCalendar();
+    renderCalendar('push');
 };
 document.getElementById('previous-period').addEventListener('click', () => navigateCalendar(-1));
 document.getElementById('next-period').addEventListener('click', () => navigateCalendar(1));
 document.getElementById('today-period').addEventListener('click', () => {
     calendarDate = new Date();
     selectedCalendarDate = formatCalendarDate(calendarDate);
-    renderCalendar();
+    renderCalendar('push');
+});
+nextScheduledServiceButton?.addEventListener('click', () => {
+    const service = getNextScheduledService();
+    if (!service) return;
+    const date = String(service.Data || '').slice(0, 10);
+    const parsedDate = new Date(`${date}T00:00:00`);
+    if (Number.isNaN(parsedDate.getTime()) || formatCalendarDate(parsedDate) !== date) return;
+    calendarDate = parsedDate;
+    selectedCalendarDate = date;
+    calendarView = 'week';
+    updateCalendarViewButtons();
+    renderCalendar('push');
+    calendarGrid.querySelector(`[data-date="${date}"]`)?.focus();
 });
 calendarViewButtons.forEach((button) => {
     button.addEventListener('click', () => {
+        if (!validCalendarViews.has(button.dataset.calendarView)) return;
         calendarView = button.dataset.calendarView;
+        if (mobileCalendarQuery.matches) {
+            localStorage.setItem(mobileCalendarViewKey, calendarView);
+        }
         selectedCalendarDate = null;
-        calendarViewButtons.forEach((viewButton) => {
-            const isActive = viewButton === button;
-            viewButton.classList.toggle('active', isActive);
-            viewButton.setAttribute('aria-pressed', String(isActive));
-        });
-        renderCalendar();
+        updateCalendarViewButtons();
+        renderCalendar('push');
     });
 });
-mobileCalendarQuery.addEventListener('change', () => renderCalendar());
+mobileCalendarQuery.addEventListener('change', () => {
+    const savedView = localStorage.getItem(mobileCalendarViewKey);
+    calendarView = mobileCalendarQuery.matches
+        ? (validCalendarViews.has(savedView) ? savedView : 'list')
+        : 'week';
+    selectedCalendarDate = null;
+    updateCalendarViewButtons();
+    renderCalendar();
+});
+updateCalendarViewButtons();
 renderCalendar();
 
 const addCompany = (company) => {
@@ -1213,15 +1724,22 @@ const addCompany = (company) => {
 };
 
 const restoreCompanyFilter = () => {
-    const savedCompany = localStorage.getItem('graficon-company-filter');
+    const savedCompany = pageUrlParameters.has('company')
+        ? pageUrlParameters.get('company') || ''
+        : localStorage.getItem('graficon-company-filter');
     if (savedCompany && Array.from(companyFilter.options).some((option) => option.value === savedCompany)) {
         companyFilter.value = savedCompany;
+        if (window.GraficonCustomSelect) {
+            window.GraficonCustomSelect.refresh(companyFilter);
+        }
     }
 };
 
-const applyTableFilters = () => {
-    schedulePage = 1;
-    completedPage = 1;
+const applyTableFilters = (resetPages = true) => {
+    if (resetPages) {
+        schedulePage = 1;
+        completedPage = 1;
+    }
     const visibleServiceIds = new Set([
         ...getFilteredScheduleServices(),
         ...getFilteredCompletedServices(),
@@ -1237,16 +1755,30 @@ const applyTableFilters = () => {
 companyFilter.addEventListener('change', () => {
     localStorage.setItem('graficon-company-filter', companyFilter.value);
     applyTableFilters();
+    syncScheduleUrl();
 });
 scheduleSearch.addEventListener('input', () => {
     localStorage.setItem('graficon-schedule-search', scheduleSearch.value);
     updateSearchClearButton(scheduleSearch, scheduleSearchClear);
     applyTableFilters();
+    syncScheduleUrl('replace');
 });
 scheduleSearchClear.addEventListener('click', () => {
     scheduleSearch.value = '';
     scheduleSearch.dispatchEvent(new Event('input', { bubbles: true }));
     scheduleSearch.focus();
+});
+scheduleConflictsFilterButton.addEventListener('click', () => {
+    showOnlyScheduleConflicts = !showOnlyScheduleConflicts;
+    updateScheduleIssueFilterControls();
+    applyTableFilters();
+    syncScheduleUrl();
+});
+scheduleOutdatedFilterButton.addEventListener('click', () => {
+    showOnlyScheduleOutdated = !showOnlyScheduleOutdated;
+    updateScheduleIssueFilterControls();
+    applyTableFilters();
+    syncScheduleUrl();
 });
 if (completedSearch) {
     completedSearch.addEventListener('input', () => {
@@ -1265,6 +1797,7 @@ if (completedSearchClear && completedSearch) {
 scheduleSort.addEventListener('change', () => {
     localStorage.setItem('graficon-schedule-sort', scheduleSort.value);
     applyTableFilters();
+    syncScheduleUrl();
 });
 if (completedSort) {
     completedSort.addEventListener('change', () => {
@@ -1277,6 +1810,7 @@ scheduleSortDirectionButton.addEventListener('click', () => {
     setSortDirectionButton(scheduleSortDirectionButton, direction);
     localStorage.setItem('graficon-schedule-sort-direction', direction);
     applyTableFilters();
+    syncScheduleUrl();
 });
 if (completedSortDirectionButton) {
     completedSortDirectionButton.addEventListener('click', () => {
@@ -1290,6 +1824,7 @@ if (completedSortDirectionButton) {
 const updateSelectionState = () => {
     const count = selectedIds.size;
     const canApplyBulkAction = count > 0 && count <= 500;
+    selectionActions.classList.toggle('d-none', count === 0);
     deleteSelectedButton.disabled = !canApplyBulkAction;
     bulkCompanyName.disabled = !canApplyBulkAction;
     bulkCompanyApplyButton.disabled = !canApplyBulkAction;
@@ -1639,7 +2174,10 @@ const renderSchedulePage = () => {
     scheduleBody.replaceChildren();
 
     if (filteredServices.length === 0) {
-        const hasCriteria = scheduleSearch.value.trim() || companyFilter.value;
+        const hasCriteria = scheduleSearch.value.trim()
+            || companyFilter.value
+            || showOnlyScheduleConflicts
+            || showOnlyScheduleOutdated;
         dataState.showTableEmpty(
             scheduleBody,
             11,
@@ -1652,8 +2190,8 @@ const renderSchedulePage = () => {
             row.dataset.serviceId = String(service.id);
             addCompany(service.firma);
             addSelectionCheckbox(row, service);
-            if (scheduleOutdatedIds.has(service.id)) row.classList.add('table-danger');
-            else if (scheduleOverlapIds.has(service.id)) row.classList.add('table-warning');
+            if (hasScheduleOutdated(service)) row.classList.add('table-danger');
+            else if (hasScheduleConflict(service)) row.classList.add('table-warning');
             const bounds = parseServiceBounds(service);
             const isInProgress = bounds && bounds.start <= now && now < bounds.end;
             const upcomingBounds = getUpcomingServiceCountdown(service, now);
@@ -1748,6 +2286,7 @@ previousSchedulePage.addEventListener('click', () => {
     if (schedulePage > 1) {
         schedulePage--;
         renderSchedulePage();
+        syncScheduleUrl();
     }
 });
 nextSchedulePage.addEventListener('click', () => {
@@ -1755,6 +2294,7 @@ nextSchedulePage.addEventListener('click', () => {
     if (schedulePage < totalPages) {
         schedulePage++;
         renderSchedulePage();
+        syncScheduleUrl();
     }
 });
 
@@ -1806,6 +2346,8 @@ const loadScheduleServices = () => {
         scheduleOutdatedIds = new Set(services
             .filter((service) => Number(service.gait_nieaktualna) === 1 && isOutdatedGaitService(service))
             .map((service) => service.id));
+        scheduleUrlStateReady = true;
+        updateScheduleIssueFilterControls();
         renderCalendar();
 
         if (data.gait_last_sync) {
@@ -1829,7 +2371,17 @@ const loadScheduleServices = () => {
             scheduleMessage.className = 'alert alert-warning';
             scheduleMessage.textContent = 'Niektóre dodane służby nakładają się czasowo. Sprawdź wyróżnione wiersze.';
         }
-        applyTableFilters();
+        applyTableFilters(false);
+        initialScheduleListState = {
+            search: scheduleSearch.value,
+            company: companyFilter.value,
+            sort: scheduleSort.value,
+            direction: scheduleSortDirectionButton.dataset.direction,
+            page: schedulePage,
+            conflicts: showOnlyScheduleConflicts,
+            outdated: showOnlyScheduleOutdated,
+        };
+        syncCalendarUrl('replace');
     })
     .catch(() => {
         dataState.showTableError(scheduleBody, 11, 'Nie udało się pobrać grafiku.', loadScheduleServices);

@@ -19,20 +19,33 @@ const welcomeEyebrow = document.getElementById('welcome-eyebrow');
 const welcomeSyncStatus = document.getElementById('welcome-sync-status');
 const welcomeSyncTime = document.getElementById('welcome-sync-time');
 const welcomeSyncResults = document.getElementById('welcome-sync-results');
+const welcomeSyncDetails = document.getElementById('welcome-sync-details');
+const welcomeSyncDetailsSummary = document.getElementById('welcome-sync-details-summary');
 const setWelcomeSyncTime = (timestamp) => {
     const syncDate = timestamp ? new Date(timestamp) : null;
-    const time = syncDate && !Number.isNaN(syncDate.getTime())
-        ? syncDate.toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' })
+    const dateTime = syncDate && !Number.isNaN(syncDate.getTime())
+        ? syncDate.toLocaleString('pl-PL', {
+            day: 'numeric',
+            month: 'short',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+        })
         : '—';
-    welcomeSyncTime.textContent = `Ostatnia synchronizacja: ${time}`;
+    welcomeSyncTime.textContent = `Raport z synchronizacji: ${dateTime}`;
 };
 const defaultVehicleSection = document.getElementById('default-vehicle-section');
+const defaultVehicleContent = document.getElementById('default-vehicle-content');
+const defaultVehicleEmptyState = document.getElementById('default-vehicle-empty-state');
+const defaultVehicleNotesSection = document.getElementById('default-vehicle-notes-section');
+const defaultVehicleServicesSection = document.getElementById('default-vehicle-services-section');
 const defaultVehicleNotes = document.getElementById('default-vehicle-notes');
 const defaultVehicleServices = document.getElementById('default-vehicle-services');
 const defaultVehicleDetailsButton = document.getElementById('default-vehicle-details-button');
 const defaultVehicleDetailsTitle = document.getElementById('default-vehicle-details-title');
 const defaultVehicleDetailsList = document.getElementById('default-vehicle-details-list');
 const defaultVehicleSeatType = document.getElementById('default-vehicle-seat-type');
+const defaultVehicleHistoricBadge = document.getElementById('default-vehicle-historic-badge');
 const defaultVehiclePhoto = document.getElementById('default-vehicle-photo');
 const defaultVehiclePhotoStatus = document.getElementById('default-vehicle-photo-status');
 const defaultVehicleHistoryStatus = document.getElementById('default-vehicle-history-status');
@@ -41,6 +54,127 @@ const defaultVehicleNotesStatus = document.getElementById('default-vehicle-notes
 const defaultVehicleNotesList = document.getElementById('default-vehicle-notes-list');
 const dataState = window.graficonDataState;
 let defaultVehicleData = null;
+
+const vehicleNotificationsToggle = document.getElementById('vehicle-notifications-toggle');
+const vehicleNotificationsCount = document.getElementById('vehicle-notifications-count');
+const vehicleNotificationsSummary = document.getElementById('vehicle-notifications-summary');
+const vehicleNotificationsList = document.getElementById('vehicle-notifications-list');
+const homeAnnouncementSummary = document.getElementById('home-notification-announcements-summary');
+let gaitAnnouncementStatus = 'loading';
+let gaitAnnouncementCount = 0;
+let ztmAnnouncementStatus = 'loading';
+let ztmAnnouncementCount = 0;
+const formatAnnouncementSourceStatus = (name, status, count) => {
+    if (status === 'ready') return `${name}: ${count}`;
+    if (status === 'disabled') return `${name}: nieaktywne`;
+    if (status === 'unconfigured') return `${name}: brak ustawionych miast`;
+    if (status === 'error') return `${name}: niedostępne`;
+    return `${name}: ładowanie…`;
+};
+const updateHomeAnnouncementSummary = () => {
+    homeAnnouncementSummary.textContent = [
+        formatAnnouncementSourceStatus('GAiT', gaitAnnouncementStatus, gaitAnnouncementCount),
+        formatAnnouncementSourceStatus('ZTM', ztmAnnouncementStatus, ztmAnnouncementCount),
+    ].join(' · ');
+};
+const formatVehicleNotificationCount = (count) => {
+    if (count === 1) {
+        return '1 nowy wpis';
+    }
+
+    const lastTwoDigits = count % 100;
+    const lastDigit = count % 10;
+    return lastDigit >= 2 && lastDigit <= 4 && (lastTwoDigits < 12 || lastTwoDigits > 14)
+        ? `${count} nowe wpisy`
+        : `${count} nowych wpisów`;
+};
+const loadVehicleNotifications = () => {
+    vehicleNotificationsList.setAttribute('aria-busy', 'true');
+    return fetch(`api/vehicle-notifications.php?timestamp=${Date.now()}`)
+        .then((response) => {
+            if (response.status === 401) {
+                window.location.href = 'pages/logowanie.html';
+                throw new Error('Wymagane logowanie.');
+            }
+            if (!response.ok) {
+                throw new Error('Nie udało się pobrać powiadomień.');
+            }
+            return response.json();
+        })
+        .then((data) => {
+            if (!Number.isInteger(data.total) || data.total < 0 || !Array.isArray(data.notifications)) {
+                throw new Error('Nieprawidłowa odpowiedź powiadomień.');
+            }
+
+            vehicleNotificationsCount.hidden = data.total === 0;
+            vehicleNotificationsCount.textContent = data.total > 99 ? '99+' : String(data.total);
+            const countLabel = formatVehicleNotificationCount(data.total);
+            vehicleNotificationsToggle.setAttribute(
+                'aria-label',
+                `Powiadomienia: ${countLabel} ${data.total === 1 ? 'do pojazdu' : 'do pojazdów'}`
+            );
+            vehicleNotificationsSummary.textContent = data.total === 0
+                ? 'Brak nowych wpisów od poprzedniego logowania.'
+                : `${countLabel} od poprzedniego logowania.`;
+            vehicleNotificationsList.replaceChildren();
+
+            if (data.notifications.length === 0) {
+                const emptyMessage = document.createElement('p');
+                emptyMessage.className = 'home-notification-empty';
+                emptyMessage.textContent = 'Brak nowych wpisów do wyświetlenia.';
+                vehicleNotificationsList.appendChild(emptyMessage);
+                return;
+            }
+
+            data.notifications.forEach((entry) => {
+                const item = document.createElement('article');
+                item.className = 'home-notification-item';
+
+                const header = document.createElement('div');
+                header.className = 'home-notification-item-header';
+                const vehicle = document.createElement('strong');
+                vehicle.className = 'home-notification-vehicle';
+                vehicle.textContent = `Pojazd ${entry.vehicle_code || '—'}`;
+                const date = document.createElement('time');
+                date.className = 'home-notification-date';
+                date.dateTime = entry.created_at_datetime || '';
+                date.textContent = entry.created_at || 'Brak daty';
+                header.append(vehicle, date);
+
+                const note = document.createElement('p');
+                note.className = 'home-notification-note';
+                note.textContent = entry.note || '';
+
+                const author = document.createElement('p');
+                author.className = 'home-notification-author';
+                author.textContent = entry.author || 'Nieznany użytkownik';
+
+                item.append(header, note, author);
+                vehicleNotificationsList.appendChild(item);
+            });
+
+            if (data.total > data.notifications.length) {
+                const moreMessage = document.createElement('p');
+                moreMessage.className = 'home-notification-empty';
+                moreMessage.textContent = `Wyświetlono ${data.notifications.length} z ${data.total} nowych wpisów.`;
+                vehicleNotificationsList.appendChild(moreMessage);
+            }
+        })
+        .catch(() => {
+            vehicleNotificationsCount.hidden = true;
+            vehicleNotificationsToggle.setAttribute('aria-label', 'Powiadomienia o nowych wpisach do pojazdów');
+            vehicleNotificationsSummary.textContent = 'Powiadomienia są chwilowo niedostępne.';
+            vehicleNotificationsList.replaceChildren();
+            const errorMessage = document.createElement('p');
+            errorMessage.className = 'home-notification-empty';
+            errorMessage.textContent = 'Nie udało się pobrać nowych wpisów o pojazdach.';
+            vehicleNotificationsList.appendChild(errorMessage);
+        })
+        .finally(() => {
+            vehicleNotificationsList.setAttribute('aria-busy', 'false');
+        });
+};
+loadVehicleNotifications();
 
 dataState.showPanelLoading(document.getElementById('upcoming-services-body'), 'Ładowanie najbliższych dni...');
 dataState.showPanelLoading(scheduleNotes, 'Sprawdzanie grafiku...');
@@ -79,15 +213,20 @@ const defaultVehicleDetailLabels = {
     patron: 'Patron',
 };
 
+const formatDefaultVehicleDetailValue = (value) => {
+    if (typeof value === 'boolean') {
+        return value ? 'Tak' : 'Nie';
+    }
+    return value === null || value === undefined || value === '' ? '-' : String(value);
+};
+
 const appendVehicleDetail = (labelText, value) => {
     const label = document.createElement('dt');
-    label.className = 'col-sm-5 text-body-secondary';
+    label.className = 'vehicle-detail-label';
     label.textContent = labelText;
     const description = document.createElement('dd');
-    description.className = 'col-sm-7';
-    description.textContent = typeof value === 'boolean'
-        ? (value ? 'Tak' : 'Nie')
-        : (value === null || value === undefined || value === '' ? '-' : String(value));
+    description.className = 'vehicle-detail-value';
+    description.textContent = formatDefaultVehicleDetailValue(value);
     defaultVehicleDetailsList.append(label, description);
 };
 
@@ -106,10 +245,10 @@ const loadDefaultVehicleDetails = () => {
     });
     if (details.url) {
         const label = document.createElement('dt');
-        label.className = 'col-sm-5 text-body-secondary';
+        label.className = 'vehicle-detail-label';
         label.textContent = 'Źródło';
         const description = document.createElement('dd');
-        description.className = 'col-sm-7';
+        description.className = 'vehicle-detail-value';
         const link = document.createElement('a');
         link.href = details.url;
         link.target = '_blank';
@@ -127,6 +266,10 @@ const loadDefaultVehicleDetails = () => {
     } else {
         defaultVehicleSeatType.classList.add('d-none');
     }
+    const historicStatus = formatDefaultVehicleDetailValue(details.historicVehicle)
+        .trim()
+        .toLocaleLowerCase('pl-PL');
+    defaultVehicleHistoricBadge.classList.toggle('d-none', historicStatus !== 'tak');
 
     defaultVehiclePhoto.classList.add('d-none');
     defaultVehiclePhotoStatus.textContent = 'Sprawdzanie zdjęcia pojazdu...';
@@ -243,6 +386,32 @@ const calculateServiceDuration = (service) => {
         return '-';
     }
 };
+const parseServiceTimeMinutes = (value) => {
+    if (typeof value !== 'string') return null;
+    const match = /^([01]\d|2[0-3]):([0-5]\d)(?::[0-5]\d)?$/.exec(value);
+    if (!match) return null;
+    return Number(match[1]) * 60 + Number(match[2]);
+};
+const isNightService = (service) => {
+    const startMinutes = parseServiceTimeMinutes(service.godzina_rozpoczecia);
+    const endMinutes = parseServiceTimeMinutes(service.godzina_zakoczenia);
+    return startMinutes !== null
+        && endMinutes !== null
+        && startMinutes >= 20 * 60
+        && endMinutes > 2 * 60
+        && endMinutes < startMinutes;
+};
+const createNightServiceLabel = () => {
+    const nightLabel = document.createElement('span');
+    nightLabel.className = 'home-upcoming-night-label';
+    const nightIcon = document.createElement('i');
+    nightIcon.className = 'fa-solid fa-moon';
+    nightIcon.setAttribute('aria-hidden', 'true');
+    const nightLabelText = document.createElement('span');
+    nightLabelText.textContent = 'Służba nocna';
+    nightLabel.append(nightIcon, nightLabelText);
+    return nightLabel;
+};
 const hasVehicleCount = (service) =>
     service.liczba_pojazdow !== null &&
     service.liczba_pojazdow !== undefined &&
@@ -261,9 +430,32 @@ const renderHomeAlert = (type, html) => {
     alert.appendChild(closeButton);
     homeAlerts.appendChild(alert);
 };
-const syncSeverityOrder = { success: 0, warning: 1, error: 2 };
-let currentSyncSeverity = -1;
-const renderSyncSummaryItem = (message, type = 'success') => {
+const syncParams = new URLSearchParams(window.location.search);
+const syncTimestamp = syncParams.get('sync_at');
+const parsedSyncAt = syncTimestamp ? new Date(syncTimestamp) : new Date();
+const syncAt = Number.isNaN(parsedSyncAt.getTime()) ? new Date() : parsedSyncAt;
+const hasSyncReportInQuery = [
+    'gait_services',
+    'gait_sync',
+    'gait_announcements',
+    'ztm_sync',
+    'cristalbus_sync',
+].some((parameter) => syncParams.has(parameter));
+const syncReportFromQuery = hasSyncReportInQuery ? {
+    gait_services: syncParams.get('gait_services') || (syncParams.get('gait_sync') === 'error' ? 'error' : null),
+    gait_announcements: syncParams.get('gait_announcements'),
+    imported: syncParams.get('imported') || 0,
+    updated: syncParams.get('updated') || 0,
+    announcements: syncParams.get('announcements') || 0,
+    ztm_sync: syncParams.get('ztm_sync'),
+    ztm_count: syncParams.get('ztm_count') || 0,
+    cristalbus_sync: syncParams.get('cristalbus_sync'),
+    cristalbus_saved: syncParams.get('cristalbus_saved') || syncParams.get('gdansk_saved') || 0,
+    sync_at: syncAt.toISOString(),
+} : null;
+const syncSeverityOrder = { info: -1, success: 0, warning: 1, error: 2 };
+let currentSyncSeverity = -2;
+const renderSyncSummaryItem = (message, type = 'success', timestamp = syncAt) => {
     const item = document.createElement('li');
     item.className = `welcome-sync-item is-${type}`;
     const indicator = document.createElement('span');
@@ -273,13 +465,19 @@ const renderSyncSummaryItem = (message, type = 'success') => {
     label.textContent = message;
     item.append(indicator, label);
     welcomeSyncResults.appendChild(item);
+    const resultCount = welcomeSyncResults.childElementCount;
+    welcomeSyncDetailsSummary.textContent = `Szczegóły synchronizacji (${resultCount})`;
 
-    setWelcomeSyncTime(syncAt);
+    setWelcomeSyncTime(timestamp);
 
     const severity = syncSeverityOrder[type];
+    if (severity >= syncSeverityOrder.warning) {
+        welcomeSyncDetails.open = true;
+    }
     if (severity >= currentSyncSeverity) {
         currentSyncSeverity = severity;
         welcomeSyncStatus.textContent = {
+            info: 'Synchronizacje danych sprawdzone.',
             success: 'Synchronizacja zakończona.',
             warning: 'Synchronizacja zakończona z ostrzeżeniem.',
             error: 'Synchronizacja wymaga uwagi.',
@@ -287,14 +485,47 @@ const renderSyncSummaryItem = (message, type = 'success') => {
     }
 };
 
-const syncParams = new URLSearchParams(window.location.search);
-const syncTimestamp = syncParams.get('sync_at');
-const parsedSyncAt = syncTimestamp ? new Date(syncTimestamp) : new Date();
-const syncAt = Number.isNaN(parsedSyncAt.getTime()) ? new Date() : parsedSyncAt;
-const gaitServicesSync = syncParams.get('gait_services') || syncParams.get('gait_sync');
-const gaitAnnouncementsSync = syncParams.get('gait_announcements');
-const ztmSync = syncParams.get('ztm_sync');
-const cristalbusSync = syncParams.get('cristalbus_sync');
+const renderSyncReport = (report) => {
+    if (!report || typeof report !== 'object') return;
+    const reportTime = report.sync_at || syncAt;
+    const addItem = (message, type = 'success') => renderSyncSummaryItem(message, type, reportTime);
+
+    if (report.gait_services === 'success') {
+        addItem(`Służby GAiT zsynchronizowane. Dodano: ${report.imported || 0}, zaktualizowano: ${report.updated || 0}.`);
+    } else if (report.gait_services === 'overlap') {
+        addItem('Służby GAiT zsynchronizowane z wykrytymi nakładającymi się służbami.', 'warning');
+        renderHomeAlert('warning', `Służby GAiT zsynchronizowane (dodano: ${report.imported || 0}, zaktualizowano: ${report.updated || 0}), ale wykryto służby nakładające się czasowo. <a href="pages/grafik.html" class="alert-link">Sprawdź grafik</a>.`);
+    } else if (report.gait_services === 'error') {
+        addItem('Nie udało się zsynchronizować służb GAiT.', 'error');
+        renderHomeAlert('warning', 'Nie udało się zsynchronizować służb GAiT. Sprawdź dane logowania lub <a href="pages/dodaj-sluzbe.html" class="alert-link">zaimportuj grafik ręcznie</a>.');
+    } else if (report.gait_services === 'missing_credentials') {
+        addItem('Automatyczna synchronizacja służb GAiT wymaga uzupełnienia danych logowania.', 'warning');
+        renderHomeAlert('warning', 'Automatyczna synchronizacja GAiT nie została uruchomiona, ponieważ brakuje zapisanych danych logowania. <a href="pages/ustawienia.html" class="alert-link">Sprawdź ustawienia</a>.');
+    } else if (report.gait_services === 'disabled') {
+        addItem('Automatyczna synchronizacja służb GAiT jest wyłączona.', 'info');
+    }
+
+    if (report.gait_announcements === 'success') {
+        addItem(`Komunikaty GAiT zsynchronizowane. Dodano: ${report.announcements || 0}.`);
+    } else if (report.gait_announcements === 'error') {
+        addItem('Nie udało się zsynchronizować komunikatów GAiT.', 'error');
+        renderHomeAlert('warning', 'Nie udało się zsynchronizować komunikatów GAiT.');
+    }
+
+    if (report.ztm_sync === 'success') {
+        addItem(`Baza pojazdów ZTM zsynchronizowana. Znaleziono ${report.ztm_count || 0} autobusów.`);
+    } else if (report.ztm_sync === 'error') {
+        addItem('Nie udało się zsynchronizować bazy pojazdów ZTM.', 'error');
+        renderHomeAlert('warning', 'Nie udało się zsynchronizować bazy pojazdów ZTM. <a href="pages/baza-pojazdow.html" class="alert-link">Otwórz bazę pojazdów</a>, aby sprawdzić dostępne dane.');
+    }
+
+    if (report.cristalbus_sync === 'success') {
+        addItem(`Historia usług pojazdów odświeżona. Wpisów: ${report.cristalbus_saved || 0}.`);
+    } else if (report.cristalbus_sync === 'error') {
+        addItem('Nie udało się odświeżyć historii usług pojazdów.', 'error');
+        renderHomeAlert('warning', 'Nie udało się odświeżyć historii usług pojazdów. <a href="pages/baza-pojazdow.html" class="alert-link">Otwórz bazę pojazdów</a>, aby sprawdzić dostępne dane.');
+    }
+};
 
 let welcomeLoadError = null;
 const welcomeDate = new Date();
@@ -323,7 +554,15 @@ const loadWelcomeUser = () => fetch(`api/ustawienia.php?timestamp=${Date.now()}`
     .then((user) => {
         const fullName = `${user.imie || ''} ${user.nazwisko || ''}`.trim();
         welcomeMessage.textContent = fullName ? `Dzień dobry, ${fullName}!` : 'Dzień dobry!';
-        setWelcomeSyncTime(user.last_sync_at || (syncTimestamp ? syncAt : null));
+        setWelcomeSyncTime(user.last_sync_at || (syncReportFromQuery ? syncAt : null));
+        if (syncReportFromQuery && user.sync_report && !syncReportFromQuery.gait_services) {
+            renderSyncReport({
+                gait_services: user.sync_report.gait_services,
+                sync_at: user.sync_report.sync_at,
+            });
+        } else if (!syncReportFromQuery && user.sync_report) {
+            renderSyncReport(user.sync_report);
+        }
         welcomeLoadError?.remove();
         welcomeLoadError = null;
     })
@@ -336,45 +575,9 @@ const loadWelcomeUser = () => fetch(`api/ustawienia.php?timestamp=${Date.now()}`
     });
 loadWelcomeUser();
 
-if (gaitServicesSync === 'success') {
-    const imported = syncParams.get('imported') || 0;
-    const updated = syncParams.get('updated') || 0;
-    renderSyncSummaryItem(`Służby GAiT zsynchronizowane. Dodano: ${imported}, zaktualizowano: ${updated}.`);
-} else if (gaitServicesSync === 'overlap') {
-    const imported = syncParams.get('imported') || 0;
-    const updated = syncParams.get('updated') || 0;
-    renderSyncSummaryItem('Służby GAiT zsynchronizowane z wykrytymi nakładającymi się służbami.', 'warning');
-    renderHomeAlert('warning', `Służby GAiT zsynchronizowane (dodano: ${imported}, zaktualizowano: ${updated}), ale wykryto służby nakładające się czasowo. Sprawdź grafik.`);
-} else if (gaitServicesSync === 'error') {
-    renderSyncSummaryItem('Nie udało się zsynchronizować służb GAiT.', 'error');
-    renderHomeAlert('warning', 'Nie udało się zsynchronizować służb GAiT. Sprawdź dane logowania lub <a href="pages/dodaj-sluzbe.html" class="alert-link">zaimportuj grafik ręcznie</a>.');
-}
+if (syncReportFromQuery) renderSyncReport(syncReportFromQuery);
 
-if (gaitAnnouncementsSync === 'success') {
-    const announcements = syncParams.get('announcements') || 0;
-    renderSyncSummaryItem(`Komunikaty GAiT zsynchronizowane. Dodano: ${announcements}.`);
-} else if (gaitAnnouncementsSync === 'error') {
-    renderSyncSummaryItem('Nie udało się zsynchronizować komunikatów GAiT.', 'error');
-    renderHomeAlert('warning', 'Służby GAiT zostały zsynchronizowane, ale nie udało się zsynchronizować komunikatów GAiT.');
-}
-
-if (ztmSync === 'success') {
-    const count = syncParams.get('ztm_count') || 0;
-    renderSyncSummaryItem(`Baza pojazdów ZTM zsynchronizowana. Znaleziono ${count} autobusów.`);
-} else if (ztmSync === 'error') {
-    renderSyncSummaryItem('Nie udało się zsynchronizować bazy pojazdów ZTM.', 'error');
-    renderHomeAlert('warning', 'Nie udało się zsynchronizować bazy pojazdów ZTM.');
-}
-
-if (cristalbusSync === 'success') {
-    const saved = syncParams.get('gdansk_saved') || 0;
-    renderSyncSummaryItem(`Historia usług pojazdów zsynchronizowana z Cristalbus. Wpisów: ${saved}.`);
-} else if (cristalbusSync === 'error') {
-    renderSyncSummaryItem('Nie udało się zsynchronizować historii usług pojazdów.', 'error');
-    renderHomeAlert('warning', 'Nie udało się zsynchronizować historii serwisów pojazdów z Cristalbus.');
-}
-
-if ((syncParams.has('gait_services') || syncParams.has('gait_sync') || syncParams.has('ztm_sync') || syncParams.has('cristalbus_sync')) && window.history.replaceState) {
+if (syncReportFromQuery && window.history.replaceState) {
     window.history.replaceState({}, document.title, window.location.pathname);
 }
 
@@ -428,6 +631,9 @@ fetch(`api/changelog.php?timestamp=${Date.now()}`)
 
 
 const currentServiceBar = document.getElementById('current-service-bar');
+const homeFocusSection = document.getElementById('home-focus-section');
+const homeFocusTitle = document.getElementById('home-focus-title');
+const homeFocusSummary = document.getElementById('home-focus-summary');
 let currentServiceCandidates = [];
 let currentServiceEnd = null;
 let currentServiceCountdown = null;
@@ -510,10 +716,7 @@ const renderCurrentService = () => {
         .map((service) => ({ service, bounds: parseServiceBounds(service) }))
         .filter(({ bounds }) => bounds && bounds.start > now)
         .sort((first, second) => first.bounds.start - second.bounds.start)[0];
-    const upcomingWithinFourHours = upcoming?.bounds.start - now <= 4 * 60 * 60 * 1000
-        ? upcoming.service
-        : null;
-    const upcomingToDisplay = upcomingWithinFourHours;
+    const upcomingToDisplay = upcoming?.service || null;
 
     if (!current && !upcomingToDisplay) {
         currentServiceEnd = null;
@@ -521,8 +724,10 @@ const renderCurrentService = () => {
         currentServiceCountdownLabel = 'Do końca';
         currentServiceCountdownItems = [];
         currentServiceBar.classList.remove('current-service-upcoming');
+        currentServiceBar.classList.remove('current-service-bar-single');
         currentServiceBar.hidden = true;
         currentServiceBar.replaceChildren();
+        homeFocusSection.hidden = true;
         return;
     }
     const part = (text, className) => {
@@ -534,24 +739,70 @@ const renderCurrentService = () => {
     currentServiceBar.classList.remove('current-service-upcoming');
     currentServiceBar.replaceChildren();
     currentServiceCountdownItems = [];
+    const serviceCardCount = [current, upcomingToDisplay].filter(Boolean).length;
+    currentServiceBar.classList.toggle('current-service-bar-single', serviceCardCount === 1);
+    if (current && upcomingToDisplay) {
+        homeFocusTitle.textContent = 'Teraz i dalej';
+        homeFocusSummary.textContent = 'Sprawdź bieżącą służbę i kolejną zaplanowaną.';
+    } else if (current) {
+        homeFocusTitle.textContent = 'Trwa Twoja służba';
+        homeFocusSummary.textContent = 'Szczegóły bieżącej służby i czas do jej zakończenia.';
+    } else {
+        homeFocusTitle.textContent = 'Najbliższa służba';
+        homeFocusSummary.textContent = 'Najważniejsze szczegóły i czas pozostały do rozpoczęcia.';
+    }
 
     const renderServiceCard = (service, isUpcoming) => {
         const bounds = parseServiceBounds(service);
         if (!bounds) return;
         const card = document.createElement('div');
         card.className = `current-service-card ${isUpcoming ? 'current-service-card-upcoming' : 'current-service-card-active'}`;
-        card.replaceChildren(
-            part(isUpcoming ? 'Najbliższa służba' : 'Trwa służba', 'badge'),
-            part(service.nazwa_sluzby || '-', 'fw-bold'),
-            part(formatServiceDate(service.Data)),
-            part(`${formatTime(service.godzina_rozpoczecia)}–${formatTime(service.godzina_zakoczenia)}`),
-            part(`${service.miejsce_rozpoczecia || '-'} → ${service.miejsce_zakonczenia || '-'}`),
-        );
-
-        const countdownBreak = document.createElement('span');
-        countdownBreak.className = 'current-service-countdown-break';
-        countdownBreak.setAttribute('aria-hidden', 'true');
-        card.appendChild(countdownBreak);
+        const status = part(isUpcoming ? 'Następna służba' : 'W trakcie', 'badge');
+        const tags = document.createElement('div');
+        tags.className = 'current-service-tags';
+        tags.appendChild(status);
+        if (isNightService(service)) {
+            const nightLabel = createNightServiceLabel();
+            nightLabel.classList.add('current-service-night-label');
+            tags.appendChild(nightLabel);
+        }
+        const details = document.createElement('div');
+        details.className = 'current-service-main';
+        const name = document.createElement('h3');
+        name.className = 'current-service-name';
+        name.textContent = service.nazwa_sluzby || 'Służba';
+        const dateTime = document.createElement('p');
+        dateTime.className = 'current-service-date-time';
+        dateTime.textContent = `${formatServiceDate(service.Data)} · ${formatTime(service.godzina_rozpoczecia)}–${formatTime(service.godzina_zakoczenia)}`;
+        details.append(name, dateTime);
+        const startLocation = String(service.miejsce_rozpoczecia || '').trim();
+        const endLocation = String(service.miejsce_zakonczenia || '').trim();
+        const hasStartLocation = startLocation && startLocation !== '-' && startLocation !== '—';
+        const hasEndLocation = endLocation && endLocation !== '-' && endLocation !== '—';
+        if (hasStartLocation || hasEndLocation) {
+            const location = document.createElement('p');
+            location.className = 'current-service-location';
+            location.textContent = `${hasStartLocation ? startLocation : '—'} → ${hasEndLocation ? endLocation : '—'}`;
+            details.appendChild(location);
+        }
+        if (isUpcoming) {
+            const reminderSettings = window.graficonGetServiceReminderSettings?.() || {
+                enabled: true,
+                leadMinutes: 60,
+            };
+            const reminder = document.createElement('p');
+            reminder.className = `current-service-reminder${reminderSettings.enabled ? '' : ' is-disabled'}`;
+            const reminderLabel = document.createElement('span');
+            reminderLabel.textContent = reminderSettings.enabled
+                ? `Przypomnienie w otwartej aplikacji: ${reminderSettings.leadMinutes} min przed służbą`
+                : 'Przypomnienie w otwartej aplikacji jest wyłączone';
+            const settingsLink = document.createElement('a');
+            settingsLink.href = 'pages/ustawienia.html#service-reminders-title';
+            settingsLink.textContent = 'Zmień';
+            reminder.append(reminderLabel, settingsLink);
+            details.appendChild(reminder);
+        }
+        card.append(tags, details);
         const countdown = part('', 'current-service-countdown');
         countdown.setAttribute('aria-live', 'off');
         card.appendChild(countdown);
@@ -590,6 +841,7 @@ const renderCurrentService = () => {
     if (current) renderServiceCard(current, false);
     if (upcomingToDisplay) renderServiceCard(upcomingToDisplay, true);
     updateCurrentServiceCountdown();
+    homeFocusSection.hidden = false;
     currentServiceBar.hidden = false;
 };
 const updateCurrentServiceCountdown = () => {
@@ -599,10 +851,13 @@ const updateCurrentServiceCountdown = () => {
     currentServiceCountdownItems.forEach((item) => {
         const remainingSeconds = Math.max(0, Math.ceil((item.target - now) / 1000));
         if (remainingSeconds === 0) shouldRefresh = true;
-        const hours = String(Math.floor(remainingSeconds / 3600)).padStart(2, '0');
+        const days = Math.floor(remainingSeconds / 86400);
+        const hours = String(Math.floor((remainingSeconds % 86400) / 3600)).padStart(2, '0');
         const minutes = String(Math.floor((remainingSeconds % 3600) / 60)).padStart(2, '0');
         const seconds = String(remainingSeconds % 60).padStart(2, '0');
-        item.element.textContent = `${item.label}: ${hours}:${minutes}:${seconds}`;
+        const dayLabel = days === 1 ? 'dzień' : 'dni';
+        const timeLeft = `${days > 0 ? `${days} ${dayLabel} ` : ''}${hours}:${minutes}:${seconds}`;
+        item.element.textContent = `${item.label}: ${timeLeft}`;
     });
     if (shouldRefresh) renderCurrentService();
 };
@@ -657,7 +912,9 @@ const renderUpcomingServices = () => {
                 time.className = 'home-week-day-time';
                 const start = document.createElement('span');
                 start.textContent = formatTime(service.godzina_rozpoczecia);
-                const separator = document.createTextNode('–');
+                const separator = document.createElement('span');
+                separator.className = 'home-week-day-time-separator';
+                separator.textContent = '–';
                 const end = document.createElement('span');
                 end.textContent = formatTime(service.godzina_zakoczenia);
                 time.append(start, separator, end);
@@ -679,6 +936,8 @@ const renderUpcomingServices = () => {
         const bounds = parseServiceBounds(service);
         const item = document.createElement('article');
         item.className = 'home-upcoming-item';
+        const nightService = isNightService(service);
+        if (nightService) item.classList.add('home-upcoming-item-night');
         const date = document.createElement('div');
         date.className = 'home-upcoming-day';
         const dateValue = String(service.Data).slice(0, 10);
@@ -709,9 +968,17 @@ const renderUpcomingServices = () => {
             date.append(weekday);
         }
         const main = document.createElement('div');
+        main.className = 'home-upcoming-main';
+        const titleRow = document.createElement('div');
+        titleRow.className = 'home-upcoming-title-row';
         const name = document.createElement('div');
         name.className = 'home-upcoming-name';
         name.textContent = service.nazwa_sluzby || '-';
+        titleRow.appendChild(name);
+        const note = document.createElement('span');
+        note.className = 'home-upcoming-note';
+        note.textContent = service.uwagi_grafikowe || 'Bez uwagi';
+        titleRow.appendChild(note);
         const startLocation = document.createElement('div');
         startLocation.className = 'home-upcoming-location';
         const startLocationLabel = document.createElement('span');
@@ -723,8 +990,9 @@ const renderUpcomingServices = () => {
         startLocation.append(startLocationLabel, startLocationValue);
         const meta = document.createElement('div');
         meta.className = 'home-upcoming-meta';
-        meta.textContent = `${formatTime(service.godzina_rozpoczecia)}–${formatTime(service.godzina_zakoczenia)} · ${service.firma || 'Brak firmy'} · ${service.uwagi_grafikowe || 'Bez uwagi'}`;
-        main.append(name, startLocation, meta);
+        meta.textContent = `${formatTime(service.godzina_rozpoczecia)}–${formatTime(service.godzina_zakoczenia)} · ${service.firma || 'Brak firmy'}`;
+        if (nightService) meta.appendChild(createNightServiceLabel());
+        main.append(titleRow, startLocation, meta);
         const status = document.createElement('div');
         status.className = 'home-upcoming-status';
         if (bounds) {
@@ -745,15 +1013,20 @@ const renderUpcomingServices = () => {
         action.innerHTML = '<span>Szczegóły</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>';
         const details = document.createElement('div');
         details.className = 'home-upcoming-details-panel';
-        details.hidden = true;
+        details.id = `upcoming-service-details-${service.id}`;
+        details.setAttribute('aria-hidden', 'true');
+        action.setAttribute('aria-controls', details.id);
         details.setAttribute('aria-live', 'polite');
+        const detailsContent = document.createElement('div');
+        detailsContent.className = 'home-upcoming-details-content';
+        details.appendChild(detailsContent);
         action.addEventListener('click', async () => {
             const isOpen = action.getAttribute('aria-expanded') === 'true';
             if (isOpen) {
                 action.setAttribute('aria-expanded', 'false');
                 action.setAttribute('aria-label', `Rozwiń szczegóły służby ${service.nazwa_sluzby || ''}`);
                 action.innerHTML = '<span>Szczegóły</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>';
-                details.hidden = true;
+                details.setAttribute('aria-hidden', 'true');
                 item.classList.remove('home-upcoming-item-expanded');
                 return;
             }
@@ -761,17 +1034,18 @@ const renderUpcomingServices = () => {
             action.setAttribute('aria-expanded', 'true');
             action.setAttribute('aria-label', `Zwiń szczegóły służby ${service.nazwa_sluzby || ''}`);
             action.innerHTML = '<span>Szczegóły</span><i class="fa-solid fa-chevron-up" aria-hidden="true"></i>';
+            details.setAttribute('aria-hidden', 'false');
             item.classList.add('home-upcoming-item-expanded');
-            details.hidden = false;
             if (!details.dataset.loaded) {
-                details.innerHTML = '<span class="text-body-secondary small">Ładowanie szczegółów...</span>';
+                detailsContent.innerHTML = '<span class="text-body-secondary small">Ładowanie szczegółów...</span>';
                 try {
                     const response = await fetch(`api/edytuj-sluzbe.php?id=${encodeURIComponent(service.id)}&timestamp=${Date.now()}`);
                     if (!response.ok) throw new Error('Nie udało się pobrać szczegółów.');
                     const data = await response.json();
                     details.dataset.loaded = 'true';
-                    details.replaceChildren();
+                    detailsContent.replaceChildren();
                     const entries = [
+                        ['Czas pracy', calculateServiceDuration(service)],
                         ['Miejsce rozpoczęcia', data.miejsce_rozpoczecia || '-'],
                         ['Miejsce zakończenia', data.miejsce_zakonczenia || '-'],
                         ['Numer taborowy', data.numer_taborowy || '-'],
@@ -786,10 +1060,10 @@ const renderUpcomingServices = () => {
                         const detail = document.createElement('strong');
                         detail.textContent = value;
                         row.append(label, detail);
-                        details.appendChild(row);
+                        detailsContent.appendChild(row);
                     });
                 } catch {
-                    details.innerHTML = '<span class="text-danger small">Nie udało się pobrać szczegółów służby.</span>';
+                    detailsContent.innerHTML = '<span class="text-danger small">Nie udało się pobrać szczegółów służby.</span>';
                 }
             }
         });
@@ -820,6 +1094,7 @@ const loadUpcomingServices = () => {
         renderCurrentService();
         renderedUpcomingServiceItems = null;
         renderUpcomingServices();
+        window.graficonCheckServiceReminders?.(services);
         if (services.length === 0) {
             renderHomeAlert('info', 'Twój grafik jest pusty. <a href="pages/dodaj-sluzbe.html" class="alert-link">Zaimportuj dane</a>, aby zobaczyć nadchodzące służby.');
         }
@@ -829,6 +1104,7 @@ const loadUpcomingServices = () => {
     });
 };
 loadUpcomingServices();
+setInterval(() => window.graficonCheckServiceReminders?.(currentServiceCandidates), 15000);
 
 let defaultVehicleLoadError = null;
 const loadDefaultVehicle = () => fetch(`api/pojazd-domyslny.php?timestamp=${Date.now()}`)
@@ -860,29 +1136,20 @@ const loadDefaultVehicle = () => fetch(`api/pojazd-domyslny.php?timestamp=${Date
         defaultVehicleSection.hidden = false;
 
         defaultVehicleNotes.replaceChildren();
-        if (data.notes.length === 0) {
-            defaultVehicleNotes.innerHTML = '<p class="text-body-secondary mb-0">Brak nierozwiązanych uwag.</p>';
-        } else {
-            data.notes.forEach((entry) => {
-                const note = document.createElement('div');
-                note.className = 'list-group-item list-group-item-dark';
-                const meta = document.createElement('div');
-                meta.className = 'small text-body-secondary mb-1';
-                meta.textContent = `${entry.author || 'Nieznany autor'} · ${entry.created_at}`;
-                const content = document.createElement('p');
-                content.className = 'mb-0 text-break';
-                content.textContent = entry.note;
-                note.append(meta, content);
-                defaultVehicleNotes.appendChild(note);
-            });
-        }
+        data.notes.forEach((entry) => {
+            const note = document.createElement('div');
+            note.className = 'list-group-item list-group-item-dark';
+            const meta = document.createElement('div');
+            meta.className = 'small text-body-secondary mb-1';
+            meta.textContent = `${entry.author || 'Nieznany autor'} · ${entry.created_at}`;
+            const content = document.createElement('p');
+            content.className = 'mb-0 text-break';
+            content.textContent = entry.note;
+            note.append(meta, content);
+            defaultVehicleNotes.appendChild(note);
+        });
 
         defaultVehicleServices.replaceChildren();
-        if (data.services.length === 0) {
-            defaultVehicleServices.innerHTML = '<tr><td colspan="2" class="text-body-secondary">Brak dzisiejszych służb.</td></tr>';
-            return;
-        }
-
         data.services.forEach((service) => {
             const row = document.createElement('tr');
             [
@@ -895,6 +1162,15 @@ const loadDefaultVehicle = () => fetch(`api/pojazd-domyslny.php?timestamp=${Date
             });
             defaultVehicleServices.appendChild(row);
         });
+
+        const hasVehicleNotes = data.notes.length > 0;
+        const hasVehicleServices = data.services.length > 0;
+        defaultVehicleNotesSection.hidden = !hasVehicleNotes;
+        defaultVehicleServicesSection.hidden = !hasVehicleServices;
+        defaultVehicleNotesSection.classList.toggle('col-lg-12', hasVehicleNotes && !hasVehicleServices);
+        defaultVehicleServicesSection.classList.toggle('col-lg-12', hasVehicleServices && !hasVehicleNotes);
+        defaultVehicleContent.hidden = !hasVehicleNotes && !hasVehicleServices;
+        defaultVehicleEmptyState.hidden = hasVehicleNotes || hasVehicleServices;
     })
     .catch(() => {
         if (!defaultVehicleLoadError) {
@@ -909,6 +1185,10 @@ const currentMonth = new Date();
 const currentMonthKey = `${currentMonth.getFullYear()}-${String(currentMonth.getMonth() + 1).padStart(2, '0')}`;
 
 const homeStatisticsBody = document.getElementById('statistics-body');
+const formatCompactHours = (duration) => {
+    const match = String(duration).match(/^\s*(\d+)\s+godzin(?:a|y)?\s+(\d+)\s+minut(?:a|y)?\s*$/i);
+    return match ? `${match[1]} h ${match[2]} min` : duration;
+};
 const loadHomeStatistics = () => {
     dataState.setBusy(homeStatisticsBody, true);
     return fetch(`api/statistics.php?month=${encodeURIComponent(currentMonthKey)}&timestamp=${Date.now()}`)
@@ -924,7 +1204,7 @@ const loadHomeStatistics = () => {
     })
     .then((statistics) => {
         dataState.setBusy(homeStatisticsBody, false);
-        document.getElementById('summary-total-hours').textContent = statistics.monthly.total_hours;
+        document.getElementById('summary-total-hours').textContent = formatCompactHours(statistics.monthly.total_hours);
         document.getElementById('summary-working-days').textContent = statistics.monthly.working_days;
         document.getElementById('summary-days-off').textContent = statistics.monthly.days_off;
         document.getElementById('summary-nearest-day-off').textContent = statistics.nearest_day_off;
@@ -1135,6 +1415,8 @@ const loadZtmAnnouncements = () => {
         
         // If user has no supported cities (Gdańsk/Poznań), hide entire ZTM section
         if (!cities || cities.length === 0) {
+            ztmAnnouncementStatus = 'unconfigured';
+            updateHomeAnnouncementSummary();
             if (ztmSection) {
                 ztmSection.style.display = 'none';
             }
@@ -1150,6 +1432,9 @@ const loadZtmAnnouncements = () => {
         if (ztmSection) {
             ztmSection.style.display = '';
         }
+        ztmAnnouncementStatus = 'ready';
+        ztmAnnouncementCount = Array.isArray(data.items) ? data.items.length : 0;
+        updateHomeAnnouncementSummary();
         // Reset GAiT section to half width when ZTM is shown
         if (gaitSection) {
             gaitSection.classList.remove('col-xxl-12');
@@ -1250,6 +1535,8 @@ const loadZtmAnnouncements = () => {
         }
     })
     .catch(() => {
+        ztmAnnouncementStatus = 'error';
+        updateHomeAnnouncementSummary();
         dataState.showPanelError(ztmAnnouncementsBody, 'Nie udało się pobrać komunikatów ZTM.', loadZtmAnnouncements);
     });
 };
@@ -1349,15 +1636,22 @@ const loadGaitAnnouncements = () => {
             dataState.setBusy(gaitAnnouncementsBody, false);
             gaitAnnouncementsBody.replaceChildren();
             gaitAnnouncementsSection.hidden = true;
+            gaitAnnouncementStatus = 'disabled';
+            updateHomeAnnouncementSummary();
             return;
         }
 
         gaitAnnouncementsSection.hidden = false;
         gaitAnnouncements = data.announcements;
+        gaitAnnouncementStatus = 'ready';
+        gaitAnnouncementCount = gaitAnnouncements.length;
+        updateHomeAnnouncementSummary();
         gaitAnnouncementsPage = 1;
         renderGaitAnnouncementsPage();
     })
     .catch(() => {
+        gaitAnnouncementStatus = 'error';
+        updateHomeAnnouncementSummary();
         gaitAnnouncementsSection.hidden = false;
         dataState.showPanelError(gaitAnnouncementsBody, 'Nie udało się pobrać komunikatów GAiT.', loadGaitAnnouncements);
         gaitAnnouncementsPageInfo.textContent = '';

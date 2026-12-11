@@ -9,7 +9,7 @@
         <link rel="icon" href="../assets/favicon/favicon-32.png?v=2" type="image/png" sizes="32x32">
         <link rel="apple-touch-icon" href="../assets/favicon/apple-touch-icon.png?v=2">
         <link rel="manifest" href="../manifest.webmanifest">
-        <link rel="stylesheet" href="../assets/loading.css">
+        <link rel="stylesheet" href="../assets/loading.css?v=2">
         <script src="../assets/loading.js"></script>
         <meta name="theme-color" content="#111719">
         <link rel="stylesheet" href="../assets/theme.css">
@@ -283,7 +283,7 @@
         </main>
         <footer class="bg-dark text-white py-3">
             <div class="container">
-                <p class="text-white-50 small text-center mb-0">&copy; 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.4</p>
+                <p class="text-white-50 small text-center mb-0">&copy; 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.5</p>
             </div>
         </footer>
         <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js" integrity="sha384-Sse/HDqcypGpyTDpvZOJNnG0TT3feGQUkF9H+mnRvic+LjR+K1NhTt8f51KIQ3v3" crossorigin="anonymous"></script>
@@ -657,7 +657,7 @@
                 })
                 .catch(() => {
                     if (requestId !== latestStatisticsRequest) return;
-                    comparisonBody.innerHTML = '<tr><td colspan="4" class="text-danger">Nie udało się załadować porównania. Spróbuj ponownie.</td></tr>';
+                    dataState.showTableError(comparisonBody, 4, 'Nie udało się załadować porównania.', loadStatistics);
                     statisticsBodies.forEach(([body]) => {
                         dataState.setBusy(body, false);
                         body.replaceChildren();

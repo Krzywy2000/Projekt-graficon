@@ -55,7 +55,7 @@ try {
         }
 
         $employments = $connection->prepare(
-            'SELECT id, company, city, contract_type, employment_rate, employment_pay_rate
+            'SELECT id, company, employee_number, city, contract_type, employment_rate, employment_pay_rate
              FROM user_employments
              WHERE user_id = :user_id
              ORDER BY company'
@@ -67,6 +67,7 @@ try {
             'nazwisko' => $user['nazwisko'],
             'login' => $user['login'],
             'last_sync_at' => $_SESSION['data_sync_at'] ?? null,
+            'sync_report' => $_SESSION['sync_status_report'] ?? null,
             'email' => $user['email'] ?? '',
             'share' => $user['share'],
             'gait_auto_sync' => $user['gait_auto_sync'],
@@ -121,7 +122,16 @@ try {
     }
 
     $employmentPayRates = [];
+    $employmentNumbers = [];
     foreach ($_POST['employment_company'] ?? [] as $index => $company) {
+        $employeeNumber = trim((string) ($_POST['employment_employee_number'][$index] ?? ''));
+        $employeeNumberLength = preg_match_all('/./us', $employeeNumber);
+        if ($employeeNumberLength === false || $employeeNumberLength > 50) {
+            header('Location: ' . applicationPath('pages/ustawienia.html?result=error'), true, 303);
+            exit;
+        }
+        $employmentNumbers[$index] = $employeeNumber !== '' ? $employeeNumber : null;
+
         $payRate = trim((string) ($_POST['employment_pay_rate'][$index] ?? ''));
         if ($payRate === '') {
             $employmentPayRates[$index] = null;
@@ -183,8 +193,8 @@ try {
     $connection->prepare('DELETE FROM user_employments WHERE user_id = :user_id')
         ->execute(['user_id' => $_SESSION['user_id']]);
     $employmentInsert = $connection->prepare(
-        'INSERT INTO user_employments (user_id, company, city, contract_type, employment_rate, employment_pay_rate)
-         VALUES (:user_id, :company, :city, :contract_type, :employment_rate, :employment_pay_rate)'
+        'INSERT INTO user_employments (user_id, company, employee_number, city, contract_type, employment_rate, employment_pay_rate)
+         VALUES (:user_id, :company, :employee_number, :city, :contract_type, :employment_rate, :employment_pay_rate)'
     );
     foreach ($_POST['employment_company'] ?? [] as $index => $company) {
         $company = trim((string) $company);
@@ -228,6 +238,7 @@ try {
         $employmentInsert->execute([
             'user_id' => $_SESSION['user_id'],
             'company' => $company,
+            'employee_number' => $employmentNumbers[$index] ?? null,
             'city' => $city,
             'contract_type' => $contractType,
             'employment_rate' => $employmentRate,

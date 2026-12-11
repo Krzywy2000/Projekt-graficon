@@ -13,10 +13,33 @@ if (!isset($_SESSION['user_id'])) {
     exit;
 }
 
-const CURRENT_APP_VERSION = '1.4';
+const CURRENT_APP_VERSION = '1.5';
 
 // Historia zmian pokazywana w oknie pop-up po zalogowaniu (najnowsza wersja pierwsza).
 const CHANGELOG_HISTORY = [
+    [
+        'version' => '1.5',
+        'date' => '2026-12-09',
+        'items' => [
+            'Odświeżono interfejs Graficon Graphite & Lime: dopracowano jasny i ciemny motyw, widoki mobilne i szerokoekranowe oraz poziome logo.',
+            'Ulepszono ekran logowania i rejestracji: dodano podgląd grafiku, przełączanie widoczności hasła, informację o Caps Locku oraz kontrolę minimum i zgodności haseł.',
+            'Rozbudowano ekran ładowania o animowany pasek postępu, dynamiczne komunikaty i dopracowany wygląd zgodny z motywem aplikacji.',
+            'Wzbogacono miesięczne widoki Grafiku i Projektu grafiku o podsumowanie, czytelniejsze wpisy oraz wyraźniejsze oznaczenia dni i konfliktów.',
+            'Ujednolicono menu desktopowe i mobilne: otrzymały zaokrąglony, kartowy układ; poprawiono położenie przycisku zwijania menu, a panel „Więcej” można zamknąć gestem i nie trzeba przewijać jego zawartości.',
+            'Na stronie głównej lepiej rozdzielono karty trwającej i nadchodzącej służby; poprawiono układ najbliższych dni, dodano oznaczenie służby nocnej i uspokojono wygląd zegara. Szczegóły służb pokazują też czas pracy.',
+            'Uspójniono animacje rozwijania kart i sekcji oraz poprawiono wyrównanie ich treści.',
+            'Ujednolicono wygląd pól wyboru w aplikacji i dopracowano wybór miesiąca i roku w filtrze Grafiku.',
+            'Usprawniono Grafik: szczegóły dnia i osi czasu, oznaczenia stanów służb, kolizje, wybór wielu wpisów oraz widok listy bez zakończonych służb.',
+            'Uproszczono dodawanie i edycję służb dzięki grupowaniu pól, czytelniejszej walidacji, ostrzeżeniom o kolizjach i szybkim przejściom do edycji konfliktujących służb.',
+            'Dopracowano widoki Projektu grafiku, Historii służb, Bazy pojazdów, Komunikatów i Ustawień; poprawiono między innymi nawigację po długich ustawieniach.',
+            'Ujednolicono wygląd okien modalnych oraz poprawiono szczegóły i karty pojazdów, w tym oznaczenie pojazdów zabytkowych.',
+            'Dodano powiadomienia o nowych uwagach do pojazdów oraz listę najnowszych wpisów w Bazie pojazdów.',
+            'Dodano przypomnienia o służbach w aplikacji i przez Web Push; domyślne wyprzedzenie wynosi 60 minut, a ustawienia można zmienić.',
+            'Przygotowano migrację bazy danych i instrukcję konfiguracji przypomnień oraz ich cyklicznej wysyłki.',
+            'Zapisuje się data ostatniego udanego logowania; raport synchronizacji pokazuje jej wynik, czas wykonania i wskazówki po błędach.',
+            'Poprawiono dostępność i wygodę obsługi: widoczny fokus, etykiety i komunikaty formularzy, nawigację klawiaturą oraz ograniczenie animacji.',
+        ],
+    ],
     [
         'version' => '1.4',
         'date' => '2026-12-08',

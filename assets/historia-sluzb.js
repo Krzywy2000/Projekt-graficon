@@ -118,19 +118,19 @@
                 name.className = 'history-service-name';
                 name.textContent = service.nazwa_sluzby || '-';
                 const times = document.createElement('div');
-                times.className = 'history-service-meta';
+                times.className = 'history-service-meta history-service-times';
                 times.textContent = `${formatTime(service.godzina_rozpoczecia)}–${formatTime(service.godzina_zakoczenia)} · ${duration(service)}`;
                 const location = document.createElement('div');
-                location.className = 'history-service-meta';
+                location.className = 'history-service-meta history-service-route';
                 location.textContent = `${service.miejsce_rozpoczecia || '-'} → ${service.miejsce_zakonczenia || '-'}`;
                 const company = document.createElement('div');
-                company.className = 'history-service-meta';
+                company.className = 'history-service-meta history-service-company';
                 company.textContent = service.firma || '-';
                 const actions = document.createElement('div');
                 actions.className = 'history-service-actions';
                 if (service.id) {
                     const edit = document.createElement('a');
-                    edit.className = 'btn btn-sm btn-outline-light';
+                    edit.className = 'btn btn-sm btn-outline-light history-edit-button';
                     edit.href = `edytuj-sluzbe.html?id=${encodeURIComponent(service.id)}&from=history`;
                     edit.textContent = 'Edytuj';
                     edit.setAttribute('aria-label', `Edytuj służbę ${service.nazwa_sluzby || ''} z dnia ${formatDate(service.Data)}`);

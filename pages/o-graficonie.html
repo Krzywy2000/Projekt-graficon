@@ -9,11 +9,12 @@
         <link rel="icon" href="../assets/favicon/favicon-32.png?v=2" type="image/png" sizes="32x32">
         <link rel="apple-touch-icon" href="../assets/favicon/apple-touch-icon.png?v=2">
         <link rel="manifest" href="../manifest.webmanifest">
-        <link rel="stylesheet" href="../assets/loading.css">
+        <link rel="stylesheet" href="../assets/loading.css?v=2">
         <script src="../assets/loading.js"></script>
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
         <meta name="theme-color" content="#111719">
         <link rel="stylesheet" href="../assets/theme.css">
+        <script src="../assets/custom-select.js" defer></script>
         <style>
             :root {
                 --promo-ink: #111719;
@@ -33,17 +34,17 @@
             }
 
             html[data-bs-theme="light"] {
-                --promo-ink: #F6F8F9;
+                --promo-ink: #FAFCF9;
                 --promo-surface: #FFFFFF;
-                --promo-surface-soft: #F1F4F5;
-                --promo-cyan: #5A666C;
-                --promo-line: rgba(38, 50, 56, 0.2);
+                --promo-surface-soft: #F4F8F1;
+                --promo-cyan: #347F8D;
+                --promo-line: rgba(38, 50, 56, 0.15);
                 --promo-text: #1B2529;
-                --promo-muted: #5A666C;
+                --promo-muted: #65726C;
                 --promo-nav-bg: rgba(255, 255, 255, 0.96);
                 --promo-nav-compact: rgba(255, 255, 255, 0.9);
-                --promo-hero-bg: radial-gradient(circle at 82% 30%, rgba(182, 242, 58, 0.16), transparent 24rem), linear-gradient(135deg, #F6F8F9 0%, #E9EEF0 58%, #F6F8F9 100%);
-                --promo-cta-bg: linear-gradient(110deg, #E9EEF0, #F6F8F9);
+                --promo-hero-bg: radial-gradient(circle at 82% 30%, rgba(182, 242, 58, 0.16), transparent 24rem), linear-gradient(135deg, #FAFCF9 0%, #F4F8F1 58%, #FAFCF9 100%);
+                --promo-cta-bg: linear-gradient(110deg, #F4F8F1, #FAFCF9);
                 --promo-calendar-bg: #FFFFFF;
                 --promo-note-bg: rgba(182, 242, 58, 0.16);
             }
@@ -450,7 +451,7 @@
                         <nav class="navbar navbar-expand-lg navbar-dark bg-dark" aria-label="Nawigacja przykładowego widoku aplikacji">
                             <div class="container-fluid">
                                 <a class="navbar-brand" href="#podglad-aplikacji" aria-label="Graficon — podgląd">
-                                    <img src="../assets/logo-nowe/logo-poziome.png" alt="Graficon">
+                                    <img src="../assets/logo-nowe/logo-poziome.png" alt="Graficon" width="152" height="44">
                                 </a>
                                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#previewNavigation" aria-controls="previewNavigation" aria-expanded="false" aria-label="Przełącz nawigację podglądu">
                                     <span class="navbar-toggler-icon"></span>
@@ -676,7 +677,7 @@
                         </div>
                         <footer class="bg-dark text-white py-3">
                             <div class="container">
-                                <p class="text-white-50 small text-center mb-0">© 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.4</p>
+                                <p class="text-white-50 small text-center mb-0">© 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.5</p>
                             </div>
                         </footer>
                         <div class="modal fade" id="preview-vehicle-modal" tabindex="-1" aria-labelledby="preview-vehicle-title" aria-hidden="true">
@@ -794,7 +795,7 @@
         <footer class="border-top border-secondary py-4">
             <div class="container d-flex flex-wrap justify-content-between gap-3 text-white-50 small">
                 <span>Graficon · Twój pomocnik w tworzeniu grafiku pracy.</span>
-                <span>Wersja 1.4</span>
+                <span>Wersja 1.5</span>
             </div>
         </footer>
         <script src="../assets/navigation.js"></script>

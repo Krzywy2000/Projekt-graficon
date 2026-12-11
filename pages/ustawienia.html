@@ -9,10 +9,11 @@
         <link rel="icon" href="../assets/favicon/favicon-32.png?v=2" type="image/png" sizes="32x32">
         <link rel="apple-touch-icon" href="../assets/favicon/apple-touch-icon.png?v=2">
         <link rel="manifest" href="../manifest.webmanifest">
-        <link rel="stylesheet" href="../assets/loading.css">
+        <link rel="stylesheet" href="../assets/loading.css?v=2">
         <script src="../assets/loading.js"></script>
         <meta name="theme-color" content="#111719">
         <link rel="stylesheet" href="../assets/theme.css">
+        <script src="../assets/custom-select.js" defer></script>
         <style>
             .employment-rate-custom {
                 max-width: 150px;
@@ -78,7 +79,7 @@
             </div>
         </nav>
         <main id="main-content" tabindex="-1" class="container flex-grow-1 py-5">
-            <section class="card bg-body border-secondary shadow-lg mx-auto" style="max-width: 720px;" aria-labelledby="settings-title">
+            <section class="card bg-body border-secondary shadow-lg mx-auto settings-page-card" style="max-width: 720px;" aria-labelledby="settings-title">
                 <div class="card-body p-4 p-md-5">
                     <header class="app-page-header">
                         <div>
@@ -87,10 +88,17 @@
                         </div>
                     </header>
                     <div id="settings-message" class="d-none" role="alert"></div>
-                    <form action="../api/ustawienia.php" method="post" data-confirm-unsaved data-submitting-label="Zapisywanie ustawień...">
-                        <div class="row g-3">
+                    <nav class="settings-section-nav" aria-label="Sekcje ustawień">
+                        <a class="btn btn-outline-light btn-sm" href="#settings-account-title">Dane konta</a>
+                        <a class="btn btn-outline-light btn-sm" href="#settings-privacy-title">Prywatność i pojazd</a>
+                        <a class="btn btn-outline-light btn-sm" href="#settings-employments-title">Firmy zatrudniające</a>
+                        <a class="btn btn-outline-light btn-sm" href="#settings-gait-title">Synchronizacja GAiT</a>
+                        <a class="btn btn-outline-light btn-sm" href="#interface-preferences-title">Preferencje aplikacji</a>
+                    </nav>
+                    <form class="settings-form" action="../api/ustawienia.php" method="post" data-confirm-unsaved data-submitting-label="Zapisywanie ustawień...">
+                        <div class="row g-3 settings-form-grid">
                             <div class="col-12 settings-section-heading">
-                                <h2 class="h5 mb-0">Dane konta</h2>
+                                <h2 id="settings-account-title" class="h5 mb-0" tabindex="-1">Dane konta</h2>
                             </div>
                             <div class="col-12 col-md-6">
                                 <label for="first-name" class="form-label">Imię</label>
@@ -115,7 +123,7 @@
                                 <div id="new-password-help" class="form-text">Pozostaw puste, jeśli nie chcesz zmieniać hasła.</div>
                             </div>
                             <div class="col-12 settings-section-heading">
-                                <h2 class="h5 mb-0">Prywatność i pojazd</h2>
+                                <h2 id="settings-privacy-title" class="h5 mb-0" tabindex="-1">Prywatność i pojazd</h2>
                             </div>
                             <div class="col-12">
                                 <div class="form-check form-switch">
@@ -132,17 +140,17 @@
                                 <div class="form-text">Pojazd zostanie oznaczony w jego szczegółach jako przypisany do Ciebie.</div>
                             </div>
                             <div class="col-12 settings-section-heading">
-                                <h2 class="h5 mb-0">Firmy zatrudniające</h2>
+                                <h2 id="settings-employments-title" class="h5 mb-0" tabindex="-1">Firmy zatrudniające</h2>
                                 <div class="form-text mb-3">Dodaj wszystkie firmy, w których pracujesz. Podaj, w jakim mieście jest firma, rodzaj umowy oraz stawkę. Stawka jest godzinowa, a dla Wróbla — za jeden wóz.</div>
                             </div>
-                            <div class="col-12">
-                                <div id="employments-list" class="d-flex flex-column gap-3 mb-3"></div>
+                            <div class="col-12 settings-employments">
+                                <div id="employments-list" class="d-flex flex-column mb-3"></div>
                                 <button type="button" id="add-employment" class="btn btn-success btn-sm">
                                     ➕ Dodaj firmę
                                 </button>
                             </div>
                             <div class="col-12 settings-section-heading">
-                                <h2 class="h5 mb-0">Synchronizacja z GAiT</h2>
+                                <h2 id="settings-gait-title" class="h5 mb-0" tabindex="-1">Synchronizacja z GAiT</h2>
                             </div>
                             <div class="col-12">
                                 <div class="form-check form-switch">
@@ -166,10 +174,10 @@
                     </form>
                     <section class="mt-5" aria-labelledby="interface-preferences-title">
                         <div class="settings-section-heading mb-3">
-                            <h2 id="interface-preferences-title" class="h5 mb-0">Preferencje aplikacji</h2>
+                            <h2 id="interface-preferences-title" class="h5 mb-0" tabindex="-1">Preferencje aplikacji</h2>
                             <p class="form-text mb-0">Te opcje są zapisywane w tej przeglądarce i nie zmieniają danych konta.</p>
                         </div>
-                        <div class="row g-3">
+                        <div class="row g-3 settings-preferences-grid">
                             <div class="col-12">
                                 <label for="interface-density" class="form-label">Gęstość widoku</label>
                                 <select id="interface-density" class="form-select">
@@ -197,10 +205,40 @@
                             </div>
                         </div>
                     </section>
+                    <section class="mt-5" aria-labelledby="service-reminders-title">
+                        <div class="settings-section-heading mb-3">
+                            <h2 id="service-reminders-title" class="h5 mb-0">Przypomnienia o służbach</h2>
+                            <p class="form-text mb-0">Przypomnienia lokalne działają, gdy Graficon jest otwarty. Web Push może dotrzeć także po zamknięciu aplikacji.</p>
+                        </div>
+                        <div class="row g-3 settings-preferences-grid">
+                            <div class="col-12">
+                                <label for="service-reminders-lead" class="form-label">Wyprzedzenie przypomnienia</label>
+                                <select id="service-reminders-lead" class="form-select">
+                                    <option value="15">15 minut</option>
+                                    <option value="30">30 minut</option>
+                                    <option value="60">60 minut (domyślnie)</option>
+                                    <option value="120">2 godziny</option>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="service-reminders-enabled">
+                                    <label class="form-check-label" for="service-reminders-enabled">Pokazuj przypomnienie w otwartej aplikacji</label>
+                                </div>
+                            </div>
+                            <div class="col-12 d-flex flex-wrap gap-2">
+                                <button type="button" class="btn btn-primary" id="service-reminders-push-enable">Włącz Web Push na tym urządzeniu</button>
+                                <button type="button" class="btn btn-outline-secondary" id="service-reminders-push-disable" hidden>Wyłącz Web Push na tym urządzeniu</button>
+                            </div>
+                            <div class="col-12">
+                                <p id="service-reminders-status" class="form-text mb-0" role="status" aria-live="polite"></p>
+                            </div>
+                        </div>
+                    </section>
                 </div>
             </section>
         </main>
-        <footer class="bg-dark text-white py-3">        <div class="container"><p class="text-white-50 small text-center mb-0">&copy; 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.4</p></div></footer>
+        <footer class="bg-dark text-white py-3">        <div class="container"><p class="text-white-50 small text-center mb-0">&copy; 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.5</p></div></footer>
         <script>
             const form = document.querySelector('form');
             const message = document.getElementById('settings-message');
@@ -250,7 +288,7 @@
             const addEmploymentRow = (employment = {}) => {
                 const rowIndex = employmentRowCounter++;
                 const row = document.createElement('div');
-                row.className = 'card card-body mb-3 bg-body-secondary border-secondary';
+                row.className = 'settings-employment-row';
                 const isWrobel = (company) => company.trim().toLocaleLowerCase('pl-PL') === 'wróbel';
                 const wrobelEmployment = isWrobel(String(employment.company ?? ''));
                 const rateValue = employment.employment_rate ?? null;
@@ -271,6 +309,11 @@
                         <div class="col-12 col-lg-4">
                             <label class="form-label mb-2" for="employment-company-${rowIndex}"><strong>Firma</strong></label>
                             <input type="text" class="form-control" id="employment-company-${rowIndex}" name="employment_company[${rowIndex}]" value="${employment.company ?? ''}" placeholder="np. Wróbel, MPK Poznań" required>
+                        </div>
+                        <div class="col-12 col-md-6 col-lg-3">
+                            <label class="form-label mb-2" for="employment-number-${rowIndex}"><strong>Numer służbowy</strong></label>
+                            <input type="text" class="form-control" id="employment-number-${rowIndex}" name="employment_employee_number[${rowIndex}]" maxlength="50" autocomplete="off" placeholder="Opcjonalnie">
+                            <div class="form-text">Numer przypisany przez tę firmę.</div>
                         </div>
                         <div class="col-12 col-md-6 col-lg-3">
                             <label class="form-label mb-2" for="employment-city-${rowIndex}"><strong>Miasto</strong></label>
@@ -315,6 +358,7 @@
                         </div>
                     </div>
                 `;
+                row.querySelector(`#employment-number-${rowIndex}`).value = String(employment.employee_number ?? '');
                 row.querySelector('.remove-employment').addEventListener('click', () => row.remove());
                 row.querySelector(`#employment-company-${rowIndex}`).addEventListener('input', (event) => {
                     row.querySelector('.employment-pay-rate-label').textContent = isWrobel(event.target.value)
@@ -384,6 +428,8 @@
                 message.textContent = 'Nie udało się zapisać ustawień.';
             }
         </script>
+        <script src="../assets/csrf.js"></script>
+        <script src="../assets/service-reminders-settings.js"></script>
         <script src="../assets/navigation.js"></script>
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
     </body>
