@@ -5,12 +5,57 @@
     const searchInput = document.getElementById('history-search');
     const sortSelect = document.getElementById('history-sort');
     const resultsCount = document.getElementById('history-results-count');
+    const message = document.getElementById('history-message');
     const pageInfo = document.getElementById('history-page-info');
     const previousButton = document.getElementById('history-prev');
     const nextButton = document.getElementById('history-next');
     const pageSize = 15;
     let services = [];
     let page = 1;
+
+    const showMessage = (type, text) => {
+        message.className = `alert alert-${type}`;
+        message.textContent = text;
+    };
+
+    const deleteService = async (service, button) => {
+        button.disabled = true;
+        try {
+            const confirmed = await window.graficonConfirm({
+                title: 'Usuwanie służby',
+                message: 'Usunąć tę służbę? Zniknie także ze statystyk. Tej czynności nie można cofnąć.',
+                confirmText: 'Usuń służbę',
+                confirmClass: 'btn-danger',
+            });
+            if (!confirmed) return;
+
+            const data = new URLSearchParams({
+                id: service.id,
+                csrf_token: await window.graficonGetCsrfToken(),
+            });
+            const response = await fetch('../api/usun-sluzbe.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: data,
+            });
+            if (response.status === 401) {
+                window.location.href = 'logowanie.html';
+                return;
+            }
+            if (!response.ok) throw new Error('Nie udało się usunąć służby.');
+            const result = await response.json();
+            if (result.deleted !== 1) throw new Error('Nie potwierdzono usunięcia służby.');
+
+            services = services.filter((item) => String(item.id) !== String(service.id));
+            render();
+            showMessage('success', 'Służba została usunięta.');
+        } catch (error) {
+            console.error('Nie udało się usunąć służby.', error);
+            showMessage('danger', 'Nie udało się usunąć służby. Spróbuj ponownie.');
+        } finally {
+            button.disabled = false;
+        }
+    };
 
     const formatTime = (value) => value ? String(value).slice(0, 5) : '-';
     const formatDate = (value) => {
@@ -61,7 +106,7 @@
         page = Math.min(page, totalPages);
         body.replaceChildren();
         if (filtered.length === 0) {
-            body.innerHTML = '<div class="text-body-secondary py-4">Brak zakończonych służb pasujących do kryteriów.</div>';
+            window.graficonDataState.showPanelEmpty(body, 'Brak zakończonych służb pasujących do kryteriów.');
         } else {
             filtered.slice((page - 1) * pageSize, page * pageSize).forEach((service) => {
                 const card = document.createElement('article');
@@ -73,22 +118,29 @@
                 name.className = 'history-service-name';
                 name.textContent = service.nazwa_sluzby || '-';
                 const times = document.createElement('div');
-                times.className = 'history-service-meta';
+                times.className = 'history-service-meta history-service-times';
                 times.textContent = `${formatTime(service.godzina_rozpoczecia)}–${formatTime(service.godzina_zakoczenia)} · ${duration(service)}`;
                 const location = document.createElement('div');
-                location.className = 'history-service-meta';
+                location.className = 'history-service-meta history-service-route';
                 location.textContent = `${service.miejsce_rozpoczecia || '-'} → ${service.miejsce_zakonczenia || '-'}`;
                 const company = document.createElement('div');
-                company.className = 'history-service-meta';
+                company.className = 'history-service-meta history-service-company';
                 company.textContent = service.firma || '-';
                 const actions = document.createElement('div');
                 actions.className = 'history-service-actions';
                 if (service.id) {
                     const edit = document.createElement('a');
-                    edit.className = 'btn btn-sm btn-outline-light';
-                    edit.href = `edytuj-sluzbe.html?id=${encodeURIComponent(service.id)}`;
+                    edit.className = 'btn btn-sm btn-outline-light history-edit-button';
+                    edit.href = `edytuj-sluzbe.html?id=${encodeURIComponent(service.id)}&from=history`;
                     edit.textContent = 'Edytuj';
-                    actions.appendChild(edit);
+                    edit.setAttribute('aria-label', `Edytuj służbę ${service.nazwa_sluzby || ''} z dnia ${formatDate(service.Data)}`);
+                    const remove = document.createElement('button');
+                    remove.type = 'button';
+                    remove.className = 'btn btn-sm btn-outline-danger';
+                    remove.textContent = 'Usuń';
+                    remove.setAttribute('aria-label', `Usuń służbę ${service.nazwa_sluzby || ''} z dnia ${formatDate(service.Data)}`);
+                    remove.addEventListener('click', () => deleteService(service, remove));
+                    actions.append(edit, remove);
                 }
                 card.append(date, name, times, location, company, actions);
                 body.appendChild(card);
@@ -100,6 +152,9 @@
     };
 
     const load = () => {
+        previousButton.disabled = true;
+        nextButton.disabled = true;
+        pageInfo.textContent = '';
         window.graficonDataState.showPanelLoading(body, 'Ładowanie zakończonych służb...');
         fetch(`../api/przeszle-sluzby.php?timestamp=${Date.now()}`)
             .then((response) => {
@@ -116,12 +171,25 @@
                 render();
             })
             .catch(() => {
+                previousButton.disabled = true;
+                nextButton.disabled = true;
                 window.graficonDataState.showPanelError(body, 'Nie udało się pobrać historii służb.', load);
             });
     };
 
     const now = new Date();
-    monthInput.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    const params = new URLSearchParams(window.location.search);
+    const requestedMonth = params.get('month') || '';
+    monthInput.value = /^\d{4}-(0[1-9]|1[0-2])$/.test(requestedMonth)
+        ? requestedMonth
+        : `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    if (params.get('result') === 'updated') {
+        const editedId = params.get('edited_id') || '';
+        if (/^\d+$/.test(editedId)) {
+            window.graficonDrafts.clear(`graficon-service-draft:${editedId}`);
+        }
+        showMessage('success', 'Zmiany zapisano. Jeśli służba nie jest już zakończona, znajdziesz ją w grafiku.');
+    }
     [monthInput, allInput, searchInput, sortSelect].forEach((control) => {
         control.addEventListener(control === searchInput ? 'input' : 'change', () => {
             page = 1;

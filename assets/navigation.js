@@ -1,4 +1,10 @@
 (() => {
+    if (document.body.classList.contains('app-shell')) {
+        const remindersScript = document.createElement('script');
+        remindersScript.src = new URL('service-reminders.js', document.currentScript.src).href;
+        document.head.appendChild(remindersScript);
+    }
+
     if (!document.querySelector('link[data-graficon-font-awesome]')) {
         const fontAwesome = document.createElement('link');
         fontAwesome.rel = 'stylesheet';
@@ -9,12 +15,13 @@
         document.head.appendChild(fontAwesome);
     }
 
+    let interfacePreferences = {};
     try {
         const savedPreferences = JSON.parse(localStorage.getItem('graficon-preferences') || '{}');
-        const preferences = savedPreferences && typeof savedPreferences === 'object' && !Array.isArray(savedPreferences)
+        interfacePreferences = savedPreferences && typeof savedPreferences === 'object' && !Array.isArray(savedPreferences)
             ? savedPreferences
             : {};
-        if (preferences.density === 'compact') {
+        if (interfacePreferences.density === 'compact') {
             document.documentElement.dataset.interfaceDensity = 'compact';
         }
     } catch (error) {
@@ -30,8 +37,11 @@
             bottomNav.className = 'mobile-bottom-nav';
             bottomNav.setAttribute('aria-label', 'Mobilna nawigacja');
             const path = window.location.pathname;
+            const currentPath = path.endsWith('/') ? `${path}index.html` : path;
+            const normalizePath = (href) => new URL(href, appRoot).pathname.replace(/\/+$/, '') || '/';
             const brandLink = document.querySelector('body.app-shell > .navbar .navbar-brand');
             const appRoot = brandLink ? new URL('.', brandLink.href) : new URL('./', document.baseURI);
+            const normalizedCurrentPath = normalizePath(currentPath);
             const bottomItems = [
                 { label: 'Główna', icon: 'fa-house', href: new URL('index.html', appRoot).pathname },
                 { label: 'Grafik', icon: 'fa-calendar-days', href: new URL('pages/grafik.html', appRoot).pathname },
@@ -39,35 +49,37 @@
                 { label: 'Statystyki', icon: 'fa-chart-simple', href: new URL('pages/statystyki.html', appRoot).pathname },
                 { label: 'Więcej', icon: 'fa-bars', href: '#' },
             ];
+            let moreButton;
             bottomItems.forEach((item) => {
                 const link = document.createElement(item.label === 'Więcej' ? 'button' : 'a');
                 if (item.label === 'Więcej') {
                     link.type = 'button';
                     link.setAttribute('aria-expanded', 'false');
+                    link.setAttribute('aria-controls', 'mobile-more-sheet');
+                    link.setAttribute('aria-haspopup', 'dialog');
+                    moreButton = link;
                     link.addEventListener('click', () => {
                         const sheet = document.getElementById('mobile-more-sheet');
-                        const backdrop = document.getElementById('mobile-more-backdrop');
                         const isOpen = sheet?.classList.contains('mobile-more-sheet-open');
-                        sheet?.classList.toggle('mobile-more-sheet-open', !isOpen);
-                        backdrop?.classList.toggle('mobile-more-backdrop-open', !isOpen);
-                        link.setAttribute('aria-expanded', String(!isOpen));
-                        if (!isOpen) sheet?.querySelector('a, button')?.focus();
+                        setMobileMoreSheetOpen(!isOpen);
                     });
                 } else {
                     link.href = item.href;
                 }
                 link.className = 'mobile-bottom-nav-item';
-                if (item.label !== 'Więcej' && path.endsWith(item.href.replace(/^\//, '').split('/').pop())) {
+                if (item.label === 'Dodaj') {
+                    link.classList.add('mobile-bottom-nav-item-primary');
+                }
+                if (item.label !== 'Więcej' && normalizedCurrentPath === normalizePath(item.href)) {
                     link.classList.add('active');
-                } else if (item.label === 'Główna' && path.endsWith('/index.html')) {
-                    link.classList.add('active');
+                    link.setAttribute('aria-current', 'page');
                 }
                 link.innerHTML = `<i class="fa-solid ${item.icon}" aria-hidden="true"></i><span>${item.label}</span>`;
                 bottomNav.appendChild(link);
             });
             const meta = document.createElement('div');
             meta.className = 'mobile-bottom-nav-meta';
-            meta.textContent = '© 2026 Graficon · Wersja 1.3';
+            meta.textContent = '© 2026 Graficon · Wersja 1.5';
             bottomNav.appendChild(meta);
 
             const backdrop = document.createElement('button');
@@ -75,16 +87,11 @@
             backdrop.id = 'mobile-more-backdrop';
             backdrop.className = 'mobile-more-backdrop';
             backdrop.setAttribute('aria-label', 'Zamknij menu');
-            backdrop.addEventListener('click', () => {
-                sheet.classList.remove('mobile-more-sheet-open');
-                backdrop.classList.remove('mobile-more-backdrop-open');
-                bottomNav.querySelector('[aria-expanded="true"]')?.setAttribute('aria-expanded', 'false');
-            });
+            backdrop.addEventListener('click', () => setMobileMoreSheetOpen(false));
 
             const sheet = document.createElement('section');
             sheet.id = 'mobile-more-sheet';
             sheet.className = 'mobile-more-sheet';
-            sheet.setAttribute('aria-label', 'Więcej opcji');
             sheet.setAttribute('aria-modal', 'true');
             sheet.setAttribute('role', 'dialog');
 
@@ -93,18 +100,15 @@
             const sheetHeader = document.createElement('div');
             sheetHeader.className = 'mobile-more-sheet-header';
             const sheetTitle = document.createElement('strong');
+            sheetTitle.id = 'mobile-more-sheet-title';
             sheetTitle.textContent = 'Więcej';
+            sheet.setAttribute('aria-labelledby', sheetTitle.id);
             const close = document.createElement('button');
             close.type = 'button';
             close.className = 'mobile-more-sheet-close';
             close.setAttribute('aria-label', 'Zamknij menu');
             close.innerHTML = '<i class="fa-solid fa-xmark" aria-hidden="true"></i>';
-            close.addEventListener('click', () => {
-                sheet.classList.remove('mobile-more-sheet-open');
-                backdrop.classList.remove('mobile-more-backdrop-open');
-                bottomNav.querySelector('[aria-expanded="true"]')?.setAttribute('aria-expanded', 'false');
-                bottomNav.querySelector('.mobile-bottom-nav-item:last-of-type')?.focus();
-            });
+            close.addEventListener('click', () => setMobileMoreSheetOpen(false));
             sheetHeader.append(sheetTitle, close);
             sheet.append(handle, sheetHeader);
 
@@ -132,6 +136,7 @@
                     ],
                 },
             ];
+            let hasActiveMoreLink = false;
             sheetSections.forEach((section) => {
                 const sectionElement = document.createElement('div');
                 sectionElement.className = 'mobile-more-section';
@@ -143,20 +148,117 @@
                     const link = document.createElement('a');
                     link.className = 'mobile-more-link';
                     link.href = href;
+                    if (normalizedCurrentPath === normalizePath(href)) {
+                        link.classList.add('active');
+                        link.setAttribute('aria-current', 'page');
+                        hasActiveMoreLink = true;
+                    }
                     link.innerHTML = `<i class="fa-solid ${icon}" aria-hidden="true"></i><span>${label}</span><i class="fa-solid fa-chevron-right mobile-more-arrow" aria-hidden="true"></i>`;
                     sectionElement.appendChild(link);
                 });
                 sheet.appendChild(sectionElement);
             });
+            if (hasActiveMoreLink) {
+                moreButton.classList.add('active');
+                moreButton.setAttribute('aria-current', 'true');
+            }
 
             document.body.appendChild(bottomNav);
             document.body.append(backdrop, sheet);
 
+            const getFocusableSheetElements = () => Array.from(sheet.querySelectorAll(
+                'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+            )).filter((element) => element.getClientRects().length > 0 && getComputedStyle(element).visibility !== 'hidden');
+
+            let activeSheetPointerId = null;
+            let sheetDragStartY = 0;
+            let sheetDragDistance = 0;
+            const resetSheetDrag = () => {
+                activeSheetPointerId = null;
+                sheetDragStartY = 0;
+                sheetDragDistance = 0;
+                sheet.classList.remove('mobile-more-sheet-dragging');
+                sheet.style.removeProperty('transform');
+            };
+            const setMobileMoreSheetOpen = (isOpen) => {
+                if (!isOpen) resetSheetDrag();
+                sheet.classList.toggle('mobile-more-sheet-open', isOpen);
+                backdrop.classList.toggle('mobile-more-backdrop-open', isOpen);
+                moreButton.setAttribute('aria-expanded', String(isOpen));
+                if (isOpen) {
+                    requestAnimationFrame(() => {
+                        if (sheet.classList.contains('mobile-more-sheet-open')) {
+                            getFocusableSheetElements()[0]?.focus();
+                        }
+                    });
+                } else {
+                    moreButton.focus();
+                }
+            };
+
+            handle.addEventListener('pointerdown', (event) => {
+                if (
+                    !sheet.classList.contains('mobile-more-sheet-open')
+                    || !event.isPrimary
+                    || (event.pointerType === 'mouse' && event.button !== 0)
+                ) {
+                    return;
+                }
+
+                activeSheetPointerId = event.pointerId;
+                sheetDragStartY = event.clientY;
+                sheetDragDistance = 0;
+                sheet.classList.add('mobile-more-sheet-dragging');
+                handle.setPointerCapture(event.pointerId);
+                event.preventDefault();
+            });
+            handle.addEventListener('pointermove', (event) => {
+                if (event.pointerId !== activeSheetPointerId) return;
+
+                sheetDragDistance = Math.max(0, event.clientY - sheetDragStartY);
+                sheet.style.transform = `translateY(${sheetDragDistance}px)`;
+            });
+            handle.addEventListener('pointerup', (event) => {
+                if (event.pointerId !== activeSheetPointerId) return;
+                if (sheetDragDistance >= 64) {
+                    setMobileMoreSheetOpen(false);
+                } else {
+                    resetSheetDrag();
+                }
+            });
+            handle.addEventListener('pointercancel', resetSheetDrag);
+            window.addEventListener('scroll', () => {
+                if (sheet.classList.contains('mobile-more-sheet-open')) {
+                    setMobileMoreSheetOpen(false);
+                }
+            }, { passive: true });
+
             document.addEventListener('keydown', (event) => {
-                if (event.key === 'Escape' && sheet.classList.contains('mobile-more-sheet-open')) {
-                    sheet.classList.remove('mobile-more-sheet-open');
-                    backdrop.classList.remove('mobile-more-backdrop-open');
-                    bottomNav.querySelector('[aria-expanded="true"]')?.setAttribute('aria-expanded', 'false');
+                if (!sheet.classList.contains('mobile-more-sheet-open')) {
+                    return;
+                }
+                if (event.key === 'Escape') {
+                    event.preventDefault();
+                    setMobileMoreSheetOpen(false);
+                    return;
+                }
+                if (event.key !== 'Tab') {
+                    return;
+                }
+
+                const focusableElements = getFocusableSheetElements();
+                const firstElement = focusableElements[0];
+                const lastElement = focusableElements[focusableElements.length - 1];
+                if (!firstElement || !lastElement) {
+                    return;
+                }
+                const focusIsOutsideSheet = !sheet.contains(document.activeElement);
+                if (event.shiftKey && (document.activeElement === firstElement || focusIsOutsideSheet)) {
+                    event.preventDefault();
+                    lastElement.focus();
+                } else if (!event.shiftKey && (document.activeElement === lastElement || focusIsOutsideSheet)) {
+                    event.preventDefault();
+                    firstElement.focus();
                 }
             });
         }
@@ -178,11 +280,11 @@
             const sections = [
                 {
                     title: 'Główne',
-                    labels: ['strona główna', 'grafik', 'statystyki'],
+                    labels: ['strona główna', 'grafik', 'dodaj służbę', 'statystyki'],
                 },
                 {
                     title: 'Narzędzia',
-                    labels: ['baza pojazdów', 'projekt grafiku', 'dodaj służbę'],
+                    labels: ['baza pojazdów', 'projekt grafiku'],
                 },
                 {
                     title: 'Informacje',
@@ -258,13 +360,140 @@
             const label = link.textContent.trim().toLocaleLowerCase('pl-PL');
             const icon = iconPaths[label];
             if (!icon) return;
+            link.title = link.textContent.trim();
+            link.setAttribute('aria-label', link.textContent.trim());
+            if (label === 'dodaj służbę') {
+                link.closest('.nav-item')?.classList.add('nav-item-primary');
+            }
             const iconWrap = document.createElement('span');
             iconWrap.className = 'nav-menu-icon';
             iconWrap.setAttribute('aria-hidden', 'true');
             iconWrap.innerHTML = `<i class="fa-solid ${icon}" aria-hidden="true"></i>`;
             link.insertBefore(iconWrap, link.firstChild);
         });
+
+        const desktopNavbar = document.querySelector('body.app-shell > .navbar.navbar-expand-lg.navbar-dark.bg-dark');
+        const desktopBrand = desktopNavbar?.querySelector('.navbar-brand');
+        const desktopCollapse = desktopNavbar?.querySelector('.navbar-collapse');
+        if (desktopNavbar && desktopBrand && desktopCollapse && !desktopNavbar.querySelector('.nav-sidebar-toggle')) {
+            desktopBrand.setAttribute('aria-label', desktopBrand.getAttribute('aria-label') || 'Graficon - strona główna');
+            const sidebarToggle = document.createElement('button');
+            sidebarToggle.type = 'button';
+            sidebarToggle.className = 'nav-sidebar-toggle';
+            sidebarToggle.setAttribute('aria-controls', desktopCollapse.id);
+            sidebarToggle.innerHTML = '<i class="fa-solid fa-angles-left" aria-hidden="true"></i>';
+
+            const setSidebarCollapsed = (isCollapsed, persist = false) => {
+                document.body.classList.toggle('navigation-sidebar-collapsed', isCollapsed);
+                sidebarToggle.setAttribute('aria-pressed', String(isCollapsed));
+                sidebarToggle.setAttribute('aria-label', isCollapsed ? 'Rozwiń menu boczne' : 'Zwiń menu boczne');
+                sidebarToggle.title = isCollapsed ? 'Rozwiń menu boczne' : 'Zwiń menu boczne';
+                sidebarToggle.querySelector('i').className = `fa-solid ${isCollapsed ? 'fa-angles-right' : 'fa-angles-left'}`;
+                if (persist) {
+                    interfacePreferences = { ...interfacePreferences, navigationCollapsed: isCollapsed };
+                    try {
+                        localStorage.setItem('graficon-preferences', JSON.stringify(interfacePreferences));
+                    } catch (error) {
+                        console.error('Nie udało się zapisać ustawienia menu bocznego.', error);
+                    }
+                }
+            };
+
+            desktopCollapse.after(sidebarToggle);
+            setSidebarCollapsed(interfacePreferences.navigationCollapsed === true);
+            sidebarToggle.addEventListener('click', () => {
+                setSidebarCollapsed(!document.body.classList.contains('navigation-sidebar-collapsed'), true);
+            });
+        }
     }
+
+    const headingIconRules = [
+        { pattern: /^(?:baza pojazdów|mój pojazd|szczegóły pojazdu|prowadzone wozy)/, icon: 'fa-bus' },
+        { pattern: /^dodaj służbę/, icon: 'fa-calendar-plus' },
+        { pattern: /^edytuj służbę/, icon: 'fa-pen-to-square' },
+        { pattern: /^(?:szczegóły służby|służba serwisowa|najbliższa służba|najbliższe służby|ostatnie wykonywane służby)/, icon: 'fa-calendar-check' },
+        { pattern: /^historia służb/, icon: 'fa-clock-rotate-left' },
+        { pattern: /^projekt grafiku/, icon: 'fa-calendar-check' },
+        { pattern: /^(?:grafik|najbliższe dni|dni pracujące|dni wolne|najbliższy dzień wolny)/, icon: 'fa-calendar-days' },
+        { pattern: /^(?:statystyki|porównanie miesięcy)/, icon: 'fa-chart-simple' },
+        { pattern: /^przewidywane kwoty/, icon: 'fa-coins' },
+        { pattern: /^(?:godziny według firm|firmy zatrudniające)/, icon: 'fa-building' },
+        { pattern: /^(?:godziny|czas pracy)/, icon: 'fa-clock' },
+        { pattern: /^(?:komunikaty|ogłoszenia)/, icon: 'fa-bullhorn' },
+        { pattern: /^(?:powiadomienia|przypomnienia)/, icon: 'fa-bell' },
+        { pattern: /^(?:synchronizacja|ostatnia synchronizacja)/, icon: 'fa-rotate' },
+        { pattern: /^(?:uwagi|najnowsze wpisy)/, icon: 'fa-note-sticky' },
+        { pattern: /^(?:ustawienia|preferencje aplikacji)/, icon: 'fa-gear' },
+        { pattern: /^dane konta|^załóż konto/, icon: 'fa-user' },
+        { pattern: /^prywatność/, icon: 'fa-shield-halved' },
+        { pattern: /^(?:zaloguj się|przejdź do aplikacji)/, icon: 'fa-right-to-bracket' },
+        { pattern: /^(?:nie pamiętasz hasła|ustaw nowe hasło)/, icon: 'fa-key' },
+        { pattern: /^import/, icon: 'fa-file-import' },
+        { pattern: /^wsparcie dla różnych miast/, icon: 'fa-city' },
+        { pattern: /^co nowego/, icon: 'fa-sparkles' },
+    ];
+    const actionIconRules = [
+        { pattern: /^\+?\s*dodaj służbę/, icon: 'fa-calendar-plus' },
+        { pattern: /^zapisz\b/, icon: 'fa-floppy-disk' },
+        { pattern: /^importuj\b/, icon: 'fa-file-import' },
+        { pattern: /^pobierz\b/, icon: 'fa-download' },
+        { pattern: /^generuj pdf\b/, icon: 'fa-file-pdf' },
+        { pattern: /^usuń\b/, icon: 'fa-trash-can' },
+        { pattern: /^wyczyść\b/, icon: 'fa-broom' },
+        { pattern: /^poprzednia\b/, icon: 'fa-chevron-left' },
+        { pattern: /^następna\b/, icon: 'fa-chevron-right' },
+        { pattern: /^dziś\b/, icon: 'fa-calendar-day' },
+        { pattern: /^zaloguj się\b/, icon: 'fa-right-to-bracket' },
+        { pattern: /^załóż konto\b/, icon: 'fa-user-plus' },
+        { pattern: /^zmień hasło\b/, icon: 'fa-key' },
+        { pattern: /^wyślij link resetujący\b/, icon: 'fa-paper-plane' },
+        { pattern: /^włącz web push\b/, icon: 'fa-bell' },
+        { pattern: /^wyłącz web push\b/, icon: 'fa-bell-slash' },
+        { pattern: /^(?:anuluj|zamknij)\b/, icon: 'fa-xmark' },
+        { pattern: /^wróć do grafiku\b/, icon: 'fa-arrow-left' },
+        { pattern: /^przywróć szkic\b/, icon: 'fa-rotate-left' },
+        { pattern: /^przygotuj podgląd\b/, icon: 'fa-eye' },
+        { pattern: /^dodaj (?:firmę|uwagę)\b/, icon: 'fa-plus' },
+        { pattern: /^szczegóły\b/, icon: 'fa-circle-info' },
+    ];
+    const addUiIcon = (element, iconName, iconClass) => {
+        if (element.querySelector('i, svg')) return;
+        const icon = document.createElement('i');
+        icon.className = `fa-solid ${iconName} graficon-ui-icon ${iconClass}`;
+        icon.setAttribute('aria-hidden', 'true');
+        element.insertBefore(icon, element.firstChild);
+    };
+    const iconTargetSelector = 'h1, h2, h3, a.btn, button.btn';
+    const decorateIconTarget = (element) => {
+        const isHeading = element.matches('h1, h2, h3');
+        const label = element.textContent.replace(/\s+/g, ' ').trim().toLocaleLowerCase('pl-PL');
+        const rules = isHeading ? headingIconRules : actionIconRules;
+        const rule = rules.find(({ pattern }) => pattern.test(label));
+        if (rule) {
+            addUiIcon(element, rule.icon, isHeading ? 'graficon-heading-icon' : 'graficon-action-icon');
+        }
+    };
+    const decorateIconsIn = (root) => {
+        if (root.nodeType === Node.ELEMENT_NODE && root.matches(iconTargetSelector)) {
+            decorateIconTarget(root);
+        }
+        root.querySelectorAll?.(iconTargetSelector).forEach(decorateIconTarget);
+    };
+    decorateIconsIn(document.body);
+
+    const iconObserver = new MutationObserver((mutations) => {
+        mutations.forEach((mutation) => {
+            const target = mutation.target.nodeType === Node.ELEMENT_NODE
+                ? mutation.target
+                : mutation.target.parentElement;
+            if (target?.matches(iconTargetSelector)) decorateIconTarget(target);
+            mutation.addedNodes.forEach((node) => {
+                if (node.nodeType === Node.ELEMENT_NODE) decorateIconsIn(node);
+            });
+        });
+    });
+    iconObserver.observe(document.body, { childList: true, subtree: true });
+
     if (navigationBars.length > 0) {
         let isCompact = false;
         let isQueued = false;
@@ -608,6 +837,37 @@
             form.addEventListener('submit', () => fields.forEach(saveField), true);
         },
     };
+
+    document.addEventListener('invalid', (event) => {
+        const form = event.target instanceof Element
+            ? event.target.closest('form[data-inline-validation]')
+            : null;
+        if (form) form.classList.add('was-validated');
+    }, true);
+
+    document.addEventListener('focusin', (event) => {
+        const field = event.target;
+        if (!(field instanceof HTMLElement)
+            || !field.matches('.service-form-section input, .service-form-section select, .service-form-section textarea')
+            || !window.matchMedia('(max-width: 767.98px)').matches) {
+            return;
+        }
+
+        const form = field.closest('form');
+        const actions = form?.querySelector('.service-form-actions');
+        if (!actions) return;
+
+        window.requestAnimationFrame(() => {
+            if (!field.isConnected || document.activeElement !== field) return;
+            const fieldBounds = field.getBoundingClientRect();
+            const actionsTop = actions.getBoundingClientRect().top;
+            const navigationTop = document.querySelector('.mobile-bottom-nav')?.getBoundingClientRect().top
+                ?? window.innerHeight;
+            if (fieldBounds.bottom > Math.min(actionsTop, navigationTop) || fieldBounds.top < 0) {
+                field.scrollIntoView({ block: 'center', inline: 'nearest' });
+            }
+        });
+    }, true);
 
     document.addEventListener('submit', (event) => {
         const form = event.target;

@@ -9,33 +9,244 @@
         <link rel="icon" href="../assets/favicon/favicon-32.png?v=2" type="image/png" sizes="32x32">
         <link rel="apple-touch-icon" href="../assets/favicon/apple-touch-icon.png?v=2">
         <link rel="manifest" href="../manifest.webmanifest">
-        <link rel="stylesheet" href="../assets/loading.css">
+        <link rel="stylesheet" href="../assets/loading.css?v=2">
         <script src="../assets/loading.js"></script>
         <meta name="theme-color" content="#111719">
         <link rel="stylesheet" href="../assets/theme.css">
+        <script src="../assets/custom-select.js" defer></script>
         <style>
+            @media (min-width: 1600px) {
+                main.project-page {
+                    display: grid;
+                    grid-template-columns: minmax(0, 1.55fr) minmax(30rem, 1fr);
+                    align-items: start;
+                    gap: 1rem;
+                }
+
+                main.project-page > #project-message {
+                    grid-column: 1 / -1;
+                }
+
+                main.project-page > section.card {
+                    min-width: 0;
+                    margin-bottom: 0 !important;
+                }
+
+                main.project-page > section.card > .card-body {
+                    padding: 1.5rem !important;
+                }
+            }
+
+            @media (min-width: 576px) {
+                main.project-page .project-summary-table-responsive {
+                    width: 100%;
+                    min-width: 0;
+                    max-width: 100%;
+                }
+
+                main.project-page .project-summary-table {
+                    width: 100%;
+                    max-width: 100%;
+                    table-layout: fixed;
+                }
+
+                main.project-page .project-summary-table thead th:nth-child(1) {
+                    width: 15%;
+                }
+
+                main.project-page .project-summary-table thead th:nth-child(2) {
+                    width: 23%;
+                }
+
+                main.project-page .project-summary-table thead th:nth-child(3) {
+                    width: 16%;
+                }
+
+                main.project-page .project-summary-table thead th:nth-child(4) {
+                    width: 18%;
+                }
+
+                main.project-page .project-summary-table thead th:nth-child(5) {
+                    width: 28%;
+                }
+
+                main.project-page .project-summary-table th,
+                main.project-page .project-summary-table td {
+                    min-width: 0;
+                    overflow-wrap: anywhere;
+                }
+
+                main.project-page .project-summary-table td.text-end {
+                    white-space: normal;
+                }
+
+                main.project-page .project-hours-progress {
+                    min-width: 4rem;
+                }
+
+                main.project-page .project-summary-table thead th {
+                    font-size: 0.75rem;
+                    white-space: nowrap;
+                }
+            }
+
             #project-grid {
                 display: grid;
                 grid-template-columns: repeat(7, minmax(0, 1fr));
                 gap: 0.25rem;
             }
 
-            .project-day {
-                min-height: 96px;
-                padding: 0.4rem 0.3rem;
-                border-radius: 0.5rem;
+            .project-month-toolbar {
+                position: relative;
+                min-height: 44px;
+            }
+
+            .project-month-toolbar #project-title {
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                white-space: nowrap;
+            }
+
+            .project-month-toolbar #project-next {
+                margin-left: auto;
+            }
+
+            .project-month-toolbar #project-previous,
+            .project-month-toolbar #project-next {
+                min-width: 44px;
+                min-height: 44px;
+            }
+
+            #project-current-month,
+            #project-save,
+            #project-delete {
+                min-height: 44px;
+            }
+
+            .project-calendar-legend {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                gap: 0.55rem 1rem;
+                color: var(--graficon-muted);
+                font-size: 0.72rem;
+            }
+
+            .project-calendar-legend > span {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.4rem;
+                white-space: nowrap;
+            }
+
+            .project-inline-message {
+                padding: 0.15rem 0 0.15rem 0.75rem;
+                border: 0;
+                border-left: 3px solid var(--graficon-info);
+                border-radius: 0;
+                background: transparent;
+                color: var(--graficon-muted);
+            }
+
+            .project-inline-warning {
+                border-left-color: var(--graficon-warning);
+                color: var(--graficon-warning);
+            }
+
+            .project-weekdays > .col {
+                padding: 0.45rem 0.25rem !important;
+                color: var(--graficon-muted);
+                font-size: 0.68rem;
+                font-weight: 700;
+                letter-spacing: 0.04em;
                 text-align: center;
+                text-transform: uppercase;
+            }
+
+            .project-day {
+                position: relative;
+                min-height: 96px;
+                padding: 0.45rem 0.4rem;
+                border-radius: 0.65rem;
+                text-align: left;
                 display: flex;
                 flex-direction: column;
                 gap: 0.15rem;
                 overflow: hidden;
                 cursor: pointer;
-                background: transparent;
+                background: rgba(135, 147, 155, 0.035);
                 color: inherit;
+                transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+            }
+
+            .project-day.is-saturday {
+                background: rgba(245, 185, 66, 0.04);
+            }
+
+            .project-day.is-sunday,
+            .project-day.is-holiday {
+                background: rgba(248, 113, 133, 0.045);
+            }
+
+            .project-day.is-scheduled {
+                border-color: rgba(85, 166, 246, 0.5) !important;
+                background: linear-gradient(145deg, rgba(85, 166, 246, 0.15), rgba(85, 166, 246, 0.045));
+            }
+
+            .project-day.is-conflict {
+                box-shadow: inset 0 0 0 1px var(--graficon-warning);
+            }
+
+            .project-day:hover {
+                border-color: var(--graficon-green) !important;
+                background-color: rgba(182, 242, 58, 0.08);
+                box-shadow: 0 0.35rem 1rem rgba(0, 0, 0, 0.14);
+            }
+
+            .project-day.is-conflict:hover {
+                border-color: var(--graficon-warning) !important;
+                box-shadow: inset 0 0 0 1px var(--graficon-warning), 0 0.35rem 1rem rgba(0, 0, 0, 0.14);
+            }
+
+            .project-day-number {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 0.3rem;
+                margin-bottom: 0.1rem;
+                font-weight: 700;
+            }
+
+            .project-day-number-value {
+                display: inline-grid;
+                min-width: 1.55rem;
+                min-height: 1.55rem;
+                place-items: center;
+                padding: 0 0.25rem;
+                border-radius: 999px;
+                background: rgba(135, 147, 155, 0.12);
+                font-variant-numeric: tabular-nums;
+            }
+
+            .project-day-count {
+                padding: 0.12rem 0.4rem;
+                border-radius: 999px;
+                background: rgba(85, 166, 246, 0.15);
+                color: var(--graficon-info);
+                font-size: 0.62rem;
+                font-weight: 700;
+                white-space: nowrap;
+            }
+
+            .project-day.is-today .project-day-number-value {
+                background: var(--graficon-green);
+                color: var(--graficon-navy);
             }
 
             .project-day:focus-visible {
-                outline: 2px solid #38bdf8;
+                outline: 2px solid var(--graficon-green);
                 outline-offset: 2px;
             }
 
@@ -48,19 +259,231 @@
                 text-overflow: ellipsis;
             }
 
+            .project-day-entry-primary {
+                padding: 0.12rem 0.25rem;
+                border-radius: 0.3rem;
+                background: rgba(85, 166, 246, 0.1);
+                color: var(--graficon-info);
+                text-align: left;
+            }
+
+            .project-day-entry-company {
+                padding-left: 0.35rem;
+                text-align: left;
+            }
+
+            .project-day-entry-more {
+                color: var(--graficon-muted);
+                text-align: center;
+            }
+
+            .project-day.is-today {
+                border-color: var(--graficon-green) !important;
+                background: linear-gradient(145deg, rgba(182, 242, 58, 0.17), rgba(182, 242, 58, 0.045));
+                box-shadow: inset 0 0 0 1px rgba(182, 242, 58, 0.5), 0 0 0.8rem rgba(182, 242, 58, 0.08);
+            }
+
+            .project-day.is-today.is-conflict {
+                box-shadow: inset 0 0 0 2px var(--graficon-warning), 0 0 0.8rem rgba(182, 242, 58, 0.08);
+            }
+
+            .project-day.is-today.is-conflict:hover {
+                border-color: var(--graficon-green) !important;
+                box-shadow: inset 0 0 0 2px var(--graficon-warning), 0 0.35rem 1rem rgba(0, 0, 0, 0.14);
+            }
+
+            .project-legend-swatch {
+                display: inline-block;
+                width: 0.8rem;
+                height: 0.8rem;
+                border-radius: 0.2rem;
+                vertical-align: -0.1rem;
+            }
+
+            .project-hours-progress {
+                height: 0.4rem;
+                min-width: 5rem;
+            }
+
+            .project-hours-progress-label {
+                display: block;
+                font-size: 0.72rem;
+                margin-top: 0.2rem;
+            }
+
+            .project-summary-table td.text-end {
+                white-space: nowrap;
+            }
+
             @media (max-width: 576px) {
+                .project-month-toolbar {
+                    display: grid !important;
+                    grid-template-columns: 44px minmax(0, 1fr) 44px;
+                    gap: 0.5rem;
+                }
+
+                .project-month-toolbar #project-previous {
+                    grid-column: 1;
+                    grid-row: 1;
+                    justify-self: start;
+                }
+
+                .project-month-toolbar #project-title {
+                    position: static;
+                    grid-column: 2;
+                    grid-row: 1;
+                    justify-self: center;
+                    align-self: center;
+                    transform: none;
+                    font-size: 1.15rem;
+                    text-align: center;
+                }
+
+                .project-month-toolbar #project-next {
+                    grid-column: 3;
+                    grid-row: 1;
+                    justify-self: end;
+                    margin-left: 0;
+                }
+
+                .project-month-toolbar #project-current-month {
+                    grid-column: 1 / -1;
+                    grid-row: 2;
+                    justify-self: center;
+                }
+
                 .project-day {
                     min-height: 64px;
-                    padding: 0.3rem 0.1rem;
+                    padding: 0.3rem 0.18rem;
+                }
+
+                .project-day-count {
+                    padding: 0.08rem 0.25rem;
+                    font-size: 0.56rem;
                 }
 
                 .project-day-entry {
                     font-size: 0.6rem;
                 }
             }
+
+            @media (prefers-reduced-motion: reduce) {
+                .project-day {
+                    transition: none;
+                }
+            }
+
+            @media (max-width: 575.98px) {
+                .project-summary-table-responsive {
+                    max-width: 100%;
+                }
+
+                main.project-page .project-summary-table,
+                main.project-page .project-summary-table tbody,
+                main.project-page .project-summary-table tfoot {
+                    display: block;
+                    width: 100%;
+                    min-width: 0;
+                }
+
+                main.project-page .project-summary-table thead {
+                    position: absolute;
+                    width: 1px;
+                    height: 1px;
+                    padding: 0;
+                    margin: -1px;
+                    overflow: hidden;
+                    clip: rect(0, 0, 0, 0);
+                    white-space: nowrap;
+                    border: 0;
+                }
+
+                main.project-page .project-summary-table tbody {
+                    display: block;
+                }
+
+                main.project-page .project-summary-table tbody > tr,
+                main.project-page .project-summary-table tfoot > tr {
+                    display: grid;
+                    grid-template-columns: repeat(2, minmax(0, 1fr));
+                    gap: 0.55rem 0.85rem;
+                    width: 100%;
+                    min-width: 0;
+                    margin: 0;
+                    padding: 0.85rem 0;
+                    border: 0;
+                    border-radius: 0;
+                    background: transparent;
+                }
+
+                main.project-page .project-summary-table tbody > tr + tr {
+                    border-top: 1px solid var(--graficon-line);
+                }
+
+                main.project-page .project-summary-table tbody > tr > th,
+                main.project-page .project-summary-table tbody > tr > td,
+                main.project-page .project-summary-table tfoot > tr > th,
+                main.project-page .project-summary-table tfoot > tr > td {
+                    min-width: 0;
+                    padding: 0;
+                    border: 0;
+                    background: transparent !important;
+                    box-shadow: none !important;
+                    text-align: left !important;
+                    overflow-wrap: anywhere;
+                }
+
+                main.project-page .project-summary-table tbody > tr > th[scope="row"] {
+                    grid-column: 1 / -1;
+                    padding-bottom: 0.45rem;
+                    border-bottom: 1px solid var(--bs-border-color);
+                    font-weight: 700 !important;
+                }
+
+                main.project-page .project-summary-table tbody > tr > td:not([colspan]),
+                main.project-page .project-summary-table tfoot > tr > td {
+                    display: flex;
+                    flex-direction: column;
+                    white-space: normal;
+                }
+
+                main.project-page .project-summary-table tbody > tr > td:not([colspan])::before,
+                main.project-page .project-summary-table tfoot > tr > td::before {
+                    content: attr(data-label);
+                    display: block;
+                    margin-bottom: 0.2rem;
+                    color: var(--bs-secondary-color);
+                    font-size: 0.72rem;
+                    font-weight: 600;
+                }
+
+                main.project-page .project-summary-table tbody > tr > td[colspan] {
+                    grid-column: 1 / -1;
+                }
+
+                main.project-page .project-summary-table tfoot {
+                    margin-top: 0.65rem;
+                    border-top: 1px solid var(--graficon-line);
+                }
+
+                main.project-page .project-summary-table tfoot > tr > th {
+                    grid-column: 1 / -1;
+                    padding-bottom: 0.45rem;
+                    border-bottom: 1px solid var(--bs-border-color);
+                }
+
+                main.project-page .project-summary-table tfoot > tr > td {
+                    overflow-wrap: anywhere;
+                }
+
+                main.project-page .project-summary-table tfoot > tr > td:empty {
+                    display: none;
+                }
+            }
         </style>
     </head>
     <body class="app-shell d-flex flex-column min-vh-100 bg-body-tertiary text-light">
+        <a class="skip-link" href="#main-content">Pomiń nawigację i przejdź do treści głównej</a>
         <nav class="navbar navbar-expand-lg navbar-dark bg-dark" aria-label="Główna nawigacja">
             <div class="container">
                 <a class="navbar-brand" href="../index.html">
@@ -82,23 +505,33 @@
                 </div>
             </div>
         </nav>
-        <main class="container flex-grow-1 py-5">
+        <main id="main-content" tabindex="-1" class="container flex-grow-1 py-5 project-page">
             <div id="project-message" class="d-none" role="alert"></div>
             <section class="card bg-body border-secondary shadow-lg mb-4" aria-labelledby="project-title">
                 <div class="card-body p-4 p-md-5">
-                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+                    <div class="app-page-header">
                         <div>
                             <h1 class="h3 mb-1">Projekt grafiku</h1>
                             <p class="text-body-secondary small mb-0">Zaplanuj miesiąc z wyprzedzeniem i porównaj godziny z normą w każdej firmie.</p>
                         </div>
-                        <a class="btn btn-outline-light btn-sm" href="grafik.html">Wróć do grafiku</a>
+                        <div class="app-page-header-actions">
+                            <a class="btn btn-outline-light btn-sm" href="grafik.html">Wróć do grafiku</a>
+                        </div>
                     </div>
-                    <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 project-month-toolbar">
                         <button id="project-previous" type="button" class="btn btn-outline-light btn-sm" aria-label="Poprzedni miesiąc">&larr;</button>
                         <h2 id="project-title" class="h4 mb-0"></h2>
                         <button id="project-next" type="button" class="btn btn-outline-light btn-sm" aria-label="Następny miesiąc">&rarr;</button>
+                        <button id="project-current-month" type="button" class="btn btn-outline-light btn-sm">Bieżący miesiąc</button>
                     </div>
-                    <div class="row g-1 mb-1" aria-hidden="true">
+                    <div class="project-calendar-legend mb-2" role="group" aria-label="Legenda kalendarza">
+                        <span><span class="project-legend-swatch bg-info" aria-hidden="true"></span> Zaplanowana służba</span>
+                        <span><span class="project-legend-swatch border border-warning" aria-hidden="true"></span> Sobota</span>
+                        <span><span class="project-legend-swatch border border-danger" aria-hidden="true"></span> Niedziela lub święto</span>
+                        <span><span class="project-legend-swatch border border-warning border-2" aria-hidden="true"></span> Konflikt godzin</span>
+                        <span><span class="project-legend-swatch border border-success border-2" aria-hidden="true"></span> Dzisiaj</span>
+                    </div>
+                    <div class="row g-1 mb-1 project-weekdays" aria-hidden="true">
                         <div class="col text-center text-body-secondary small py-2">Pon</div>
                         <div class="col text-center text-body-secondary small py-2">Wt</div>
                         <div class="col text-center text-body-secondary small py-2">Śr</div>
@@ -108,6 +541,9 @@
                         <div class="col text-center text-body-secondary small py-2">Nd</div>
                     </div>
                     <div id="project-grid"></div>
+                    <p id="project-empty-state" class="project-inline-message mt-3 mb-0 d-none" role="status">
+                        W tym miesiącu nie ma jeszcze zaplanowanych służb. Wybierz dzień kalendarza, aby dodać pierwszą.
+                    </p>
                     <div class="d-flex flex-wrap align-items-center gap-2 mt-4">
                         <button id="project-save" type="button" class="btn btn-success">Zapisz projekt</button>
                         <button id="project-delete" type="button" class="btn btn-outline-danger">Usuń projekt</button>
@@ -120,7 +556,7 @@
                 <div class="card-body p-4 p-md-5">
                     <h2 id="project-summary-title" class="h4 mb-2">Godziny według firm</h2>
                     <p id="project-nominal" class="form-text mb-3"></p>
-                    <div id="project-no-employments" class="alert alert-info d-none">
+                    <div id="project-no-employments" class="project-inline-message mb-3 d-none">
                         Nie dodano jeszcze żadnej firmy zatrudnienia. Dodaj ją w <a class="alert-link" href="ustawienia.html">Ustawieniach</a>, aby zobaczyć normę godzin.
                     </div>
                     <div class="row g-2 align-items-end mb-2 compact-filter-controls">
@@ -129,7 +565,7 @@
                                 <label for="project-summary-search" class="form-label mb-1">Szukaj w zestawieniu</label>
                                 <button id="project-summary-search-clear" type="button" class="btn btn-link btn-sm p-0 d-none" aria-label="Wyczyść wyszukiwanie zestawienia">Wyczyść</button>
                             </div>
-                            <input id="project-summary-search" type="search" class="form-control form-control-sm" placeholder="Firma lub umowa..." autocomplete="off">
+                            <input id="project-summary-search" type="search" class="form-control form-control-sm" placeholder="Firma lub umowa…" autocomplete="off">
                         </div>
                         <div class="col-8 col-md-4 filter-sort-control">
                             <label for="project-summary-sort" class="form-label mb-1">Sortuj według</label>
@@ -150,8 +586,8 @@
                         </div>
                     </div>
                     <p id="project-summary-results-count" class="small text-body-secondary mb-2" aria-live="polite"></p>
-                    <div class="table-responsive">
-                        <table class="table table-dark table-striped align-middle mb-0">
+                    <div class="project-summary-table-responsive">
+                        <table class="table table-dark align-middle mb-0 project-summary-table">
                             <thead>
                                 <tr>
                                     <th scope="col">Firma</th>
@@ -165,14 +601,14 @@
                             <tfoot>
                                 <tr class="fw-semibold border-top border-secondary">
                                     <th scope="row" colspan="2">Razem</th>
-                                    <td id="project-total-norm" class="text-end"></td>
-                                    <td id="project-total-planned" class="text-end"></td>
+                                    <td id="project-total-norm" class="text-end" data-label="Norma"></td>
+                                    <td id="project-total-planned" class="text-end" data-label="Zaplanowano"></td>
                                     <td></td>
                                 </tr>
                             </tfoot>
                         </table>
                     </div>
-                    <div id="project-overlaps" class="alert alert-warning mt-3 d-none" role="alert"></div>
+                    <div id="project-overlaps" class="project-inline-message project-inline-warning mt-3 d-none" role="alert"></div>
                 </div>
             </section>
         </main>
@@ -207,8 +643,9 @@
                                 <label class="form-label small mb-1" for="project-entry-remarks">Uwagi (opcjonalnie)</label>
                                 <textarea id="project-entry-remarks" class="form-control" rows="2" maxlength="500" placeholder="Np. szczególne życzenia dotyczące tej służby"></textarea>
                             </div>
-                            <div class="col-12 d-grid">
-                                <button type="submit" class="btn btn-success text-white">Dodaj służbę</button>
+                            <div class="col-12 d-flex gap-2">
+                                <button id="project-entry-submit" type="submit" class="btn btn-success text-white flex-grow-1">Dodaj służbę</button>
+                                <button id="project-entry-cancel-edit" type="button" class="btn btn-outline-light d-none">Anuluj edycję</button>
                             </div>
                         </form>
                     </div>
@@ -217,7 +654,7 @@
         </div>
         <footer class="bg-dark text-white py-3">
             <div class="container">
-                <p class="text-white-50 small text-center mb-0">&copy; 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.3</p>
+                <p class="text-white-50 small text-center mb-0">&copy; 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.5</p>
             </div>
         </footer>
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
@@ -236,6 +673,11 @@
             const dayList = document.getElementById('project-day-list');
             const remarksInput = document.getElementById('project-entry-remarks');
             const dayTitle = document.getElementById('project-day-title');
+            const shiftInput = document.getElementById('project-entry-shift');
+            const entrySubmitButton = document.getElementById('project-entry-submit');
+            const cancelEditButton = document.getElementById('project-entry-cancel-edit');
+            const currentMonthButton = document.getElementById('project-current-month');
+            const emptyState = document.getElementById('project-empty-state');
             const fullTimeHours = 8;
             const summarySearch = document.getElementById('project-summary-search');
             const summaryResultsCount = document.getElementById('project-summary-results-count');
@@ -259,16 +701,36 @@
             );
 
             const now = new Date();
-            let viewYear = now.getFullYear();
-            let viewMonth = now.getMonth() + 2;
-            if (viewMonth > 12) { viewMonth = 1; viewYear++; }
+            const defaultProjectMonth = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+            const parseMonthKey = (value) => {
+                const match = typeof value === 'string' ? value.match(/^(\d{4})-(\d{2})$/) : null;
+                if (!match) return null;
+                const year = Number(match[1]);
+                const month = Number(match[2]);
+                return year > 0 && month >= 1 && month <= 12 ? { year, month } : null;
+            };
+            const requestedMonth = parseMonthKey(new URLSearchParams(window.location.search).get('month'));
+            let viewYear = requestedMonth ? requestedMonth.year : defaultProjectMonth.getFullYear();
+            let viewMonth = requestedMonth ? requestedMonth.month : defaultProjectMonth.getMonth() + 1;
             let entries = [];
             let employments = [];
             let selectedDate = null;
             let isDirty = false;
+            let editingEntry = null;
+            let projectLoadRequest = 0;
+            let isSavingProject = false;
 
             const pad = (value) => String(value).padStart(2, '0');
             const monthKey = () => `${viewYear}-${pad(viewMonth)}`;
+            const syncMonthUrl = (historyMode = 'replace') => {
+                const parameters = new URLSearchParams(window.location.search);
+                parameters.set('month', monthKey());
+                const nextUrl = `${window.location.pathname}?${parameters.toString()}${window.location.hash}`;
+                const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+                if (nextUrl === currentUrl) return;
+                const method = historyMode === 'push' ? 'pushState' : 'replaceState';
+                window.history[method](window.history.state, '', nextUrl);
+            };
             const dateKey = (day) => `${monthKey()}-${pad(day)}`;
             const showMessage = (type, text) => {
                 message.className = `alert alert-${type}`;
@@ -279,6 +741,17 @@
                 document.body.dataset.projectDirty = String(value);
                 dirtyBadge.classList.toggle('d-none', !value);
             };
+            const confirmDiscardProject = () => window.graficonConfirm({
+                title: 'Niezapisane zmiany',
+                message: 'Masz niezapisane zmiany. Opuścić projekt bez zapisywania?',
+                confirmText: 'Opuść bez zapisywania',
+                confirmClass: 'btn-danger',
+            });
+            window.addEventListener('beforeunload', (event) => {
+                if (!isDirty) return;
+                event.preventDefault();
+                event.returnValue = '';
+            });
             const toMinutes = (time) => {
                 const [hours, minutes] = time.split(':').map(Number);
                 return hours * 60 + minutes;
@@ -357,15 +830,43 @@
                     nameCell.className = 'fw-normal';
                     nameCell.textContent = name;
                     const contractCell = document.createElement('td');
+                    contractCell.dataset.label = 'Umowa';
                     contractCell.textContent = contract;
                     const normCell = document.createElement('td');
                     normCell.className = 'text-end';
+                    normCell.dataset.label = 'Norma';
                     normCell.textContent = normMinutes === null ? '—' : formatHours(normMinutes);
                     const plannedCell = document.createElement('td');
                     plannedCell.className = 'text-end';
-                    plannedCell.textContent = formatHours(plannedMinutes);
+                    plannedCell.dataset.label = 'Zaplanowano';
+                    const plannedValue = document.createElement('span');
+                    plannedValue.textContent = formatHours(plannedMinutes);
+                    plannedCell.appendChild(plannedValue);
+                    if (normMinutes !== null && normMinutes > 0) {
+                        const percent = Math.round((plannedMinutes / normMinutes) * 100);
+                        const progress = document.createElement('div');
+                        progress.className = 'progress project-hours-progress';
+                        progress.setAttribute('role', 'progressbar');
+                        progress.setAttribute('aria-label', `${name}: realizacja normy godzin`);
+                        progress.setAttribute('aria-valuemin', '0');
+                        progress.setAttribute('aria-valuemax', '100');
+                        progress.setAttribute('aria-valuenow', String(Math.min(100, Math.max(0, percent))));
+                        progress.setAttribute(
+                            'aria-valuetext',
+                            `${percent}% normy; zaplanowano ${formatHours(plannedMinutes)} z ${formatHours(normMinutes)}`
+                        );
+                        const progressBar = document.createElement('div');
+                        progressBar.className = `progress-bar ${percent > 100 ? 'bg-warning' : 'bg-success'}`;
+                        progressBar.style.width = `${Math.min(100, Math.max(0, percent))}%`;
+                        progress.appendChild(progressBar);
+                        const progressLabel = document.createElement('small');
+                        progressLabel.className = `project-hours-progress-label${percent > 100 ? ' text-warning' : ' text-body-secondary'}`;
+                        progressLabel.textContent = `${percent}% normy`;
+                        plannedCell.append(progress, progressLabel);
+                    }
                     const remainingCell = document.createElement('td');
                     remainingCell.className = 'text-end';
+                    remainingCell.dataset.label = 'Do wypracowania';
                     if (normMinutes === null) {
                         remainingCell.textContent = '—';
                     } else {
@@ -479,6 +980,8 @@
                 const overlappingDates = new Set([...overlapping].map((index) => entries[index].date));
                 const firstDay = (new Date(viewYear, viewMonth - 1, 1).getDay() + 6) % 7;
                 const daysInMonth = new Date(viewYear, viewMonth, 0).getDate();
+                const today = new Date();
+                const todayKey = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
                 for (let index = 0; index < firstDay; index++) {
                     grid.appendChild(document.createElement('div'));
                 }
@@ -492,27 +995,47 @@
                         : weekday === 6 ? 'border-warning' : 'border-secondary';
                     const cell = document.createElement('button');
                     cell.type = 'button';
-                    cell.className = `project-day border ${borderClass}${dayEntries.length ? ' bg-info bg-opacity-25' : ''}`;
-                    cell.setAttribute('aria-label', `${key}${holidayName ? `, ${holidayName}` : ''}, służb: ${dayEntries.length}`);
+                    cell.className = `project-day border ${borderClass}`;
+                    if (weekday === 6) cell.classList.add('is-saturday');
+                    if (weekday === 0) cell.classList.add('is-sunday');
+                    if (holidayName) cell.classList.add('is-holiday');
+                    if (dayEntries.length) cell.classList.add('is-scheduled');
+                    if (overlappingDates.has(key)) cell.classList.add('is-conflict');
+                    if (key === todayKey) cell.classList.add('is-today');
+                    cell.setAttribute(
+                        'aria-label',
+                        `${key}${holidayName ? `, ${holidayName}` : ''}${key === todayKey ? ', dzisiaj' : ''}, służb: ${dayEntries.length}`
+                    );
                     const label = document.createElement('div');
-                    label.className = 'fw-bold';
-                    label.textContent = String(day);
+                    label.className = 'project-day-number';
+                    const number = document.createElement('span');
+                    number.className = 'project-day-number-value';
+                    number.textContent = String(day);
+                    label.appendChild(number);
+                    if (dayEntries.length) {
+                        const count = document.createElement('span');
+                        count.className = 'project-day-count';
+                        count.textContent = String(dayEntries.length);
+                        count.title = `${dayEntries.length} zaplanowanych służb`;
+                        count.setAttribute('aria-hidden', 'true');
+                        label.appendChild(count);
+                    }
                     cell.appendChild(label);
                     dayEntries.slice(0, 2).forEach((entry) => {
                         const line = document.createElement('small');
-                        line.className = 'project-day-entry text-info';
+                        line.className = 'project-day-entry project-day-entry-primary';
                         line.textContent = entry.note || `${entry.start_time}–${entry.end_time}`;
                         line.title = `${entry.company} ${entry.start_time}–${entry.end_time}${entry.remarks ? ` — ${entry.remarks}` : ''}`;
                         cell.appendChild(line);
                         const company = document.createElement('small');
-                        company.className = 'project-day-entry text-body-secondary';
+                        company.className = 'project-day-entry project-day-entry-company text-body-secondary';
                         company.textContent = entry.company;
                         company.title = line.title;
                         cell.appendChild(company);
                     });
                     if (dayEntries.length > 2) {
                         const more = document.createElement('small');
-                        more.className = 'project-day-entry text-body-secondary';
+                        more.className = 'project-day-entry project-day-entry-more text-body-secondary';
                         more.textContent = `+${dayEntries.length - 2} więcej`;
                         cell.appendChild(more);
                     }
@@ -521,6 +1044,7 @@
                 }
 
                 const overlapBox = document.getElementById('project-overlaps');
+                emptyState.classList.toggle('d-none', entries.length > 0);
                 overlapBox.classList.toggle('d-none', overlapResult.pairs.length === 0);
                 overlapBox.replaceChildren();
                 if (overlapResult.pairs.length) {
@@ -569,17 +1093,28 @@
                         remarks.textContent = `Uwagi: ${entry.remarks}`;
                         details.appendChild(remarks);
                     }
+                    const actions = document.createElement('div');
+                    actions.className = 'd-flex flex-shrink-0 gap-1';
+                    const edit = document.createElement('button');
+                    edit.type = 'button';
+                    edit.className = 'btn btn-sm btn-outline-light';
+                    edit.textContent = 'Edytuj';
+                    edit.setAttribute('aria-label', `Edytuj służbę ${entry.note || `${entry.start_time}–${entry.end_time}`} z dnia ${selectedDate}`);
+                    edit.addEventListener('click', () => beginEntryEdit(entry));
                     const remove = document.createElement('button');
                     remove.type = 'button';
                     remove.className = 'btn btn-sm btn-outline-danger';
                     remove.textContent = 'Usuń';
+                    remove.setAttribute('aria-label', `Usuń służbę ${entry.note || `${entry.start_time}–${entry.end_time}`} z dnia ${selectedDate}`);
                     remove.addEventListener('click', () => {
+                        if (editingEntry === entry) resetEntryForm();
                         entries.splice(entries.indexOf(entry), 1);
                         setDirty(true);
                         renderDayList();
                         renderCalendar();
                     });
-                    item.append(details, remove);
+                    actions.append(edit, remove);
+                    item.append(details, actions);
                     dayList.appendChild(item);
                 });
             };
@@ -602,11 +1137,70 @@
                 'UW': ['10:00', '18:00'],
             };
 
+            const resetEntryForm = () => {
+                editingEntry = null;
+                shiftInput.querySelector('[data-current-entry]')?.remove();
+                companyInput.querySelector('[data-project-edit-company]')?.remove();
+                companyInput.selectedIndex = companyInput.options.length ? 0 : -1;
+                if (window.GraficonCustomSelect) {
+                    window.GraficonCustomSelect.refresh(companyInput);
+                    window.GraficonCustomSelect.refresh(shiftInput);
+                }
+                remarksInput.value = '';
+                entrySubmitButton.textContent = 'Dodaj służbę';
+                cancelEditButton.classList.add('d-none');
+            };
+            const beginEntryEdit = (entry) => {
+                resetEntryForm();
+                editingEntry = entry;
+                if (!Array.from(companyInput.options).some((option) => option.value === entry.company)) {
+                    const option = document.createElement('option');
+                    option.value = entry.company;
+                    option.textContent = `${entry.company} (brak w Ustawieniach)`;
+                    option.dataset.projectEditCompany = 'true';
+                    companyInput.appendChild(option);
+                }
+                companyInput.value = entry.company;
+                if (window.GraficonCustomSelect) {
+                    window.GraficonCustomSelect.refresh(companyInput);
+                }
+                remarksInput.value = entry.remarks || '';
+                const matchingShift = Object.entries(projectShifts).find(([name, times]) => (
+                    name === entry.note && times[0] === entry.start_time && times[1] === entry.end_time
+                )) || Object.entries(projectShifts).find(([, times]) => (
+                    times[0] === entry.start_time && times[1] === entry.end_time
+                ));
+                if (matchingShift) {
+                    shiftInput.value = matchingShift[0];
+                } else {
+                    const option = document.createElement('option');
+                    option.value = '__current__';
+                    option.textContent = `Obecne godziny (${entry.start_time}–${entry.end_time})`;
+                    option.dataset.currentEntry = 'true';
+                    shiftInput.appendChild(option);
+                    shiftInput.value = option.value;
+                }
+                if (window.GraficonCustomSelect) {
+                    window.GraficonCustomSelect.refresh(shiftInput);
+                }
+                entrySubmitButton.textContent = 'Zapisz zmiany';
+                cancelEditButton.classList.remove('d-none');
+                if (window.GraficonCustomSelect) {
+                    window.GraficonCustomSelect.focus(shiftInput);
+                } else {
+                    shiftInput.focus();
+                }
+            };
+            cancelEditButton.addEventListener('click', resetEntryForm);
+
             entryForm.addEventListener('submit', (event) => {
                 event.preventDefault();
-                const shiftName = document.getElementById('project-entry-shift').value;
-                const shift = projectShifts[shiftName];
+                const shiftName = shiftInput.value;
+                const shift = shiftName === '__current__' && editingEntry
+                    ? [editingEntry.start_time, editingEntry.end_time]
+                    : projectShifts[shiftName];
                 if (!shift) {
+                    showMessage('warning', 'Wybierz służbę z listy.');
                     return;
                 }
                 const entry = {
@@ -614,21 +1208,32 @@
                     company: companyInput.value.trim(),
                     start_time: shift[0],
                     end_time: shift[1],
-                    note: shiftName,
+                    note: shiftName === '__current__' ? editingEntry.note : shiftName,
                     remarks: remarksInput.value.trim(),
                 };
                 if (!entry.company) {
                     return;
                 }
-                entries.push(entry);
+                if (editingEntry) {
+                    const index = entries.indexOf(editingEntry);
+                    if (index < 0) {
+                        showMessage('danger', 'Nie udało się odnaleźć edytowanej służby. Zamknij i otwórz ponownie szczegóły dnia.');
+                        resetEntryForm();
+                        return;
+                    }
+                    entries[index] = entry;
+                } else {
+                    entries.push(entry);
+                }
                 entries.sort((first, second) => `${first.date} ${first.start_time}`.localeCompare(`${second.date} ${second.start_time}`));
-                remarksInput.value = '';
+                resetEntryForm();
                 setDirty(true);
                 renderDayList();
                 renderCalendar();
             });
 
             const loadProject = async () => {
+                const requestId = ++projectLoadRequest;
                 message.className = 'd-none';
                 window.graficonDataState.showPanelLoading(grid, 'Ładowanie projektu grafiku...');
                 try {
@@ -639,6 +1244,7 @@
                     }
                     if (!response.ok) throw new Error();
                     const data = await response.json();
+                    if (requestId !== projectLoadRequest) return;
                     entries = data.entries.map((entry) => ({
                         date: entry.service_date,
                         company: entry.company,
@@ -658,14 +1264,18 @@
                     if (employments.some((employment) => employment.company === previousCompany)) {
                         companyInput.value = previousCompany;
                     }
+                    if (window.GraficonCustomSelect) {
+                        window.GraficonCustomSelect.refresh(companyInput);
+                    }
                     const hasEmployments = employments.length > 0;
                     companyInput.disabled = !hasEmployments;
-                    entryForm.querySelector('button[type="submit"]').disabled = !hasEmployments;
+                    entrySubmitButton.disabled = !hasEmployments;
                     document.getElementById('project-company-hint').classList.toggle('d-none', hasEmployments);
                     setDirty(false);
                     window.graficonDataState.setBusy(grid, false);
                     renderCalendar();
                 } catch (error) {
+                    if (requestId !== projectLoadRequest) return;
                     window.graficonDataState.showPanelError(
                         grid,
                         'Nie udało się pobrać projektu grafiku.',
@@ -675,46 +1285,94 @@
             };
 
             const changeMonth = async (direction) => {
-                if (isDirty && !await window.graficonConfirm({
-                    title: 'Niezapisane zmiany',
-                    message: 'Masz niezapisane zmiany. Zmienić miesiąc bez zapisywania?',
-                    confirmText: 'Zmień miesiąc',
-                    confirmClass: 'btn-danger',
-                })) {
-                    return;
-                }
+                if (isSavingProject) return;
+                if (isDirty && !await confirmDiscardProject()) return;
+                setDirty(false);
+                dayModal.hide();
+                resetEntryForm();
                 const date = new Date(viewYear, viewMonth - 1 + direction, 1);
                 viewYear = date.getFullYear();
                 viewMonth = date.getMonth() + 1;
+                selectedDate = null;
+                syncMonthUrl('push');
                 loadProject();
             };
             document.getElementById('project-previous').addEventListener('click', () => changeMonth(-1));
             document.getElementById('project-next').addEventListener('click', () => changeMonth(1));
+            currentMonthButton.addEventListener('click', async () => {
+                if (isSavingProject) return;
+                const currentDate = new Date();
+                const currentYear = currentDate.getFullYear();
+                const currentMonth = currentDate.getMonth() + 1;
+                if (currentYear === viewYear && currentMonth === viewMonth) return;
+                if (isDirty && !await confirmDiscardProject()) return;
+                setDirty(false);
+                dayModal.hide();
+                resetEntryForm();
+                viewYear = currentYear;
+                viewMonth = currentMonth;
+                selectedDate = null;
+                syncMonthUrl('push');
+                loadProject();
+            });
+            window.addEventListener('popstate', async () => {
+                if (isSavingProject) {
+                    syncMonthUrl('push');
+                    return;
+                }
+                const targetMonth = parseMonthKey(new URLSearchParams(window.location.search).get('month'))
+                    || {
+                        year: defaultProjectMonth.getFullYear(),
+                        month: defaultProjectMonth.getMonth() + 1,
+                    };
+                if (targetMonth.year === viewYear && targetMonth.month === viewMonth) return;
+                if (isDirty && !await confirmDiscardProject()) {
+                    syncMonthUrl('push');
+                    return;
+                }
+                setDirty(false);
+                dayModal.hide();
+                resetEntryForm();
+                viewYear = targetMonth.year;
+                viewMonth = targetMonth.month;
+                selectedDate = null;
+                syncMonthUrl('replace');
+                loadProject();
+            });
 
             document.getElementById('project-save').addEventListener('click', async () => {
                 const saveButton = document.getElementById('project-save');
+                if (isSavingProject) return;
                 if (!window.graficonSetButtonBusy(saveButton, 'Zapisywanie...')) return;
+                isSavingProject = true;
+                const savedMonth = monthKey();
+                const savedEntries = JSON.stringify(entries);
                 try {
                     const response = await fetch('../api/projekt-grafiku.php', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ month: monthKey(), entries }),
+                        body: JSON.stringify({ month: savedMonth, entries: JSON.parse(savedEntries) }),
                     });
                     const data = await response.json();
                     if (!response.ok) {
                         showMessage('danger', data.message ?? 'Nie udało się zapisać projektu.');
                         return;
                     }
-                    setDirty(false);
-                    showMessage('success', 'Projekt został zapisany.');
+                    const hasNewChanges = monthKey() !== savedMonth || JSON.stringify(entries) !== savedEntries;
+                    setDirty(hasNewChanges);
+                    showMessage('success', hasNewChanges
+                        ? 'Projekt został zapisany. Pozostały nowe, niezapisane zmiany.'
+                        : 'Projekt został zapisany.');
                 } catch (error) {
                     showMessage('danger', 'Nie udało się zapisać projektu.');
                 } finally {
+                    isSavingProject = false;
                     window.graficonResetButton(saveButton);
                 }
             });
 
             document.getElementById('project-delete').addEventListener('click', async () => {
+                if (isSavingProject) return;
                 if (!await window.graficonConfirm({
                     title: 'Usuwanie projektu',
                     message: 'Usunąć cały projekt tego miesiąca? Tej czynności nie można cofnąć.',
@@ -725,6 +1383,7 @@
                 }
                 const deleteButton = document.getElementById('project-delete');
                 if (!window.graficonSetButtonBusy(deleteButton, 'Usuwanie...')) return;
+                isSavingProject = true;
                 try {
                     const response = await fetch(`../api/projekt-grafiku.php?month=${monthKey()}`, { method: 'DELETE' });
                     if (!response.ok) throw new Error();
@@ -735,10 +1394,12 @@
                 } catch (error) {
                     showMessage('danger', 'Nie udało się usunąć projektu.');
                 } finally {
+                    isSavingProject = false;
                     window.graficonResetButton(deleteButton);
                 }
             });
 
+            syncMonthUrl('replace');
             loadProject();
         </script>
     </body>

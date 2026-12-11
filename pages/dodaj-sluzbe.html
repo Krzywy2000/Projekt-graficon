@@ -9,12 +9,14 @@
         <link rel="icon" href="../assets/favicon/favicon-32.png?v=2" type="image/png" sizes="32x32">
         <link rel="apple-touch-icon" href="../assets/favicon/apple-touch-icon.png?v=2">
         <link rel="manifest" href="../manifest.webmanifest">
-        <link rel="stylesheet" href="../assets/loading.css">
+        <link rel="stylesheet" href="../assets/loading.css?v=2">
         <script src="../assets/loading.js"></script>
         <meta name="theme-color" content="#111719">
         <link rel="stylesheet" href="../assets/theme.css">
+        <script src="../assets/custom-select.js" async></script>
     </head>
     <body class="app-shell d-flex flex-column min-vh-100 bg-body-tertiary text-light">
+        <a class="skip-link" href="#main-content">Pomiń nawigację i przejdź do treści głównej</a>
         <nav class="navbar navbar-expand-lg navbar-dark bg-dark" aria-label="Główna nawigacja">
             <div class="container">
                 <a class="navbar-brand" href="../index.html">
@@ -36,24 +38,30 @@
                 </div>
             </div>
         </nav>
-        <main class="container flex-grow-1 py-5">
-            <section class="card bg-body border-secondary shadow-lg mx-auto" style="max-width: 900px;" aria-labelledby="add-service-title">
-                <div class="card-body p-4 p-md-5">
-                    <div class="mb-4">
-                        <h1 id="add-service-title" class="h3">Dodaj służbę</h1>
-                        <p class="text-body-secondary mb-0">Wprowadź dane nowej służby do swojego grafiku.</p>
+        <main id="main-content" tabindex="-1" class="container flex-grow-1 py-5">
+            <div class="add-service-page">
+                <header class="add-service-page-header app-page-header">
+                    <div>
+                        <span class="add-service-page-eyebrow">DODAWANIE SŁUŻBY</span>
+                        <h1 id="add-service-title" class="h3 mb-1">Dodaj służbę</h1>
+                        <p class="text-body-secondary mb-0">Uzupełnij formularz lub wybierz jedną z metod importu.</p>
                     </div>
-                    <div id="form-message" class="d-none" role="alert"></div>
-                    <div class="accordion" id="add-service-accordion">
-                        <div class="accordion-item bg-body border-secondary">
-                            <h2 class="accordion-header" id="add-service-manual-heading">
-                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#add-service-manual" aria-expanded="true" aria-controls="add-service-manual">
-                                    Dodaj ręcznie
-                                </button>
-                            </h2>
-                            <div id="add-service-manual" class="accordion-collapse collapse show" aria-labelledby="add-service-manual-heading" data-bs-parent="#add-service-accordion">
-                                <div class="accordion-body">
-                    <form id="manual-service-form" action="../api/dodaj-sluzbe.php" method="post" data-confirm-unsaved data-submitting-label="Zapisywanie służby...">
+                    <div class="app-page-header-actions">
+                        <a class="btn btn-outline-info btn-sm" href="#service-import-title">Metody importu</a>
+                    </div>
+                </header>
+                <div id="form-message" class="d-none" role="alert"></div>
+                <div class="service-entry-layout">
+                <section class="service-entry-section card bg-body border-secondary shadow-lg" aria-labelledby="manual-service-title">
+                    <div class="card-body p-3 p-md-5">
+                    <div class="service-section-heading">
+                        <div>
+                            <span class="add-service-page-eyebrow">WPIS RĘCZNY</span>
+                            <h2 id="manual-service-title" class="h4 mb-0">Dodaj ręcznie</h2>
+                        </div>
+                        <p class="text-body-secondary mb-0">Wprowadź podstawowe dane oraz godziny pracy.</p>
+                    </div>
+                    <form id="manual-service-form" action="../api/dodaj-sluzbe.php" method="post" autocomplete="off" data-confirm-unsaved data-submitting-label="Zapisywanie służby..." data-service-overlap-check data-overlap-policy="confirm" data-inline-validation>
                         <div class="alert alert-info py-2 d-none" data-draft-panel role="status" aria-live="polite">
                             <span data-draft-message></span>
                             <div class="d-flex gap-2 mt-2">
@@ -61,84 +69,130 @@
                                 <button type="button" class="btn btn-sm btn-link d-none" data-draft-discard>Usuń szkic</button>
                             </div>
                         </div>
-                        <p class="form-text">Wpisane dane są automatycznie zapisywane jako szkic w tej karcie przeglądarki.</p>
-                        <p id="recent-values-status" class="form-text" role="status" aria-live="polite">Podpowiedzi bazują na ostatnich wpisach zapisanych w tej przeglądarce.</p>
-                        <div class="row g-3">
-                            <div class="col-12 col-md-4">
-                                <label for="date" class="form-label">Data</label>
-                                <input type="date" class="form-control" id="date" name="date" required>
-                            </div>
-                            <div class="col-12 col-md-8">
-                                <label for="service-name" class="form-label">Nazwa służby</label>
-                                <input type="text" class="form-control" id="service-name" name="service_name" maxlength="255" required>
-                            </div>
-                            <div class="col-12 col-md-6">
-                                <label for="start-time" class="form-label">Godzina rozpoczęcia</label>
-                                <input type="time" class="form-control" id="start-time" name="start_time" required>
-                            </div>
-                            <div class="col-12 col-md-6">
-                                <label for="end-time" class="form-label">Godzina zakończenia</label>
-                                <input type="time" class="form-control" id="end-time" name="end_time" required>
-                            </div>
-                            <div class="col-12 col-md-6">
-                                <label for="start-place" class="form-label">Miejsce rozpoczęcia</label>
-                                <input type="text" class="form-control" id="start-place" name="start_place" maxlength="255" required>
-                            </div>
-                            <div class="col-12 col-md-6">
-                                <label for="end-place" class="form-label">Miejsce zakończenia</label>
-                                <input type="text" class="form-control" id="end-place" name="end_place" maxlength="255" required>
-                            </div>
-                            <div class="col-12">
-                                <label for="company" class="form-label">Firma</label>
-                                <select class="form-select" id="company-select" aria-label="Wybierz firmę">
-                                    <option value="">Wybierz firmę z ustawień lub wpisz własną</option>
-                                </select>
-                                <input type="text" class="form-control mt-2" id="company" name="company" maxlength="255" required>
-                            </div>
-                            <div class="col-12">
-                                <label for="notes" class="form-label">Uwagi</label>
-                                <textarea class="form-control" id="notes" name="notes" rows="3" maxlength="2000" aria-describedby="notes-help"></textarea>
-                                <div id="notes-help" class="form-text">Aby uwzględnić pojazd w statystykach, wpisz jego numer z prefiksem „#”, np. #1234. Możesz wskazać kilka pojazdów.</div>
-                            </div>
-                            <div class="col-12 d-flex justify-content-end gap-2 pt-3">
+                        <div class="service-form-guidance" role="group" aria-label="Informacje o formularzu">
+                            <p class="service-form-guidance-draft">Automatyczny zapis szkicu w tej karcie.</p>
+                            <p id="recent-values-status" role="status" aria-live="polite">Podpowiedzi z ostatnich wpisów.</p>
+                            <p><span class="text-danger" aria-hidden="true">*</span> wymagane · Uwagi opcjonalne</p>
+                        </div>
+                        <div class="alert alert-info py-2 d-none" data-service-overlap-status role="status" aria-live="polite" tabindex="-1"></div>
+                        <div class="service-form-layout">
+                            <fieldset class="service-form-section service-form-section-first">
+                                <legend>Podstawowe informacje</legend>
+                                <div class="service-form-fields service-form-fields-primary">
+                                    <div class="service-form-field">
+                                        <label for="date" class="form-label">Data <span class="text-danger" aria-hidden="true">*</span></label>
+                                        <input type="date" class="form-control" id="date" name="date" aria-describedby="date-invalid-feedback" required>
+                                        <div id="date-invalid-feedback" class="invalid-feedback">Wybierz datę służby.</div>
+                                    </div>
+                                    <div class="service-form-field">
+                                        <label for="service-name" class="form-label">Nazwa służby <span class="text-danger" aria-hidden="true">*</span></label>
+                                        <input type="text" class="form-control" id="service-name" name="service_name" maxlength="255" aria-describedby="service-name-invalid-feedback" required>
+                                        <div id="service-name-invalid-feedback" class="invalid-feedback">Podaj nazwę służby.</div>
+                                    </div>
+                                </div>
+                            </fieldset>
+                            <fieldset class="service-form-section">
+                                <legend>Godziny i miejsca</legend>
+                                <div class="service-form-fields">
+                                    <div class="service-form-field">
+                                        <label for="start-time" class="form-label">Godzina rozpoczęcia <span class="text-danger" aria-hidden="true">*</span></label>
+                                        <input type="time" class="form-control" id="start-time" name="start_time" aria-describedby="start-time-invalid-feedback" required>
+                                        <div id="start-time-invalid-feedback" class="invalid-feedback">Podaj godzinę rozpoczęcia.</div>
+                                    </div>
+                                    <div class="service-form-field">
+                                        <label for="end-time" class="form-label">Godzina zakończenia <span class="text-danger" aria-hidden="true">*</span></label>
+                                        <input type="time" class="form-control" id="end-time" name="end_time" aria-describedby="end-time-invalid-feedback" required>
+                                        <div id="end-time-invalid-feedback" class="invalid-feedback">Podaj godzinę zakończenia.</div>
+                                    </div>
+                                    <p id="service-duration-preview" class="form-text d-none service-form-field-wide" role="status" aria-live="polite" aria-atomic="true"></p>
+                                    <div class="service-form-field">
+                                        <label for="start-place" class="form-label">Miejsce rozpoczęcia <span class="text-danger" aria-hidden="true">*</span></label>
+                                        <input type="text" class="form-control" id="start-place" name="start_place" maxlength="255" aria-describedby="start-place-invalid-feedback" required>
+                                        <div id="start-place-invalid-feedback" class="invalid-feedback">Podaj miejsce rozpoczęcia.</div>
+                                    </div>
+                                    <div class="service-form-field">
+                                        <label for="end-place" class="form-label">Miejsce zakończenia <span class="text-danger" aria-hidden="true">*</span></label>
+                                        <input type="text" class="form-control" id="end-place" name="end_place" maxlength="255" aria-describedby="end-place-invalid-feedback" required>
+                                        <div id="end-place-invalid-feedback" class="invalid-feedback">Podaj miejsce zakończenia.</div>
+                                    </div>
+                                </div>
+                            </fieldset>
+                            <fieldset class="service-form-section">
+                                <legend>Informacje dodatkowe</legend>
+                                <div class="service-form-fields">
+                                    <div class="service-form-field service-form-field-wide">
+                                        <label for="company-select" class="form-label">Firma <span class="text-danger" aria-hidden="true">*</span></label>
+                                        <select class="form-select" id="company-select" aria-describedby="company-select-invalid-feedback company-settings-status" required>
+                                            <option value="">Wybierz firmę</option>
+                                            <option value="__graficon_custom_company__">Inna firma…</option>
+                                        </select>
+                                        <div id="company-select-invalid-feedback" class="invalid-feedback">Wybierz firmę.</div>
+                                        <p id="company-settings-status" class="form-text d-none" role="status" aria-live="polite"></p>
+                                        <div id="company-input-wrapper" class="mt-2 d-none">
+                                            <label for="company" class="form-label">Wpisz nazwę firmy</label>
+                                            <input type="text" class="form-control" id="company" name="company" maxlength="255" aria-describedby="company-invalid-feedback">
+                                            <div id="company-invalid-feedback" class="invalid-feedback">Wpisz nazwę firmy.</div>
+                                        </div>
+                                    </div>
+                                    <div class="service-form-field service-form-field-wide">
+                                        <label for="notes" class="form-label">Uwagi <span class="text-body-secondary">(opcjonalnie)</span></label>
+                                        <textarea class="form-control" id="notes" name="notes" rows="3" maxlength="2000" aria-describedby="notes-help"></textarea>
+                                        <div id="notes-help" class="form-text">Aby uwzględnić pojazd w statystykach, wpisz jego numer z prefiksem „#”, np. #1234. Możesz wskazać kilka pojazdów.</div>
+                                    </div>
+                                </div>
+                            </fieldset>
+                            <div class="service-form-actions">
                                 <a class="btn btn-outline-light" href="../index.html">Anuluj</a>
                                 <button type="submit" class="btn btn-primary">Zapisz służbę</button>
                             </div>
                         </div>
                     </form>
-                    <section id="wodory-service-section" class="card bg-body-tertiary border-info mt-4 d-none" aria-labelledby="wodory-service-title">
-                        <div class="card-body">
-                            <h2 id="wodory-service-title" class="h5">Służba serwisowa autobusów wodorowych</h2>
-                            <p class="text-body-secondary">Dodaj służbę „Wodory” dla firmy Wróbel.</p>
-                            <form action="../api/dodaj-sluzbe.php" method="post" data-submitting-label="Zapisywanie służby...">
-                                <input type="hidden" name="service_type" value="wodory">
-                                <div class="row g-3 align-items-end">
-                                    <div class="col-12 col-md-4">
-                                        <label for="wodory-date" class="form-label">Data</label>
-                                        <input type="date" class="form-control" id="wodory-date" name="date" required>
-                                    </div>
-                                    <div class="col-12 col-md-4">
-                                        <label for="wodory-start-time" class="form-label">Godzina rozpoczęcia</label>
-                                        <input type="time" class="form-control" id="wodory-start-time" name="start_time" required>
-                                    </div>
-                                    <div class="col-12 col-md-4">
-                                        <label for="wodory-vehicle-count" class="form-label">Liczba pojazdów</label>
-                                        <input type="number" class="form-control" id="wodory-vehicle-count" name="vehicle_count" min="1" max="9999" step="1" required>
-                                    </div>
-                                    <div class="col-12 d-flex justify-content-end">
-                                        <button type="submit" class="btn btn-outline-info">Dodaj służbę „Wodory”</button>
-                                    </div>
-                                </div>
-                            </form>
-                        </div>
-                    </section>
-                                </div>
+                <section id="wodory-service-section" class="service-wodory-panel mt-4 d-none" aria-labelledby="wodory-service-title">
+                    <h3 id="wodory-service-title" class="h5">Służba serwisowa autobusów wodorowych</h3>
+                    <p class="text-body-secondary">Dodaj służbę „Wodory” dla firmy Wróbel.</p>
+                    <form id="wodory-service-form" action="../api/dodaj-sluzbe.php" method="post" autocomplete="off" data-submitting-label="Zapisywanie służby..." data-service-overlap-check data-overlap-policy="confirm" data-inline-validation>
+                        <input type="hidden" name="service_type" value="wodory">
+                        <div class="alert alert-info py-2 d-none" data-service-overlap-status role="status" aria-live="polite" tabindex="-1"></div>
+                        <div class="row g-3 align-items-end">
+                            <div class="col-12 col-md-4">
+                                <label for="wodory-date" class="form-label">Data</label>
+                                <input type="date" class="form-control" id="wodory-date" name="date" aria-describedby="wodory-date-invalid-feedback" required>
+                                <div id="wodory-date-invalid-feedback" class="invalid-feedback">Wybierz datę służby.</div>
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <label for="wodory-start-time" class="form-label">Godzina rozpoczęcia</label>
+                                <input type="time" class="form-control" id="wodory-start-time" name="start_time" aria-describedby="wodory-start-time-invalid-feedback" required>
+                                <div id="wodory-start-time-invalid-feedback" class="invalid-feedback">Podaj godzinę rozpoczęcia.</div>
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <label for="wodory-vehicle-count" class="form-label">Liczba pojazdów</label>
+                                <input type="number" class="form-control" id="wodory-vehicle-count" name="vehicle_count" min="1" max="9999" step="1" aria-describedby="wodory-vehicle-count-invalid-feedback" required>
+                                <div id="wodory-vehicle-count-invalid-feedback" class="invalid-feedback">Podaj liczbę pojazdów większą od zera.</div>
+                            </div>
+                            <div class="col-12 d-flex justify-content-end">
+                                <button type="submit" class="btn btn-outline-info">Dodaj służbę „Wodory”</button>
                             </div>
                         </div>
-                        <div class="accordion-item bg-body border-secondary">
+                    </form>
+                </section>
+                    </div>
+                </section>
+                <section class="service-import-section" aria-labelledby="service-import-title">
+                    <div class="service-section-heading">
+                        <div>
+                            <span class="add-service-page-eyebrow">IMPORT DANYCH</span>
+                            <h2 id="service-import-title" class="h4 mb-0">Inne metody dodania służby</h2>
+                        </div>
+                        <p class="text-body-secondary mb-0">Zaimportuj dane z GAiT albo przygotuj podgląd pliku PDF lub CSV.</p>
+                    </div>
+                    <div class="accordion service-import-grid" id="add-service-accordion">
+                        <div class="accordion-item">
                             <h2 class="accordion-header" id="add-service-gait-heading">
                                 <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#add-service-gait" aria-expanded="false" aria-controls="add-service-gait">
-                                    Import z GAiT
+                                    <span class="service-import-option">
+                                        <span class="service-import-option-title">Import z GAiT</span>
+                                        <span class="service-import-option-description">Pobierz służby z konta podziałów GAiT.</span>
+                                    </span>
                                 </button>
                             </h2>
                             <div id="add-service-gait" class="accordion-collapse collapse" aria-labelledby="add-service-gait-heading" data-bs-parent="#add-service-accordion">
@@ -174,7 +228,10 @@
                         <div class="accordion-item bg-body border-secondary">
                             <h2 class="accordion-header" id="add-service-pdf-heading">
                                 <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#add-service-pdf" aria-expanded="false" aria-controls="add-service-pdf">
-                                    Import z pliku PDF
+                                    <span class="service-import-option">
+                                        <span class="service-import-option-title">Import z pliku PDF</span>
+                                        <span class="service-import-option-description">Rozpoznaj grafik Relobus lub PKS i sprawdź podgląd.</span>
+                                    </span>
                                 </button>
                             </h2>
                             <div id="add-service-pdf" class="accordion-collapse collapse" aria-labelledby="add-service-pdf-heading" data-bs-parent="#add-service-accordion">
@@ -201,10 +258,11 @@
                                 </div>
                                 <div class="d-none mt-3" data-pdf-import-preview>
                                     <h4 class="h6">Podgląd odczytanych służb</h4>
+                                    <p class="small text-body-secondary mb-2">Sprawdź dane, popraw rozpoznane wartości lub usuń błędne pozycje przed importem.</p>
                                     <p class="small text-body-secondary mb-2" data-pdf-preview-summary></p>
                                     <div class="table-responsive border border-secondary rounded" style="max-height: 18rem;">
-                                        <table class="table table-dark table-sm table-striped align-middle mb-0">
-                                            <thead><tr><th>Data</th><th>Służba</th><th>Godziny</th><th>Miejsce rozpoczęcia</th></tr></thead>
+                                        <table class="table table-dark table-sm table-striped align-middle mb-0 pdf-service-preview-table">
+                                            <thead><tr><th>Data</th><th>Służba</th><th>Od</th><th>Do</th><th>Miejsce rozpoczęcia</th><th>Miejsce zakończenia</th><th>Akcje</th></tr></thead>
                                             <tbody data-pdf-preview-rows></tbody>
                                         </table>
                                     </div>
@@ -236,10 +294,57 @@
                                 </div>
                                 <div class="d-none mt-3" data-pdf-import-preview>
                                     <h4 class="h6">Podgląd odczytanych służb</h4>
+                                    <p class="small text-body-secondary mb-2">Sprawdź dane, popraw rozpoznane wartości lub usuń błędne pozycje przed importem.</p>
                                     <p class="small text-body-secondary mb-2" data-pdf-preview-summary></p>
                                     <div class="table-responsive border border-secondary rounded" style="max-height: 18rem;">
-                                        <table class="table table-dark table-sm table-striped align-middle mb-0">
-                                            <thead><tr><th>Data</th><th>Służba</th><th>Godziny</th><th>Miejsce rozpoczęcia</th></tr></thead>
+                                        <table class="table table-dark table-sm table-striped align-middle mb-0 pdf-service-preview-table">
+                                            <thead><tr><th>Data</th><th>Służba</th><th>Od</th><th>Do</th><th>Miejsce rozpoczęcia</th><th>Miejsce zakończenia</th><th>Akcje</th></tr></thead>
+                                            <tbody data-pdf-preview-rows></tbody>
+                                        </table>
+                                    </div>
+                                    <button type="button" class="btn btn-success mt-3 d-none" data-pdf-import-confirm></button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                    <hr class="border-secondary my-4">
+                    <div class="mb-3">
+                        <h3 class="h6">Lista służb MPK Poznań</h3>
+                        <p class="text-body-secondary mb-0">Wybierz swoje zatrudnienie i tekstowy PDF. Numer z kolumny „Nr Sl” zostanie dopasowany do numeru służbowego z Ustawień.</p>
+                    </div>
+                    <form id="mpk-pdf-form" action="../api/dodaj-sluzbe.php" method="post">
+                        <input type="hidden" name="mpk_pdf_import" value="1">
+                        <div class="row g-3 align-items-end">
+                            <div class="col-12">
+                                <label for="mpk-employment-id" class="form-label">Zatrudnienie MPK Poznań</label>
+                                <select class="form-select" id="mpk-employment-id" name="mpk_employment_id" required disabled>
+                                    <option value="">Ładowanie zatrudnień…</option>
+                                </select>
+                            </div>
+                            <div class="col-12 col-md-9">
+                                <label for="mpk-pdf-file" class="form-label">Plik PDF</label>
+                                <input type="file" class="form-control" id="mpk-pdf-file" accept="application/pdf,.pdf" required disabled>
+                            </div>
+                            <div class="col-12 col-md-3 d-grid">
+                                <button type="submit" class="btn btn-outline-info" disabled>Przygotuj podgląd MPK</button>
+                            </div>
+                            <div class="col-12">
+                                <p id="mpk-pdf-employment-status" class="small text-body-secondary mb-0" role="status" aria-live="polite">Ładowanie zatrudnień…</p>
+                            </div>
+                            <div class="col-12">
+                                <div class="d-none" data-pdf-import-status role="status" aria-live="polite" aria-atomic="true">
+                                    <p class="small text-body-secondary mb-2" data-pdf-import-message></p>
+                                    <div class="progress" role="progressbar" aria-label="Postęp importu PDF MPK" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                                        <div class="progress-bar progress-bar-striped progress-bar-animated" data-pdf-import-progress style="width: 0%;"></div>
+                                    </div>
+                                </div>
+                                <div class="d-none mt-3" data-pdf-import-preview>
+                                    <h4 class="h6">Podgląd odczytanych służb</h4>
+                                    <p class="small text-body-secondary mb-2">Wybierz źródło z nieprzekreślonymi wartościami w PDF. Import nie ruszy, dopóki nie wskażesz „Plan” lub „Aktualizacja”, gdy kolumna „Plan” zawiera wpis.</p>
+                                    <p class="small text-body-secondary mb-2" data-pdf-preview-summary></p>
+                                    <div class="table-responsive border border-secondary rounded" style="max-height: 18rem;">
+                                        <table class="table table-dark table-sm table-striped align-middle mb-0 pdf-service-preview-table">
+                                            <thead><tr><th>Data</th><th>Służba</th><th>Od</th><th>Do</th><th>Miejsce rozpoczęcia</th><th>Miejsce zakończenia</th><th>Akcje</th></tr></thead>
                                             <tbody data-pdf-preview-rows></tbody>
                                         </table>
                                     </div>
@@ -254,7 +359,10 @@
                         <div class="accordion-item bg-body border-secondary">
                             <h2 class="accordion-header" id="add-service-csv-heading">
                                 <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#add-service-csv" aria-expanded="false" aria-controls="add-service-csv">
-                                    Import z pliku CSV
+                                    <span class="service-import-option">
+                                        <span class="service-import-option-title">Import z pliku CSV</span>
+                                        <span class="service-import-option-description">Dodaj wiele służb z pliku i sprawdź podgląd.</span>
+                                    </span>
                                 </button>
                             </h2>
                             <div id="add-service-csv" class="accordion-collapse collapse" aria-labelledby="add-service-csv-heading" data-bs-parent="#add-service-accordion">
@@ -298,20 +406,32 @@
                             </div>
                         </div>
                     </div>
+                </section>
                 </div>
-            </section>
+            </div>
         </main>
         <footer class="bg-dark text-white py-3">
             <div class="container">
-                <p class="text-white-50 small text-center mb-0">&copy; 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.3</p>
+                <p class="text-white-50 small text-center mb-0">&copy; 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.5</p>
             </div>
         </footer>
         <script src="../assets/navigation.js"></script>
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" integrity="sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e" crossorigin="anonymous"></script>
-        <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js" integrity="sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F" crossorigin="anonymous"></script>
+        <script src="../assets/service-overlaps.js"></script>
         <script>
             const message = document.getElementById('form-message');
             const params = new URLSearchParams(window.location.search);
+            const requestedServiceDate = params.get('date');
+            if (requestedServiceDate && /^\d{4}-\d{2}-\d{2}$/.test(requestedServiceDate)) {
+                const [year, month, day] = requestedServiceDate.split('-').map(Number);
+                const selectedDate = new Date(year, month - 1, day);
+                if (
+                    selectedDate.getFullYear() === year
+                    && selectedDate.getMonth() === month - 1
+                    && selectedDate.getDate() === day
+                ) {
+                    document.getElementById('date').value = requestedServiceDate;
+                }
+            }
             const result = params.get('result');
             const announcementsSync = params.get('gait_announcements');
             const resultAccordion = {
@@ -334,19 +454,132 @@
 
             const companySelect = document.getElementById('company-select');
             const companyInput = document.getElementById('company');
+            const companyInputWrapper = document.getElementById('company-input-wrapper');
+            const companySettingsStatus = document.getElementById('company-settings-status');
+            const customCompanyOption = '__graficon_custom_company__';
+            const serviceDurationPreview = document.getElementById('service-duration-preview');
+            const startTimeInput = document.getElementById('start-time');
+            const endTimeInput = document.getElementById('end-time');
+            let customCompanyValue = '';
+            let companyWasCustom = false;
 
             const syncCompanyFromSelect = () => {
-                companyInput.value = companySelect.value;
-                companyInput.readOnly = companySelect.value !== '';
-                companyInput.classList.toggle('mt-2', true);
+                if (companyWasCustom) customCompanyValue = companyInput.value;
+                const isCustomCompany = companySelect.value === customCompanyOption;
+                companyInputWrapper.classList.toggle('d-none', !isCustomCompany);
+                companyInput.required = isCustomCompany;
+                companyInput.readOnly = !isCustomCompany;
+                companyInput.value = isCustomCompany ? customCompanyValue : companySelect.value;
+                companyWasCustom = isCustomCompany;
+                if (window.GraficonCustomSelect) {
+                    window.GraficonCustomSelect.refresh(companySelect);
+                }
             };
 
             companySelect.addEventListener('change', syncCompanyFromSelect);
+            companyInput.addEventListener('input', () => {
+                if (companySelect.value === customCompanyOption) {
+                    customCompanyValue = companyInput.value;
+                }
+            });
+
+            const updateServiceDurationPreview = () => {
+                const startTime = startTimeInput.value;
+                const endTime = endTimeInput.value;
+                if (!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(startTime)
+                    || !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(endTime)) {
+                    serviceDurationPreview.textContent = '';
+                    serviceDurationPreview.classList.add('d-none');
+                    serviceDurationPreview.classList.remove('text-warning');
+                    return;
+                }
+
+                const [startHour, startMinute] = startTime.split(':').map(Number);
+                const [endHour, endMinute] = endTime.split(':').map(Number);
+                const startMinutes = startHour * 60 + startMinute;
+                const endMinutes = endHour * 60 + endMinute;
+                if (startMinutes === endMinutes) {
+                    serviceDurationPreview.textContent = 'Sprawdź godziny: początek i koniec są takie same.';
+                    serviceDurationPreview.classList.add('text-warning');
+                } else {
+                    const endsNextDay = endMinutes < startMinutes;
+                    const durationMinutes = (endMinutes - startMinutes + 1440) % 1440;
+                    const hours = Math.floor(durationMinutes / 60);
+                    const minutes = durationMinutes % 60;
+                    serviceDurationPreview.textContent = `Szacowany czas służby: ${hours} godz. ${String(minutes).padStart(2, '0')} min.`
+                        + (endsNextDay ? ' Służba kończy się następnego dnia.' : '');
+                    serviceDurationPreview.classList.remove('text-warning');
+                }
+                serviceDurationPreview.classList.remove('d-none');
+            };
+
+            [startTimeInput, endTimeInput].forEach((input) => {
+                input.addEventListener('input', updateServiceDurationPreview);
+                input.addEventListener('change', updateServiceDurationPreview);
+            });
+
+            let mpkEmployments = [];
+            const mpkEmploymentSelect = document.getElementById('mpk-employment-id');
+            const mpkPdfFile = document.getElementById('mpk-pdf-file');
+            const mpkPdfSubmit = document.querySelector('#mpk-pdf-form button[type="submit"]');
+            const mpkEmploymentStatus = document.getElementById('mpk-pdf-employment-status');
+            const normalizeEmploymentText = (value) => String(value ?? '')
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .trim()
+                .toLocaleLowerCase('pl-PL');
+            const getSelectedMpkEmployment = () => mpkEmployments.find(
+                (employment) => String(employment.id) === mpkEmploymentSelect.value
+            ) ?? null;
+            const updateMpkPdfAvailability = () => {
+                const employment = getSelectedMpkEmployment();
+                const hasNumber = Boolean(String(employment?.employee_number ?? '').trim());
+                mpkPdfFile.disabled = !hasNumber;
+                mpkPdfSubmit.disabled = !hasNumber;
+                if (mpkEmployments.length === 0) {
+                    mpkEmploymentStatus.textContent = 'Dodaj zatrudnienie MPK Poznań w Ustawieniach, aby włączyć import.';
+                } else if (!employment || !hasNumber) {
+                    mpkEmploymentStatus.textContent = 'Uzupełnij numer służbowy przy zatrudnieniu MPK Poznań w Ustawieniach.';
+                } else {
+                    mpkEmploymentStatus.textContent = 'Numer służbowy jest gotowy do dopasowania z listą.';
+                }
+            };
+            mpkEmploymentSelect.addEventListener('change', updateMpkPdfAvailability);
 
             fetch(`../api/ustawienia.php?timestamp=${Date.now()}`)
-                .then((response) => response.ok ? response.json() : null)
+                .then((response) => {
+                    if (!response.ok) throw new Error(`Odpowiedź serwera: ${response.status}`);
+                    return response.json();
+                })
                 .then((user) => {
-                    const employments = user?.employments ?? [];
+                    if (!user || typeof user !== 'object') {
+                        throw new Error('Odpowiedź ustawień ma nieprawidłowy format.');
+                    }
+                    const employments = Array.isArray(user.employments) ? user.employments : [];
+                    mpkEmployments = employments.filter((employment) =>
+                        normalizeEmploymentText(employment.company).includes('mpk')
+                        && normalizeEmploymentText(employment.city) === 'poznan'
+                    );
+                    mpkEmploymentSelect.replaceChildren();
+                    const mpkPlaceholder = document.createElement('option');
+                    mpkPlaceholder.value = '';
+                    mpkPlaceholder.textContent = 'Wybierz zatrudnienie';
+                    mpkEmploymentSelect.appendChild(mpkPlaceholder);
+                    mpkEmployments.forEach((employment) => {
+                        const option = document.createElement('option');
+                        option.value = String(employment.id);
+                        option.textContent = employment.company;
+                        option.disabled = !String(employment.employee_number ?? '').trim();
+                        mpkEmploymentSelect.appendChild(option);
+                    });
+                    const firstConfiguredMpkEmployment = mpkEmployments.find(
+                        (employment) => String(employment.employee_number ?? '').trim() !== ''
+                    );
+                    if (firstConfiguredMpkEmployment) {
+                        mpkEmploymentSelect.value = String(firstConfiguredMpkEmployment.id);
+                    }
+                    mpkEmploymentSelect.disabled = mpkEmployments.length === 0;
+                    updateMpkPdfAvailability();
                     const hasWrobelEmployment = employments.some(
                         (employment) => employment.company.trim().toLocaleLowerCase('pl-PL') === 'wróbel'
                     );
@@ -365,9 +598,29 @@
                     if (employments.length > 0) {
                         companySelect.value = employments[0].company;
                         syncCompanyFromSelect();
+                    } else {
+                        companySettingsStatus.textContent = 'Nie skonfigurowano firmy w Ustawieniach. Wybierz „Inna firma…”, aby wpisać ją ręcznie.';
+                        companySettingsStatus.classList.remove('d-none');
+                        companySelect.value = customCompanyOption;
+                        syncCompanyFromSelect();
                     }
                 })
-                .catch(() => {})
+                .catch((error) => {
+                    console.error('Nie udało się pobrać firm z Ustawień.', error);
+                    mpkEmployments = [];
+                    mpkEmploymentSelect.replaceChildren();
+                    const option = document.createElement('option');
+                    option.value = '';
+                    option.textContent = 'Nie udało się pobrać zatrudnień';
+                    mpkEmploymentSelect.appendChild(option);
+                    mpkEmploymentSelect.disabled = true;
+                    updateMpkPdfAvailability();
+                    mpkEmploymentStatus.textContent = 'Nie udało się pobrać zatrudnień. Odśwież stronę i spróbuj ponownie.';
+                    companySettingsStatus.textContent = 'Nie udało się pobrać listy firm z Ustawień. Możesz wybrać „Inna firma…” i wpisać nazwę ręcznie.';
+                    companySettingsStatus.classList.remove('d-none');
+                    companySelect.value = customCompanyOption;
+                    syncCompanyFromSelect();
+                })
                 .finally(() => {
                     const copyKey = 'graficon-service-copy';
                     const copiedService = sessionStorage.getItem(copyKey);
@@ -393,12 +646,9 @@
                             const copiedCompany = document.getElementById('company').value;
                             const matchingCompany = Array.from(companySelect.options)
                                 .some((option) => option.value === copiedCompany);
-                            companySelect.value = matchingCompany ? copiedCompany : '';
+                            companySelect.value = matchingCompany ? copiedCompany : customCompanyOption;
+                            if (!matchingCompany) customCompanyValue = copiedCompany;
                             syncCompanyFromSelect();
-                            if (!matchingCompany) {
-                                companyInput.value = copiedCompany;
-                                companyInput.readOnly = false;
-                            }
                             message.className = 'alert alert-info';
                             message.textContent = 'Dane służby skopiowano do formularza. Zmień datę lub inne pola przed zapisaniem.';
                             copyApplied = true;
@@ -420,6 +670,7 @@
                     if (copyApplied) {
                         ['service-name', 'start-time', 'start-place', 'end-time', 'end-place', 'company']
                             .forEach((fieldId) => document.getElementById(fieldId).dispatchEvent(new Event('change', { bubbles: true })));
+                        document.getElementById('date').focus();
                     }
                 });
 
@@ -433,7 +684,49 @@
                 message.insertAdjacentElement('afterend', announcementMessage);
             };
 
-            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+            const loadExternalScript = (src, integrity) => new Promise((resolve, reject) => {
+                const script = document.createElement('script');
+                script.src = src;
+                script.integrity = integrity;
+                script.crossOrigin = 'anonymous';
+                script.async = true;
+                script.onload = resolve;
+                script.onerror = () => reject(new Error(`Nie udało się załadować biblioteki z ${new URL(src).hostname}.`));
+                document.head.appendChild(script);
+            });
+            let pdfJsPromise;
+            const loadPdfJs = () => {
+                if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+                if (!pdfJsPromise) {
+                    pdfJsPromise = loadExternalScript(
+                        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
+                        'sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e'
+                    ).then(() => {
+                        if (!window.pdfjsLib) {
+                            throw new Error('Biblioteka PDF.js nie udostępniła wymaganej funkcji.');
+                        }
+                        window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+                        return window.pdfjsLib;
+                    });
+                }
+                return pdfJsPromise;
+            };
+            let tesseractPromise;
+            const loadTesseract = () => {
+                if (window.Tesseract) return Promise.resolve(window.Tesseract);
+                if (!tesseractPromise) {
+                    tesseractPromise = loadExternalScript(
+                        'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js',
+                        'sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F'
+                    ).then(() => {
+                        if (!window.Tesseract) {
+                            throw new Error('Biblioteka Tesseract.js nie udostępniła wymaganej funkcji.');
+                        }
+                        return window.Tesseract;
+                    });
+                }
+                return tesseractPromise;
+            };
             const startImportButton = (button) => {
                 if (!button || button.disabled) return false;
                 button.disabled = true;
@@ -593,17 +886,331 @@
             };
             showServerImportProgress('gait-import-form', 'Trwa pobieranie i zapisywanie służb GAiT…');
 
-            const setupPdfImport = (formId, fileId, company) => {
+            const normalizeMpkLabel = (value) => String(value ?? '')
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .toLocaleLowerCase('pl-PL')
+                .replace(/[^a-z0-9]+/g, ' ')
+                .trim();
+            const parseMpkDate = (text) => {
+                const match = String(text).match(/(?:^|\D)(\d{1,2})[./-](\d{1,2})[./-](\d{2,4})(?!\d)/);
+                if (!match) return '';
+                const year = match[3].length === 2 ? `20${match[3]}` : match[3];
+                const date = `${year}-${match[2].padStart(2, '0')}-${match[1].padStart(2, '0')}`;
+                return isValidIsoDate(date) ? date : '';
+            };
+            const parseMpkDutyCell = (value) => {
+                const text = String(value ?? '').trim();
+                if (!text) return null;
+                const serviceMatch = text.match(/\b\d{1,4}\s*\/\s*\d{1,3}\b/);
+                const times = Array.from(text.matchAll(/\b(?:[01]?\d|2[0-3]):[0-5]\d(?::[0-5]\d)?\b/g))
+                    .map((match) => match[0].split(':').slice(0, 2).map((part) => part.padStart(2, '0')).join(':'));
+                return {
+                    service_name: serviceMatch ? serviceMatch[0].replace(/\s+/g, '') : '',
+                    start_time: times[0] ?? '',
+                    end_time: times[1] ?? '',
+                };
+            };
+            const parseMpkPdf = async (pdf, progress) => {
+                const employment = getSelectedMpkEmployment();
+                const employeeNumber = String(employment?.employee_number ?? '').trim();
+                if (!employeeNumber) throw new Error('Wybierz zatrudnienie MPK z uzupełnionym numerem służbowym.');
+
+                const employeeNumberKey = normalizeMpkLabel(employeeNumber).replace(/\s+/g, '');
+                const services = [];
+                const seenServices = new Set();
+                let matchedRows = 0;
+                let documentDate = '';
+                let columnStarts = null;
+
+                for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+                    progress(`Odczytywanie listy MPK — strona ${pageNumber} z ${pdf.numPages}`, 5 + (pageNumber / pdf.numPages) * 80);
+                    const page = await pdf.getPage(pageNumber);
+                    const content = await page.getTextContent();
+                    const textItems = content.items
+                        .filter((item) => typeof item.str === 'string' && item.str.trim() && item.transform?.length >= 6)
+                        .map((item) => ({
+                            text: item.str.trim(),
+                            x: item.transform[4],
+                            y: item.transform[5],
+                            width: Number(item.width) || 0,
+                        }));
+                    const pageText = textItems.map((item) => item.text).join(' ');
+                    documentDate = parseMpkDate(pageText) || documentDate;
+
+                    const lines = new Map();
+                    textItems.forEach((item) => {
+                        const lineY = Math.round(item.y);
+                        if (!lines.has(lineY)) lines.set(lineY, []);
+                        lines.get(lineY).push(item);
+                    });
+                    const lineValues = Array.from(lines.values()).map((line) => line.sort((a, b) => a.x - b.x));
+                    const headerLine = lineValues.find((line) => {
+                        const label = normalizeMpkLabel(line.map((item) => item.text).join(' '));
+                        return ['nr sl', 'plan', 'aktualizacja', 'komentarz', 'godz w pl'].every((name) => label.includes(name));
+                    });
+                    if (headerLine) {
+                        const tokens = headerLine.flatMap((item) =>
+                            normalizeMpkLabel(item.text).split(' ').filter(Boolean).map((token) => ({ token, x: item.x }))
+                        );
+                        const findColumnX = (label) => {
+                            const target = normalizeMpkLabel(label).split(' ');
+                            for (let index = 0; index <= tokens.length - target.length; index++) {
+                                if (target.every((token, offset) => tokens[index + offset].token === token)) {
+                                    return tokens[index].x;
+                                }
+                            }
+                            return null;
+                        };
+                        const starts = ['Nr Sl', 'Plan', 'Aktualizacja', 'Komentarz', 'Godz w pl.'].map(findColumnX);
+                        if (starts.every((x) => Number.isFinite(x))
+                            && starts.every((x, index) => index === 0 || x > starts[index - 1])) {
+                            columnStarts = starts;
+                        }
+                    }
+                    if (!columnStarts) continue;
+
+                    const getCell = (line, columnIndex) => {
+                        const start = columnStarts[columnIndex];
+                        const end = columnStarts[columnIndex + 1] ?? Number.POSITIVE_INFINITY;
+                        return line
+                            .filter((item) => item.x >= start && item.x < end)
+                            .sort((a, b) => a.x - b.x)
+                            .map((item) => item.text)
+                            .join(' ')
+                            .trim();
+                    };
+                    const pageDate = parseMpkDate(pageText) || documentDate;
+                    lineValues.forEach((line) => {
+                        const rowNumber = getCell(line, 0).replace(/\s+/g, '');
+                        if (normalizeMpkLabel(rowNumber).replace(/\s+/g, '') !== employeeNumberKey) return;
+                        matchedRows++;
+
+                        const planText = getCell(line, 1);
+                        const updateText = getCell(line, 2);
+                        const hasPlan = planText !== '';
+                        const hasUpdate = updateText !== '';
+                        if (!hasPlan && !hasUpdate) return;
+
+                        const emptyCandidate = { service_name: '', start_time: '', end_time: '' };
+                        const plan = parseMpkDutyCell(planText);
+                        const update = parseMpkDutyCell(updateText);
+                        const sourceCandidates = {
+                            plan: plan ?? emptyCandidate,
+                            update: update ?? emptyCandidate,
+                        };
+                        const selected = plan ?? update ?? emptyCandidate;
+                        const commentParts = getCell(line, 3)
+                            .split(/\s+[-–—]\s+/)
+                            .map((part) => part.trim())
+                            .filter(Boolean);
+                        const service = {
+                            date: pageDate,
+                            ...selected,
+                            start_place: commentParts[0] ?? '-',
+                            end_place: commentParts[1] ?? '-',
+                            sourceCandidates,
+                            sourceChoices: hasPlan
+                                ? ['plan', 'update'].map((key) => ({
+                                    value: key,
+                                    label: key === 'plan' ? 'Plan' : 'Aktualizacja',
+                                }))
+                                : [],
+                        };
+                        const serviceKey = [
+                            service.date,
+                            service.service_name,
+                            service.start_time,
+                            service.end_time,
+                            service.start_place,
+                            service.end_place,
+                        ].join('|');
+                        if (seenServices.has(serviceKey)) return;
+                        seenServices.add(serviceKey);
+                        services.push(service);
+                    });
+                }
+
+                if (matchedRows === 0) {
+                    throw new Error(`Nie znaleziono numeru służbowego ${employeeNumber} w kolumnie „Nr Sl”.`);
+                }
+                if (!documentDate) throw new Error('Nie udało się odczytać daty z nagłówka PDF.');
+                if (services.length === 0) {
+                    throw new Error('Znaleziono numer służbowy, ale nie udało się odczytać służby z kolumn „Plan” ani „Aktualizacja”.');
+                }
+                return services;
+            };
+
+            const setupPdfImport = (formId, fileId, company, parsePdf = null) => {
+                const getCompany = () => typeof company === 'function' ? company() : company;
                 const pdfForm = document.getElementById(formId);
                 const pdfFile = document.getElementById(fileId);
                 const preview = pdfForm.querySelector('[data-pdf-import-preview]');
                 const previewSummary = preview.querySelector('[data-pdf-preview-summary]');
                 const previewRows = preview.querySelector('[data-pdf-preview-rows]');
                 const confirmButton = preview.querySelector('[data-pdf-import-confirm]');
+                const status = pdfForm.querySelector('[data-pdf-import-status]');
+                const statusMessage = status.querySelector('[data-pdf-import-message]');
+                const progressBar = status.querySelector('[data-pdf-import-progress]');
+                const formatServiceCount = (count) => {
+                    const lastTwoDigits = count % 100;
+                    if (count === 1) return '1 służbę';
+                    if (count % 10 >= 2 && count % 10 <= 4 && (lastTwoDigits < 12 || lastTwoDigits > 14)) {
+                        return `${count} służby`;
+                    }
+                    return `${count} służb`;
+                };
+                const getPreviewServices = () => Array.from(previewRows.querySelectorAll('tr')).map((row) => {
+                    const values = {};
+                    row.querySelectorAll('input[data-pdf-field]').forEach((input) => {
+                        values[input.dataset.pdfField] = input.value.trim();
+                    });
+                    return {
+                        date: values.date || '',
+                        service_name: values.service_name || '',
+                        start_time: values.start_time || '',
+                        start_place: values.start_place || '-',
+                        end_time: values.end_time || '',
+                        end_place: values.end_place || '-',
+                        company: getCompany(),
+                    };
+                });
+                const updatePreviewState = () => {
+                    const rows = Array.from(previewRows.querySelectorAll('tr'));
+                    const services = getPreviewServices();
+                    let invalidCount = 0;
+
+                    rows.forEach((row, index) => {
+                        const service = services[index];
+                        const fieldValidity = {
+                            date: isValidIsoDate(service.date),
+                            service_name: service.service_name.trim() !== '',
+                            start_time: isValidTime(service.start_time),
+                            end_time: isValidTime(service.end_time),
+                        };
+                        const sourceSelect = row.querySelector('[data-pdf-source]');
+                        if (Object.values(fieldValidity).some((isValid) => !isValid)
+                            || (sourceSelect && !sourceSelect.value)) invalidCount++;
+                        if (sourceSelect) sourceSelect.classList.toggle('is-invalid', !sourceSelect.value);
+                        row.querySelectorAll('input[data-pdf-field]').forEach((input) => {
+                            const isValid = fieldValidity[input.dataset.pdfField];
+                            if (typeof isValid === 'boolean') {
+                                input.classList.toggle('is-invalid', !isValid);
+                                input.setAttribute('aria-invalid', String(!isValid));
+                            } else {
+                                input.classList.remove('is-invalid');
+                                input.removeAttribute('aria-invalid');
+                            }
+                            input.setAttribute('aria-label', `Służba ${index + 1}: ${input.dataset.pdfFieldLabel}`);
+                        });
+                        const removeButton = row.querySelector('[data-remove-pdf-service]');
+                        removeButton.setAttribute(
+                            'aria-label',
+                            `Usuń służbę ${index + 1}: ${service.service_name || 'bez nazwy'}`
+                        );
+                    });
+
+                    const hiddenServices = pdfForm.querySelector('input[name="pdf_services"]');
+                    if (hiddenServices) hiddenServices.value = JSON.stringify(services);
+                    const isReady = services.length > 0 && invalidCount === 0;
+                    pdfForm.dataset.previewReady = String(isReady);
+                    confirmButton.disabled = !isReady;
+                    confirmButton.textContent = `Importuj ${formatServiceCount(services.length)}`;
+                    if (services.length === 0) {
+                        previewSummary.textContent = 'Nie ma służb do importu.';
+                        statusMessage.textContent = 'Wybierz inny plik, aby rozpocząć import ponownie.';
+                    } else if (invalidCount > 0) {
+                        previewSummary.textContent = `Odczytano ${formatServiceCount(services.length)}. Pozycji do poprawy: ${invalidCount}.`;
+                        statusMessage.textContent = 'Popraw zaznaczone pola lub usuń nieprawidłowe pozycje przed importem.';
+                    } else {
+                        previewSummary.textContent = `Odczytano ${formatServiceCount(services.length)}. Wszystkie pozycje są gotowe do importu.`;
+                        statusMessage.textContent = 'Podgląd gotowy. Potwierdź import, aby zapisać służby.';
+                    }
+                    progressBar.style.width = '100%';
+                    status.querySelector('.progress')?.setAttribute('aria-valuenow', '100');
+                };
+                const renderPreview = (services) => {
+                    const fields = [
+                        ['date', 'date', 'Data'],
+                        ['service_name', 'text', 'Nazwa służby'],
+                        ['start_time', 'time', 'Godzina rozpoczęcia'],
+                        ['end_time', 'time', 'Godzina zakończenia'],
+                        ['start_place', 'text', 'Miejsce rozpoczęcia'],
+                        ['end_place', 'text', 'Miejsce zakończenia'],
+                    ];
+                    previewRows.replaceChildren();
+                    services.forEach((service, index) => {
+                        const row = document.createElement('tr');
+                        fields.forEach(([field, type, label]) => {
+                            const cell = document.createElement('td');
+                            const input = document.createElement('input');
+                            cell.dataset.label = label;
+                            input.type = type;
+                            input.className = 'form-control form-control-sm';
+                            input.value = String(service[field] ?? '');
+                            input.dataset.pdfField = field;
+                            input.dataset.pdfFieldLabel = label;
+                            input.setAttribute('aria-label', `Służba ${index + 1}: ${label}`);
+                            if (type === 'text') input.maxLength = 255;
+                            cell.appendChild(input);
+                            row.appendChild(cell);
+                        });
+                        const actions = document.createElement('td');
+                        actions.dataset.label = 'Akcje';
+                        const removeButton = document.createElement('button');
+                        removeButton.type = 'button';
+                        removeButton.className = 'btn btn-sm btn-outline-danger';
+                        removeButton.dataset.removePdfService = '';
+                        removeButton.textContent = 'Usuń';
+                        if (Array.isArray(service.sourceChoices) && service.sourceChoices.length > 1) {
+                            const sourceSelect = document.createElement('select');
+                            sourceSelect.className = 'form-select form-select-sm mb-2';
+                            sourceSelect.dataset.pdfSource = '';
+                            sourceSelect.setAttribute('aria-label', `Służba ${index + 1}: wybierz Plan lub Aktualizację`);
+                            const placeholder = document.createElement('option');
+                            placeholder.value = '';
+                            placeholder.textContent = 'Wybierz źródło';
+                            sourceSelect.appendChild(placeholder);
+                            service.sourceChoices.forEach((choice) => {
+                                const option = document.createElement('option');
+                                option.value = choice.value;
+                                option.textContent = choice.label;
+                                sourceSelect.appendChild(option);
+                            });
+                            sourceSelect.addEventListener('change', () => {
+                                const candidate = service.sourceCandidates[sourceSelect.value];
+                                if (!candidate) return;
+                                ['service_name', 'start_time', 'end_time'].forEach((field) => {
+                                    const input = Array.from(row.querySelectorAll('input[data-pdf-field]'))
+                                        .find((item) => item.dataset.pdfField === field);
+                                    if (input) input.value = candidate[field] ?? '';
+                                });
+                                updatePreviewState();
+                            });
+                            actions.appendChild(sourceSelect);
+                        }
+                        actions.appendChild(removeButton);
+                        row.appendChild(actions);
+                        previewRows.appendChild(row);
+                    });
+                    updatePreviewState();
+                };
+
+                previewRows.addEventListener('input', updatePreviewState);
+                previewRows.addEventListener('change', updatePreviewState);
+                previewRows.addEventListener('click', (event) => {
+                    const removeButton = event.target.closest('[data-remove-pdf-service]');
+                    if (!removeButton) return;
+                    removeButton.closest('tr').remove();
+                    updatePreviewState();
+                });
                 pdfFile.addEventListener('change', () => {
                     preview.classList.add('d-none');
                     previewRows.replaceChildren();
                     confirmButton.classList.add('d-none');
+                    confirmButton.disabled = true;
+                    previewSummary.textContent = '';
+                    status.classList.add('d-none');
                     pdfForm.querySelector('input[name="pdf_services"]')?.remove();
                     pdfForm.dataset.previewReady = 'false';
                 });
@@ -612,9 +1219,6 @@
                 const pdfForm = event.currentTarget;
                 const submitButton = pdfForm.querySelector('button[type="submit"]');
                 if (!startImportButton(submitButton)) return;
-                const status = pdfForm.querySelector('[data-pdf-import-status]');
-                const statusMessage = status.querySelector('[data-pdf-import-message]');
-                const progressBar = status.querySelector('[data-pdf-import-progress]');
                 const progress = (label, value) => {
                     const percentage = Math.max(0, Math.min(100, Math.round(value)));
                     if (statusMessage.textContent !== label) statusMessage.textContent = label;
@@ -628,14 +1232,21 @@
                     status.classList.add('d-none');
                     return;
                 }
+                pdfForm.dataset.previewReady = 'false';
+                pdfForm.querySelector('input[name="pdf_services"]')?.remove();
                 preview.classList.add('d-none');
                 confirmButton.classList.add('d-none');
+                confirmButton.disabled = true;
 
                 try {
                     progress('Otwieranie pliku PDF…', 2);
                     await new Promise((resolve) => requestAnimationFrame(resolve));
-                    const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+                    const pdfjs = await loadPdfJs();
+                    const pdf = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
                     const services = [];
+                    if (parsePdf) {
+                        services.push(...await parsePdf(pdf, progress));
+                    } else {
 
                     for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
                         progress(`Odczytywanie tekstu PDF — strona ${pageNumber} z ${pdf.numPages}`, 5 + (pageNumber / pdf.numPages) * 35);
@@ -673,12 +1284,13 @@
                                 start_place: startPlace,
                                 end_time: values[endIndex].slice(0, 5).padStart(5, '0'),
                                 end_place: '-',
-                                company,
+                                company: getCompany(),
                             });
                         });
                     }
 
                     if (services.length === 0) {
+                        const tesseract = await loadTesseract();
                         for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
                             progress(`Przygotowywanie OCR — strona ${pageNumber} z ${pdf.numPages}`, 40 + ((pageNumber - 1) / pdf.numPages) * 5);
                             const page = await pdf.getPage(pageNumber);
@@ -687,7 +1299,7 @@
                             canvas.width = viewport.width;
                             canvas.height = viewport.height;
                             await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
-                            const ocr = await Tesseract.recognize(canvas, 'eng', {
+                            const ocr = await tesseract.recognize(canvas, 'eng', {
                                 logger: ({ status: ocrStatus, progress: ocrProgress }) => {
                                     if (ocrStatus === 'recognizing text' && Number.isFinite(ocrProgress)) {
                                         progress(
@@ -732,48 +1344,35 @@
                                     start_place: startPlace,
                                     end_time: values[endIndex].padStart(5, '0'),
                                     end_place: '-',
-                                    company,
+                                    company: getCompany(),
                                 });
                             });
                         }
                     }
+                    }
 
-                    const validServices = services.filter((service) => (
-                        isValidIsoDate(service.date)
-                        && isValidTime(service.start_time)
-                        && isValidTime(service.end_time)
-                        && service.service_name.trim() !== ''
-                    ));
-                    const invalidCount = services.length - validServices.length;
-                    if (validServices.length === 0) throw new Error('Nie znaleziono poprawnych służb w PDF.');
-                    progress(`Odczytano ${validServices.length} poprawnych służb. Sprawdź podgląd.`, 98);
+                    if (services.length === 0) throw new Error('Nie znaleziono służb w pliku PDF.');
+                    const previewServices = services.map((service) => ({
+                        date: String(service.date ?? ''),
+                        service_name: String(service.service_name ?? ''),
+                        start_time: String(service.start_time ?? ''),
+                        start_place: String(service.start_place ?? '-'),
+                        end_time: String(service.end_time ?? ''),
+                        end_place: String(service.end_place ?? '-'),
+                        company: getCompany(),
+                        sourceChoices: service.sourceChoices,
+                        sourceCandidates: service.sourceCandidates,
+                    }));
+                    progress(`Odczytano ${previewServices.length} pozycji. Sprawdź podgląd.`, 98);
                     pdfForm.querySelector('input[name="pdf_services"]')?.remove();
                     const input = document.createElement('input');
                     input.type = 'hidden';
                     input.name = 'pdf_services';
-                    input.value = JSON.stringify(validServices);
+                    input.value = '[]';
                     pdfForm.appendChild(input);
-                    previewRows.replaceChildren();
-                    validServices.slice(0, 10).forEach((service) => {
-                        const row = document.createElement('tr');
-                        [
-                            service.date,
-                            service.service_name,
-                            `${service.start_time}–${service.end_time}`,
-                            service.start_place,
-                        ].forEach((value) => {
-                            const cell = document.createElement('td');
-                            cell.textContent = value;
-                            row.appendChild(cell);
-                        });
-                        previewRows.appendChild(row);
-                    });
-                    previewSummary.textContent = `Odczytano ${validServices.length} poprawnych służb${validServices.length > 10 ? ' — podgląd pokazuje pierwsze 10' : ''}.`
-                        + (invalidCount > 0 ? ` Pominięto ${invalidCount} wierszy z niepełnymi lub błędnymi danymi.` : '');
+                    renderPreview(previewServices);
                     preview.classList.remove('d-none');
-                    confirmButton.textContent = `Importuj ${validServices.length} służb`;
                     confirmButton.classList.remove('d-none');
-                    pdfForm.dataset.previewReady = 'true';
                     stopImportButton(submitButton);
                 } catch (error) {
                     stopImportButton(submitButton);
@@ -794,6 +1393,16 @@
 
             setupPdfImport('pdf-form', 'pdf-file', 'RELOBUS');
             setupPdfImport('pks-pdf-form', 'pks-pdf-file', 'PKS');
+            setupPdfImport(
+                'mpk-pdf-form',
+                'mpk-pdf-file',
+                () => getSelectedMpkEmployment()?.company ?? 'MPK Poznań',
+                parseMpkPdf
+            );
+            mpkEmploymentSelect.addEventListener('change', () => {
+                mpkPdfFile.value = '';
+                mpkPdfFile.dispatchEvent(new Event('change'));
+            });
 
             fetch('../api/dodaj-sluzbe.php?credentials=1')
                 .then((response) => response.ok ? response.json() : null)
@@ -852,6 +1461,6 @@
                 message.textContent = 'Nie udało się zapisać służby. Sprawdź dane i spróbuj ponownie.';
             }
         </script>
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous" async></script>
     </body>
 </html>

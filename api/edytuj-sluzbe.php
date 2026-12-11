@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/csrf.php';
 
 session_start();
 header('Content-Type: application/json; charset=utf-8');
@@ -18,6 +19,13 @@ if (!$id) {
     http_response_code(400);
     echo json_encode(['message' => 'Nieprawidłowe ID służby.'], JSON_UNESCAPED_UNICODE);
     exit;
+}
+
+$fromHistory = ($_POST['return_to'] ?? '') === 'history';
+$editUrl = "pages/edytuj-sluzbe.html?id={$id}" . ($fromHistory ? '&from=history' : '');
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    requireCsrfToken();
 }
 
 try {
@@ -71,7 +79,7 @@ try {
         || !$validStartTime || $validStartTime->format('H:i') !== $startTime
         || !$validEndTime || $validEndTime->format('H:i') !== $endTime
     ) {
-        header('Location: ' . applicationPath("pages/edytuj-sluzbe.html?id={$id}&result=error"), true, 303);
+        header('Location: ' . applicationPath($editUrl . '&result=error'), true, 303);
         exit;
     }
 
@@ -84,7 +92,7 @@ try {
     $currentStatement->execute(['id' => $id, 'user_id' => $_SESSION['user_id']]);
     $currentService = $currentStatement->fetch();
     if ($currentService === false) {
-        header('Location: ' . applicationPath("pages/edytuj-sluzbe.html?id={$id}&result=error"), true, 303);
+        header('Location: ' . applicationPath($editUrl . '&result=error'), true, 303);
         exit;
     }
     $vehicleCount = null;
@@ -95,7 +103,7 @@ try {
             ['options' => ['min_range' => 1, 'max_range' => 9999]]
         );
         if ($vehicleCount === false) {
-            header('Location: ' . applicationPath("pages/edytuj-sluzbe.html?id={$id}&result=error"), true, 303);
+            header('Location: ' . applicationPath($editUrl . '&result=error'), true, 303);
             exit;
         }
         $serviceName = 'Wodory';
@@ -136,7 +144,7 @@ try {
         }
 
         if ($serviceStart < $existingEnd && $existingStart < $serviceEnd) {
-            header('Location: ' . applicationPath("pages/edytuj-sluzbe.html?id={$id}&result=overlap"), true, 303);
+            header('Location: ' . applicationPath($editUrl . '&result=overlap'), true, 303);
             exit;
         }
     }
@@ -167,11 +175,14 @@ try {
         'user_id' => $_SESSION['user_id'],
     ]);
 
-    header('Location: ' . applicationPath("pages/grafik.html?result=updated&edited_id={$id}"), true, 303);
+    $returnUrl = $fromHistory
+        ? 'pages/historia-sluzb.html?result=updated&month=' . substr($date, 0, 7) . "&edited_id={$id}"
+        : "pages/grafik.html?result=updated&edited_id={$id}";
+    header('Location: ' . applicationPath($returnUrl), true, 303);
     exit;
 } catch (Throwable $exception) {
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-        header('Location: ' . applicationPath("pages/edytuj-sluzbe.html?id={$id}&result=error"), true, 303);
+        header('Location: ' . applicationPath($editUrl . '&result=error'), true, 303);
         exit;
     }
 

@@ -1,0 +1,8 @@
+{
+    "name": "graficon/service-reminders",
+    "description": "Web Push notifications for Graficon service reminders",
+    "type": "project",
+    "require": {
+        "minishlink/web-push": "^10.0"
+    }
+}

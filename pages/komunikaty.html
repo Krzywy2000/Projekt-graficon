@@ -7,12 +7,13 @@
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
         <link rel="icon" href="../assets/favicon/favicon.svg?v=2" type="image/svg+xml">
         <link rel="manifest" href="../manifest.webmanifest">
-        <link rel="stylesheet" href="../assets/loading.css">
+        <link rel="stylesheet" href="../assets/loading.css?v=2">
         <script src="../assets/loading.js"></script>
         <meta name="theme-color" content="#111719">
         <link rel="stylesheet" href="../assets/theme.css">
     </head>
     <body class="app-shell d-flex flex-column min-vh-100 bg-body-tertiary text-light">
+        <a class="skip-link" href="#main-content">Pomiń nawigację i przejdź do treści głównej</a>
         <nav class="navbar navbar-expand-lg navbar-dark bg-dark" aria-label="Główna nawigacja">
             <div class="container">
                 <a class="navbar-brand" href="../index.html"><img src="../assets/logo-nowe/logo-poziome.png" alt="Graficon" width="152" height="44" class="img-fluid" style="object-fit: contain;"></a>
@@ -33,9 +34,13 @@
                 </div>
             </div>
         </nav>
-        <main class="container flex-grow-1 py-5">
-            <h1 class="h3 mb-1">Komunikaty</h1>
-            <p class="text-body-secondary mb-4">Wszystkie aktualne komunikaty.</p>
+        <main id="main-content" tabindex="-1" class="container flex-grow-1 py-5">
+            <header class="app-page-header">
+                <div>
+                    <h1 class="h3 mb-1">Komunikaty</h1>
+                    <p class="text-body-secondary mb-0">Wszystkie aktualne komunikaty.</p>
+                </div>
+            </header>
             <div class="row g-4">
                 <div class="col-12 col-lg-6">
                     <section class="card bg-body border-secondary shadow-lg h-100" aria-labelledby="gait-announcements-title">
@@ -63,7 +68,7 @@
             </div>
         </main>
         <footer class="bg-dark text-white py-3">
-            <div class="container"><p class="text-white-50 small text-center mb-0">&copy; 2026 Graficon. Wszystkie prawa zastrzeżone. · Wersja 1.3</p></div>
+            <div class="container"><p class="text-white-50 small text-center mb-0">&copy; 2026 Graficon. Wszystkie prawa zastrzeżone. · Wersja 1.5</p></div>
         </footer>
         <script src="../assets/data-state.js"></script>
         <script src="../assets/navigation.js"></script>

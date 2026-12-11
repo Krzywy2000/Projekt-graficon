@@ -16,6 +16,27 @@ if (!isset($_SESSION['user_id'])) {
 try {
     $connection = databaseConnection();
 
+    $allUsers = ($_GET['all_users'] ?? '') === '1';
+    $nearestPerUser = $allUsers
+        ? 'AND g.id = (
+               SELECT candidate.id
+               FROM grafik_biezacy AS candidate
+               WHERE candidate.id_pracownika = u.id
+                 AND (
+                     CASE
+                         WHEN candidate.liczba_pojazdow IS NOT NULL
+                             THEN TIMESTAMP(candidate.Data, candidate.godzina_zakoczenia) + INTERVAL 1 MINUTE
+                         WHEN candidate.godzina_zakoczenia <= candidate.godzina_rozpoczecia
+                             THEN TIMESTAMP(candidate.Data, candidate.godzina_zakoczenia) + INTERVAL 1 DAY
+                         ELSE TIMESTAMP(candidate.Data, candidate.godzina_zakoczenia)
+                     END
+                 ) >= NOW()
+               ORDER BY candidate.Data ASC, candidate.godzina_rozpoczecia ASC, candidate.id ASC
+               LIMIT 1
+           )'
+        : '';
+    $limit = $allUsers ? '' : 'LIMIT 1';
+
     $statement = $connection->prepare(
         'SELECT g.Data, g.nazwa_sluzby, g.godzina_rozpoczecia, g.miejsce_rozpoczecia,
             g.godzina_zakoczenia, g.miejsce_zakonczenia, g.firma, g.liczba_pojazdow,
@@ -47,15 +68,17 @@ try {
                    ELSE TIMESTAMP(g.Data, g.godzina_zakoczenia)
                END
            ) >= NOW()
-         ORDER BY g.Data ASC, g.godzina_rozpoczecia ASC
-         LIMIT 1'
+         ' . $nearestPerUser . '
+         ORDER BY g.Data ASC, g.godzina_rozpoczecia ASC, g.id ASC
+         ' . $limit
     );
     $statement->execute([
         'share' => 'yes',
         'current_user_id' => $_SESSION['user_id'],
     ]);
 
-    echo json_encode($statement->fetch() ?: null, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
+    $result = $allUsers ? $statement->fetchAll() : ($statement->fetch() ?: null);
+    echo json_encode($result, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
 } catch (Throwable $exception) {
     http_response_code(500);
     echo json_encode(['message' => 'Nie udało się pobrać udostępnionej służby.'], JSON_UNESCAPED_UNICODE);
