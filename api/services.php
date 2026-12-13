@@ -18,7 +18,8 @@ $connection = databaseConnection();
 try {
     $query = $connection->prepare(
         'SELECT id, Data, nazwa_sluzby, godzina_rozpoczecia, miejsce_rozpoczecia,
-                godzina_zakoczenia, miejsce_zakonczenia, firma, liczba_pojazdow, uwagi_grafikowe
+                godzina_zakoczenia, miejsce_zakonczenia, firma, numer_taborowy,
+                liczba_pojazdow, uwagi_grafikowe
          FROM grafik_biezacy
          WHERE id_pracownika = :user_id
                      AND (
@@ -38,7 +39,8 @@ try {
 
     $completedTodayQuery = $connection->prepare(
         'SELECT id, Data, nazwa_sluzby, godzina_rozpoczecia, miejsce_rozpoczecia,
-                godzina_zakoczenia, miejsce_zakonczenia, firma, liczba_pojazdow, uwagi_grafikowe
+                godzina_zakoczenia, miejsce_zakonczenia, firma, numer_taborowy,
+                liczba_pojazdow, uwagi_grafikowe
          FROM grafik_biezacy
          WHERE id_pracownika = :user_id
            AND Data = CURDATE()

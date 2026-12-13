@@ -79,7 +79,7 @@
             });
             const meta = document.createElement('div');
             meta.className = 'mobile-bottom-nav-meta';
-            meta.textContent = '© 2026 Graficon · Wersja 1.5';
+            meta.textContent = '© 2026 Graficon · Wersja 1.6';
             bottomNav.appendChild(meta);
 
             const backdrop = document.createElement('button');

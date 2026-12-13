@@ -13,16 +13,25 @@ if (!isset($_SESSION['user_id'])) {
     exit;
 }
 
-const CURRENT_APP_VERSION = '1.5';
+const CURRENT_APP_VERSION = '1.6';
 
 // Historia zmian pokazywana w oknie pop-up po zalogowaniu (najnowsza wersja pierwsza).
 const CHANGELOG_HISTORY = [
     [
+        'version' => '1.6',
+        'date' => '2026-12-13',
+        'items' => [
+            'Dodano opcjonalny numer służbowy przypisywany osobno do każdego zatrudnienia.',
+            'Dodano import listy służb MPK Poznań z PDF: aplikacja wyszukuje numer służbowy wybranego zatrudnienia, wybiera aktualizację zamiast planu, jeśli jest dostępna, i pokazuje dane do sprawdzenia przed zapisem.',
+            'W panelu „Teraz i dalej” można teraz szybko uzupełnić numer pojazdu trwającej służby, jeśli nie został zapisany wcześniej.',
+            'Strona Statystyk została podzielona na czytelne sekcje: podsumowanie i porównanie, czas pracy, firmy i kwoty oraz prowadzone pojazdy.',
+            'Przygotowano bezpieczną, powtarzalną migrację bazy danych dodającą kolumnę numeru służbowego do zatrudnień.',
+        ],
+    ],
+    [
         'version' => '1.5',
         'date' => '2026-12-09',
         'items' => [
-            'W Ustawieniach możesz podać opcjonalny numer służbowy osobno dla każdego zatrudnienia.',
-            'Dodano import listy służb MPK Poznań z PDF: aplikacja wyszukuje numer służbowy wybranego zatrudnienia, wybiera aktualizację zamiast planu, jeśli jest dostępna, i pokazuje dane do sprawdzenia przed zapisem.',
             'Na telefonie tygodniowy Grafik pokazuje całą dobę na taśmie czasu bez poziomego przewijania. Krótkie służby mają większe pola dotykowe i widoczne nazwy.',
             'Poprawiono czytelność przycisków w jasnym i ciemnym motywie, wyrównanie ich zawartości oraz wygodę dotykania przycisków i dni kalendarza na telefonie.',
             'Usunięto problem z polami wyboru, który mógł powodować zapętlenie działania i zawieszanie strony.',

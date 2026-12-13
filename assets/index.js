@@ -13,7 +13,6 @@ const serviceColumnLabels = [
 ];
 const scheduleNotes = document.getElementById('schedule-notes');
 const otherUsersService = document.getElementById('other-users-service');
-const homeAlerts = document.getElementById('home-alerts');
 const welcomeMessage = document.getElementById('welcome-message');
 const welcomeEyebrow = document.getElementById('welcome-eyebrow');
 const welcomeSyncStatus = document.getElementById('welcome-sync-status');
@@ -60,6 +59,9 @@ const vehicleNotificationsCount = document.getElementById('vehicle-notifications
 const vehicleNotificationsSummary = document.getElementById('vehicle-notifications-summary');
 const vehicleNotificationsList = document.getElementById('vehicle-notifications-list');
 const homeAnnouncementSummary = document.getElementById('home-notification-announcements-summary');
+const systemNotificationsList = document.getElementById('home-system-notifications');
+let vehicleNotificationCount = 0;
+let systemNotificationCount = 0;
 let gaitAnnouncementStatus = 'loading';
 let gaitAnnouncementCount = 0;
 let ztmAnnouncementStatus = 'loading';
@@ -88,6 +90,44 @@ const formatVehicleNotificationCount = (count) => {
         ? `${count} nowe wpisy`
         : `${count} nowych wpisów`;
 };
+const updateTopNotificationCount = () => {
+    const total = vehicleNotificationCount + systemNotificationCount;
+    vehicleNotificationsCount.hidden = total === 0;
+    vehicleNotificationsCount.textContent = total > 99 ? '99+' : String(total);
+    vehicleNotificationsToggle.setAttribute(
+        'aria-label',
+        total === 0
+            ? 'Powiadomienia i komunikaty'
+            : `Powiadomienia i komunikaty: ${total}`
+    );
+};
+const addSystemNotification = (message, type = 'warning') => {
+    if (!systemNotificationsList) return;
+    const existingMessages = Array.from(systemNotificationsList.querySelectorAll('.home-notification-note'));
+    if (existingMessages.some((item) => item.textContent === message)) return;
+    const empty = systemNotificationsList.querySelector('.home-notification-empty');
+    if (empty) empty.remove();
+
+    const item = document.createElement('article');
+    item.className = `home-notification-item home-notification-system-item is-${type}`;
+
+    const messageElement = document.createElement('p');
+    messageElement.className = 'home-notification-note';
+    messageElement.textContent = message;
+    item.appendChild(messageElement);
+
+    systemNotificationsList.appendChild(item);
+    systemNotificationCount += 1;
+    updateTopNotificationCount();
+};
+const renderSystemNotificationEmpty = () => {
+    if (!systemNotificationsList) return;
+    if (systemNotificationsList.childElementCount > 0) return;
+    const empty = document.createElement('p');
+    empty.className = 'home-notification-empty';
+    empty.textContent = 'Brak powiadomień systemowych.';
+    systemNotificationsList.appendChild(empty);
+};
 const loadVehicleNotifications = () => {
     vehicleNotificationsList.setAttribute('aria-busy', 'true');
     return fetch(`api/vehicle-notifications.php?timestamp=${Date.now()}`)
@@ -106,13 +146,10 @@ const loadVehicleNotifications = () => {
                 throw new Error('Nieprawidłowa odpowiedź powiadomień.');
             }
 
-            vehicleNotificationsCount.hidden = data.total === 0;
-            vehicleNotificationsCount.textContent = data.total > 99 ? '99+' : String(data.total);
+            vehicleNotificationCount = data.total;
+            updateTopNotificationCount();
             const countLabel = formatVehicleNotificationCount(data.total);
-            vehicleNotificationsToggle.setAttribute(
-                'aria-label',
-                `Powiadomienia: ${countLabel} ${data.total === 1 ? 'do pojazdu' : 'do pojazdów'}`
-            );
+            updateTopNotificationCount();
             vehicleNotificationsSummary.textContent = data.total === 0
                 ? 'Brak nowych wpisów od poprzedniego logowania.'
                 : `${countLabel} od poprzedniego logowania.`;
@@ -161,8 +198,9 @@ const loadVehicleNotifications = () => {
             }
         })
         .catch(() => {
-            vehicleNotificationsCount.hidden = true;
-            vehicleNotificationsToggle.setAttribute('aria-label', 'Powiadomienia o nowych wpisach do pojazdów');
+            vehicleNotificationCount = 0;
+            updateTopNotificationCount();
+            updateTopNotificationCount();
             vehicleNotificationsSummary.textContent = 'Powiadomienia są chwilowo niedostępne.';
             vehicleNotificationsList.replaceChildren();
             const errorMessage = document.createElement('p');
@@ -174,6 +212,7 @@ const loadVehicleNotifications = () => {
             vehicleNotificationsList.setAttribute('aria-busy', 'false');
         });
 };
+renderSystemNotificationEmpty();
 loadVehicleNotifications();
 
 dataState.showPanelLoading(document.getElementById('upcoming-services-body'), 'Ładowanie najbliższych dni...');
@@ -417,19 +456,6 @@ const hasVehicleCount = (service) =>
     service.liczba_pojazdow !== undefined &&
     service.liczba_pojazdow !== '';
 
-const renderHomeAlert = (type, html) => {
-    const alert = document.createElement('div');
-    alert.className = `alert alert-${type} alert-dismissible fade show py-2 px-3 mb-2 small`;
-    alert.setAttribute('role', 'alert');
-    alert.innerHTML = html;
-    const closeButton = document.createElement('button');
-    closeButton.type = 'button';
-    closeButton.className = 'btn-close';
-    closeButton.setAttribute('data-bs-dismiss', 'alert');
-    closeButton.setAttribute('aria-label', 'Zamknij');
-    alert.appendChild(closeButton);
-    homeAlerts.appendChild(alert);
-};
 const syncParams = new URLSearchParams(window.location.search);
 const syncTimestamp = syncParams.get('sync_at');
 const parsedSyncAt = syncTimestamp ? new Date(syncTimestamp) : new Date();
@@ -494,13 +520,13 @@ const renderSyncReport = (report) => {
         addItem(`Służby GAiT zsynchronizowane. Dodano: ${report.imported || 0}, zaktualizowano: ${report.updated || 0}.`);
     } else if (report.gait_services === 'overlap') {
         addItem('Służby GAiT zsynchronizowane z wykrytymi nakładającymi się służbami.', 'warning');
-        renderHomeAlert('warning', `Służby GAiT zsynchronizowane (dodano: ${report.imported || 0}, zaktualizowano: ${report.updated || 0}), ale wykryto służby nakładające się czasowo. <a href="pages/grafik.html" class="alert-link">Sprawdź grafik</a>.`);
+        addSystemNotification(`Służby GAiT zsynchronizowane (dodano: ${report.imported || 0}, zaktualizowano: ${report.updated || 0}), ale wykryto służby nakładające się czasowo.`);
     } else if (report.gait_services === 'error') {
         addItem('Nie udało się zsynchronizować służb GAiT.', 'error');
-        renderHomeAlert('warning', 'Nie udało się zsynchronizować służb GAiT. Sprawdź dane logowania lub <a href="pages/dodaj-sluzbe.html" class="alert-link">zaimportuj grafik ręcznie</a>.');
+        addSystemNotification('Nie udało się zsynchronizować służb GAiT. Sprawdź dane logowania lub zaimportuj grafik ręcznie.');
     } else if (report.gait_services === 'missing_credentials') {
         addItem('Automatyczna synchronizacja służb GAiT wymaga uzupełnienia danych logowania.', 'warning');
-        renderHomeAlert('warning', 'Automatyczna synchronizacja GAiT nie została uruchomiona, ponieważ brakuje zapisanych danych logowania. <a href="pages/ustawienia.html" class="alert-link">Sprawdź ustawienia</a>.');
+        addSystemNotification('Automatyczna synchronizacja GAiT nie została uruchomiona, ponieważ brakuje zapisanych danych logowania.');
     } else if (report.gait_services === 'disabled') {
         addItem('Automatyczna synchronizacja służb GAiT jest wyłączona.', 'info');
     }
@@ -509,21 +535,21 @@ const renderSyncReport = (report) => {
         addItem(`Komunikaty GAiT zsynchronizowane. Dodano: ${report.announcements || 0}.`);
     } else if (report.gait_announcements === 'error') {
         addItem('Nie udało się zsynchronizować komunikatów GAiT.', 'error');
-        renderHomeAlert('warning', 'Nie udało się zsynchronizować komunikatów GAiT.');
+        addSystemNotification('Nie udało się zsynchronizować komunikatów GAiT.');
     }
 
     if (report.ztm_sync === 'success') {
         addItem(`Baza pojazdów ZTM zsynchronizowana. Znaleziono ${report.ztm_count || 0} autobusów.`);
     } else if (report.ztm_sync === 'error') {
         addItem('Nie udało się zsynchronizować bazy pojazdów ZTM.', 'error');
-        renderHomeAlert('warning', 'Nie udało się zsynchronizować bazy pojazdów ZTM. <a href="pages/baza-pojazdow.html" class="alert-link">Otwórz bazę pojazdów</a>, aby sprawdzić dostępne dane.');
+        addSystemNotification('Nie udało się zsynchronizować bazy pojazdów ZTM.');
     }
 
     if (report.cristalbus_sync === 'success') {
         addItem(`Historia usług pojazdów odświeżona. Wpisów: ${report.cristalbus_saved || 0}.`);
     } else if (report.cristalbus_sync === 'error') {
         addItem('Nie udało się odświeżyć historii usług pojazdów.', 'error');
-        renderHomeAlert('warning', 'Nie udało się odświeżyć historii usług pojazdów. <a href="pages/baza-pojazdow.html" class="alert-link">Otwórz bazę pojazdów</a>, aby sprawdzić dostępne dane.');
+        addSystemNotification('Nie udało się odświeżyć historii usług pojazdów.');
     }
 };
 
@@ -801,6 +827,98 @@ const renderCurrentService = () => {
             settingsLink.textContent = 'Zmień';
             reminder.append(reminderLabel, settingsLink);
             details.appendChild(reminder);
+        } else {
+            const fleetNumber = String(service.numer_taborowy || '').trim();
+            if (!fleetNumber) {
+                const vehicleForm = document.createElement('form');
+                vehicleForm.className = 'current-service-vehicle-form';
+                vehicleForm.noValidate = true;
+
+                const label = document.createElement('label');
+                label.className = 'form-label mb-1';
+                label.htmlFor = `fleet-number-${service.id}`;
+                label.textContent = 'Przypisany wóz';
+
+                const controls = document.createElement('div');
+                controls.className = 'current-service-vehicle-controls';
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.id = `fleet-number-${service.id}`;
+                input.name = 'fleet_number';
+                input.className = 'form-control';
+                input.maxLength = 50;
+                input.placeholder = 'Np. 1234';
+                input.autocomplete = 'off';
+                input.required = true;
+
+                const saveButton = document.createElement('button');
+                saveButton.type = 'submit';
+                saveButton.className = 'btn btn-sm btn-primary';
+                saveButton.textContent = 'Zapisz wóz';
+
+                const status = document.createElement('p');
+                status.className = 'current-service-vehicle-status';
+                status.setAttribute('aria-live', 'polite');
+
+                controls.append(input, saveButton);
+                vehicleForm.append(label, controls, status);
+                details.appendChild(vehicleForm);
+
+                vehicleForm.addEventListener('submit', async (event) => {
+                    event.preventDefault();
+                    const value = input.value.trim();
+                    if (!value) {
+                        status.textContent = 'Wpisz numer pojazdu.';
+                        input.focus();
+                        return;
+                    }
+
+                    saveButton.disabled = true;
+                    input.disabled = true;
+                    status.textContent = 'Zapisywanie...';
+
+                    try {
+                        const csrfResponse = await fetch('api/csrf-token.php', { cache: 'no-store' });
+                        if (csrfResponse.status === 401) {
+                            window.location.href = 'pages/logowanie.html';
+                            return;
+                        }
+                        if (!csrfResponse.ok) throw new Error('Nie udało się pobrać tokenu bezpieczeństwa.');
+                        const csrfData = await csrfResponse.json();
+                        if (typeof csrfData.token !== 'string' || !csrfData.token) {
+                            throw new Error('Nieprawidłowy token bezpieczeństwa.');
+                        }
+
+                        const formData = new FormData();
+                        formData.set('service_id', String(service.id));
+                        formData.set('fleet_number', value);
+                        formData.set('csrf_token', csrfData.token);
+                        const response = await fetch('api/aktualizuj-pojazd-sluzby.php', {
+                            method: 'POST',
+                            body: formData,
+                        });
+                        const data = await response.json();
+                        if (!response.ok) throw new Error(data.message || 'Nie udało się zapisać numeru pojazdu.');
+
+                        service.numer_taborowy = data.fleet_number;
+                        vehicleForm.remove();
+                        const saved = document.createElement('p');
+                        saved.className = 'current-service-vehicle-status is-success';
+                        saved.textContent = `Pojazd: ${data.fleet_number}`;
+                        details.appendChild(saved);
+                    } catch (error) {
+                        status.textContent = error.message || 'Nie udało się zapisać numeru pojazdu.';
+                        saveButton.disabled = false;
+                        input.disabled = false;
+                        input.focus();
+                    }
+                });
+            } else {
+                const saved = document.createElement('p');
+                saved.className = 'current-service-vehicle-status is-success';
+                saved.textContent = `Pojazd: ${fleetNumber}`;
+                details.appendChild(saved);
+            }
         }
         card.append(tags, details);
         const countdown = part('', 'current-service-countdown');
@@ -1096,7 +1214,7 @@ const loadUpcomingServices = () => {
         renderUpcomingServices();
         window.graficonCheckServiceReminders?.(services);
         if (services.length === 0) {
-            renderHomeAlert('info', 'Twój grafik jest pusty. <a href="pages/dodaj-sluzbe.html" class="alert-link">Zaimportuj dane</a>, aby zobaczyć nadchodzące służby.');
+            addSystemNotification('Twój grafik jest pusty. Zaimportuj dane, aby zobaczyć nadchodzące służby.', 'info');
         }
     })
     .catch(() => {
@@ -1173,11 +1291,8 @@ const loadDefaultVehicle = () => fetch(`api/pojazd-domyslny.php?timestamp=${Date
         defaultVehicleEmptyState.hidden = hasVehicleNotes || hasVehicleServices;
     })
     .catch(() => {
-        if (!defaultVehicleLoadError) {
-            defaultVehicleLoadError = document.createElement('div');
-            homeAlerts.appendChild(defaultVehicleLoadError);
-        }
-        dataState.showPanelError(defaultVehicleLoadError, 'Nie udało się pobrać danych pojazdu domyślnego.', loadDefaultVehicle);
+        defaultVehicleLoadError = null;
+        addSystemNotification('Nie udało się pobrać danych pojazdu domyślnego.', 'error');
     });
 loadDefaultVehicle();
 

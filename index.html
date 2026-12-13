@@ -196,6 +196,32 @@
                 background: var(--graficon-surface-light);
             }
 
+            .home-notification-system {
+                border-top: 1px solid var(--graficon-line);
+            }
+
+            .home-notification-system h3 {
+                margin: 0;
+                padding: 0.65rem 1rem 0.25rem;
+                color: var(--graficon-muted);
+                font-size: 0.68rem;
+                font-weight: 800;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+            }
+
+            .home-notification-system-item.is-error {
+                border-left: 3px solid var(--bs-danger);
+            }
+
+            .home-notification-system-item.is-warning {
+                border-left: 3px solid var(--graficon-warning);
+            }
+
+            .home-notification-system-item.is-info {
+                border-left: 3px solid var(--graficon-accent-border);
+            }
+
             .home-notification-announcements h3 {
                 margin: 0;
                 color: var(--graficon-text);
@@ -1065,6 +1091,10 @@
                                     <p class="home-notification-empty">Ładowanie powiadomień...</p>
                                 </div>
                                 <a class="home-notification-vehicle-link" href="pages/baza-pojazdow.html">Otwórz bazę pojazdów <span aria-hidden="true">→</span></a>
+                                <section class="home-notification-system" aria-labelledby="home-notification-system-title">
+                                    <h3 id="home-notification-system-title">Powiadomienia systemowe</h3>
+                                    <div id="home-system-notifications" class="home-notification-list" aria-live="polite"></div>
+                                </section>
                                 <section class="home-notification-announcements" aria-labelledby="home-notification-announcements-title">
                                     <h3 id="home-notification-announcements-title">Komunikaty GAiT i ZTM</h3>
                                     <p id="home-notification-announcements-summary" aria-live="polite">Ładowanie komunikatów...</p>
@@ -1109,7 +1139,6 @@
                 </div>
                 <div id="current-service-bar" class="current-service-bar" role="status" aria-label="Status służby" hidden></div>
             </section>
-            <div id="home-alerts" class="mb-4"></div>
             <div class="row g-4 home-dashboard">
                 <div class="col-12">
                     <section class="card h-100 bg-body border-secondary shadow-sm" aria-labelledby="upcoming-services-title">
@@ -1361,7 +1390,7 @@
                     </div>
                 </div>
                 <hr class="border-secondary my-4">
-                <p class="text-white-50 small mb-0 text-center">&copy; 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.5</p>
+                <p class="text-white-50 small mb-0 text-center">&copy; 2026 Graficon. Wszelkie prawa zastrzeżone. · Wersja 1.6</p>
             </div>
         </footer>
         <script src="assets/data-state.js"></script>

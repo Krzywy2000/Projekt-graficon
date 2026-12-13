@@ -1204,6 +1204,51 @@ html[data-bs-theme="light"] .add-service-page .accordion-button::after {
 }
 
 @media (max-width: 575.98px) {
+    body.app-shell > main,
+    body.app-shell > main > section,
+    body.app-shell > main > section.card,
+    body.app-shell > main > .row {
+        max-width: 100%;
+    }
+
+    body.app-shell #statistics-comparison,
+    body.app-shell .statistics-section,
+    body.app-shell .statistics-section .row.g-4,
+    body.app-shell .statistics-section .row.g-4 > [class*="col-"],
+    body.app-shell .statistics-section .row.g-4 .card,
+    body.app-shell .statistics-section-nav {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    body.app-shell .statistics-section {
+        padding-right: 0 !important;
+        padding-left: 0 !important;
+    }
+
+    body.app-shell .statistics-section .row.g-4,
+    body.app-shell main > .row.g-4 {
+        --bs-gutter-x: 0;
+        margin-right: 0;
+        margin-left: 0;
+    }
+
+    body.app-shell .statistics-section .row.g-4 > [class*="col-"] {
+        padding-right: 0;
+        padding-left: 0;
+    }
+
+    body.app-shell main > section.mb-4 > .row.g-3 {
+        --bs-gutter-x: 0;
+        margin-right: 0;
+        margin-left: 0;
+    }
+
+    body.app-shell main > section.mb-4 > .row.g-3 > [class*="col-"] {
+        padding-right: 0;
+        padding-left: 0;
+    }
+
     .add-service-page .accordion-body {
         padding: 0.75rem !important;
     }
@@ -4849,6 +4894,100 @@ main.home-main .welcome-copy > [role="alert"] {
     text-underline-offset: 0.15em;
 }
 
+.prototype-home .current-service-vehicle-form {
+    margin-top: 0.55rem;
+}
+
+.prototype-home .current-service-vehicle-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.prototype-home .current-service-vehicle-controls .form-control {
+    max-width: 10rem;
+    min-height: 40px;
+}
+
+.prototype-home .current-service-vehicle-status {
+    margin: 0.35rem 0 0;
+    color: var(--graficon-muted);
+    font-size: 0.78rem;
+}
+
+.prototype-home .current-service-vehicle-status.is-success {
+    color: var(--graficon-accent-text);
+    font-weight: 700;
+}
+
+.statistics-section-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1rem 0 1.25rem;
+}
+
+.statistics-section-nav a {
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.55rem 0.85rem;
+    border: 1px solid var(--graficon-line);
+    border-radius: 999px;
+    background: var(--graficon-surface-light);
+    color: var(--graficon-text);
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.statistics-section-nav a:hover,
+.statistics-section-nav a:focus-visible {
+    border-color: var(--graficon-accent-border);
+    color: var(--graficon-accent-text);
+}
+
+.statistics-section {
+    scroll-margin-top: 6rem;
+}
+
+.statistics-section-heading {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 0.25rem 0 0.85rem;
+    padding: 0 0.1rem;
+}
+
+.statistics-section-eyebrow {
+    display: block;
+    margin-bottom: 0.25rem;
+    color: var(--graficon-accent-text);
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+}
+
+@media (max-width: 575.98px) {
+    .statistics-section-nav {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .statistics-section-nav a {
+        width: 100%;
+        text-align: center;
+    }
+
+    .statistics-section-heading {
+        align-items: start;
+        flex-direction: column;
+        gap: 0.35rem;
+    }
+}
+
 .prototype-home .current-service-countdown {
     grid-area: countdown;
     justify-self: end;
@@ -4889,6 +5028,16 @@ main.home-main .welcome-copy > [role="alert"] {
 }
 
 @media (max-width: 575.98px) {
+    .prototype-home .current-service-vehicle-controls {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .prototype-home .current-service-vehicle-controls .form-control {
+        max-width: none;
+        width: 100%;
+    }
+
     .prototype-home .home-week-calendar {
         gap: 0.1rem;
     }
@@ -5402,6 +5551,27 @@ body.auth-login-page .auth-password-toggle:hover {
     color: var(--graficon-accent-hover);
 }
 
+@media (max-width: 575.98px) {
+    body.auth-login-page .auth-password-group {
+        flex-wrap: nowrap;
+        width: 100%;
+    }
+
+    body.auth-login-page .auth-password-group > .form-control {
+        flex: 1 1 auto;
+        width: auto;
+        min-width: 0;
+    }
+
+    body.auth-login-page .auth-password-group > .auth-password-toggle {
+        flex: 0 0 4.5rem;
+        width: 4.5rem;
+        max-width: 4.5rem;
+        min-height: 48px;
+        margin-left: -1px;
+    }
+}
+
 body.auth-login-page .auth-password-meter {
     height: 0.22rem;
     margin-top: 0.55rem;
@@ -5503,15 +5673,21 @@ body.auth-login-page #registration-panel form > button {
 }
 
 @media (max-width: 575.98px) {
-    body.app-shell > main {
-        width: calc(100% - 1rem);
-        padding: 1rem 0.5rem 1.25rem !important;
+    body.app-shell > main,
+    body.app-shell.prototype-home > main.home-main,
+    .prototype-home main.home-main {
+        width: 100%;
+        max-width: 100%;
+        margin-right: 0;
+        margin-left: 0;
+        padding: 1rem 8px 1.25rem !important;
     }
 
     body.app-shell > main.vehicles-main {
-        width: calc(100% - 1rem) !important;
-        padding-right: 0.5rem !important;
-        padding-left: 0.5rem !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        padding-right: 8px !important;
+        padding-left: 8px !important;
     }
 
     body.app-shell .card,
@@ -5523,6 +5699,12 @@ body.auth-login-page #registration-panel form > button {
 
     body.app-shell .app-page-header {
         margin-bottom: 1rem;
+    }
+}
+
+@media (min-width: 1920px) {
+    body.app-shell [aria-labelledby="statistics-companies-title"] > .row.g-4 > .col-lg-6 {
+        width: 25% !important;
     }
 }
 
