@@ -374,6 +374,20 @@
             }
 
             @media (max-width: 575.98px) {
+                #project-grid,
+                .project-weekdays {
+                    margin-left: -0.75rem;
+                    margin-right: -0.75rem;
+                }
+
+                .project-weekdays {
+                    max-width: none;
+                }
+
+                #project-grid {
+                    gap: 0.125rem;
+                }
+
                 .project-summary-table-responsive {
                     max-width: 100%;
                 }
@@ -644,7 +658,7 @@
                                 <textarea id="project-entry-remarks" class="form-control" rows="2" maxlength="500" placeholder="Np. szczególne życzenia dotyczące tej służby"></textarea>
                             </div>
                             <div class="col-12 d-flex gap-2">
-                                <button id="project-entry-submit" type="submit" class="btn btn-success text-white flex-grow-1">Dodaj służbę</button>
+                                <button id="project-entry-submit" type="submit" class="btn btn-success flex-grow-1">Dodaj służbę</button>
                                 <button id="project-entry-cancel-edit" type="button" class="btn btn-outline-light d-none">Anuluj edycję</button>
                             </div>
                         </form>

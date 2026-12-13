@@ -39,7 +39,7 @@
             }
 
             .calendar-view-tab {
-                color: var(--graficon-muted);
+                color: var(--graficon-text);
                 border: 0;
                 background: transparent;
                 border-radius: 0.4rem;
@@ -635,13 +635,18 @@
                     white-space: nowrap;
                     padding-left: 0.35rem;
                     padding-right: 0.35rem;
-                    font-size: 0.72rem;
+                    font-size: 0.8rem;
                 }
 
                 .calendar-period-nav {
                     margin-top: 0.35rem;
                     margin-left: 0;
                     width: 100%;
+                }
+
+                .calendar-period-nav #previous-period,
+                .calendar-period-nav #next-period {
+                    min-width: 44px;
                 }
 
                 .calendar-period-title {
@@ -730,6 +735,23 @@
 
             .calendar-week-row {
                 grid-template-columns: repeat(7, minmax(0, 1fr));
+            }
+
+            @media (max-width: 575.98px) {
+                .calendar-layout:not(.calendar-layout-timeline):not(.calendar-layout-list) .calendar-weekdays,
+                .calendar-layout:not(.calendar-layout-timeline):not(.calendar-layout-list) #calendar-grid {
+                    margin-left: -0.75rem;
+                    margin-right: -0.75rem;
+                }
+
+                .calendar-layout:not(.calendar-layout-timeline):not(.calendar-layout-list) .calendar-weekdays {
+                    max-width: none;
+                }
+
+                .calendar-weekdays,
+                .calendar-week-row {
+                    gap: 0.125rem !important;
+                }
             }
 
             .calendar-layout-timeline {
@@ -971,142 +993,120 @@
             }
 
             @media (max-width: 767.98px) {
-                .calendar-timeline-mobile {
-                    overflow: visible;
-                    border: 0;
+                .calendar-timeline-hint {
+                    margin: 0 0 0.4rem;
+                    color: var(--graficon-muted);
+                    font-size: 0.75rem;
                 }
 
                 .calendar-timeline-mobile .calendar-timeline-inner {
-                    display: flex;
-                    flex-direction: column;
-                    gap: 0.6rem;
                     min-width: 0;
                 }
 
-                .calendar-timeline-mobile .calendar-timeline-header {
+                .calendar-timeline-mobile .calendar-timeline-header,
+                .calendar-timeline-mobile .calendar-timeline-day-row {
+                    grid-template-columns: 54px minmax(0, 1fr);
+                }
+
+                .calendar-timeline-mobile {
+                    overflow-x: hidden;
+                }
+
+                .calendar-timeline-mobile .calendar-timeline-axis-label {
+                    padding: 0.4rem 0.3rem;
+                }
+
+                .calendar-timeline-mobile .calendar-timeline-hour-line-secondary,
+                .calendar-timeline-mobile .calendar-timeline-hour-label-secondary {
                     display: none;
                 }
 
-                .calendar-timeline-mobile .calendar-timeline-day-row {
-                    display: flex;
-                    flex-direction: column;
-                    min-height: 0;
-                    overflow: hidden;
-                    border: 1px solid var(--graficon-line);
-                    border-radius: 0.7rem;
-                    background: var(--graficon-surface);
-                }
-
-                .calendar-timeline-mobile .calendar-timeline-day-row.calendar-timeline-day-today {
-                    border-color: var(--graficon-green);
-                    box-shadow: inset 3px 0 var(--graficon-green);
+                .calendar-timeline-mobile .calendar-timeline-hour-label {
+                    font-size: 0.6rem;
                 }
 
                 .calendar-timeline-mobile .calendar-timeline-day-label {
-                    position: static;
-                    display: grid;
-                    grid-template-columns: minmax(0, 1fr) auto;
-                    gap: 0.2rem 0.75rem;
-                    align-items: center;
-                    width: 100%;
-                    min-height: 0;
-                    padding: 0.7rem 0.85rem;
-                    border: 0;
-                    border-bottom: 1px solid var(--graficon-line);
-                    background: var(--graficon-surface);
-                    text-align: left;
+                    padding: 0.4rem 0.3rem;
+                }
+
+                .calendar-timeline-mobile .calendar-timeline-day-holiday {
+                    font-size: 0.6rem;
                 }
 
                 .calendar-timeline-mobile .calendar-timeline-day-label[aria-pressed="true"] {
                     background: rgba(182, 242, 58, 0.07);
                 }
 
-                .calendar-timeline-mobile .calendar-timeline-day-weekday {
-                    color: var(--graficon-text);
-                    font-size: 0.82rem;
-                    font-weight: 800;
-                    text-transform: capitalize;
-                }
-
-                .calendar-timeline-mobile .calendar-timeline-day-date {
-                    color: var(--graficon-muted);
-                    font-size: 0.78rem;
-                    text-align: right;
-                }
-
-                .calendar-timeline-mobile .calendar-timeline-day-holiday {
-                    grid-column: 1 / -1;
-                    color: var(--graficon-warning);
-                    font-size: 0.72rem;
-                }
-
-                .calendar-timeline-mobile .calendar-timeline-track {
-                    display: flex;
-                    flex-direction: column;
-                    gap: 0.45rem;
-                    height: auto !important;
-                    min-height: 0;
-                    padding: 0.6rem;
-                    overflow: visible;
-                }
-
-                .calendar-timeline-mobile .calendar-timeline-hour-line {
-                    display: none;
-                }
-
-                .calendar-timeline-mobile .calendar-timeline-empty {
-                    position: static;
-                    padding: 0.35rem 0.2rem;
-                    transform: none;
-                    font-size: 0.78rem;
-                }
-
                 .calendar-timeline-mobile .calendar-timeline-service,
                 .calendar-timeline-mobile .calendar-timeline-project {
-                    position: relative;
-                    top: auto !important;
-                    left: auto !important;
-                    width: 100% !important;
-                    height: auto;
-                    min-height: 44px;
-                    overflow: visible;
-                    padding: 0.65rem 0.75rem;
-                    border-radius: 0.55rem;
-                    font-size: 0.78rem;
-                    line-height: 1.35;
-                    text-align: left;
-                    white-space: normal;
-                    overflow-wrap: anywhere;
+                    height: 44px;
+                    padding: 0 0.15rem;
+                    line-height: 1;
                 }
 
-                .calendar-timeline-mobile .calendar-timeline-service {
-                    align-items: flex-start;
+                .calendar-timeline-mobile .calendar-timeline-service > span,
+                .calendar-timeline-mobile .calendar-timeline-project > span {
+                    display: block;
+                    min-width: 0;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
                 }
 
-                .calendar-timeline-mobile .calendar-timeline-now {
-                    position: static;
-                    top: auto;
-                    bottom: auto;
-                    width: fit-content;
-                    height: auto;
-                    padding: 0.25rem 0.55rem;
-                    border: 1px solid var(--graficon-green);
-                    border-radius: 999px;
-                    background: rgba(182, 242, 58, 0.12);
-                    box-shadow: none;
-                    font-size: 0;
+                .calendar-timeline-hit-target {
+                    position: absolute;
+                    z-index: 2;
+                    height: 44px;
+                    padding: 0;
+                    border: 0;
+                    background: transparent;
+                    cursor: pointer;
+                }
+
+                .calendar-timeline-hit-target:focus-visible {
+                    outline-offset: -3px;
+                }
+
+                .calendar-timeline-hit-target:hover {
+                    transform: none !important;
+                }
+
+                .calendar-timeline-short-label {
+                    position: absolute;
+                    z-index: 1;
+                    height: 44px;
+                    overflow: hidden;
+                    color: var(--graficon-text);
+                    cursor: pointer;
+                    font-size: 0.72rem;
+                    font-weight: 600;
+                    line-height: 44px;
+                    text-overflow: ellipsis;
                     white-space: nowrap;
                 }
 
-                .calendar-timeline-mobile .calendar-timeline-now::before {
-                    content: attr(aria-label);
-                    color: var(--graficon-accent-text);
-                    font-size: 0.68rem;
-                    font-weight: 700;
+                .calendar-timeline-mobile .calendar-timeline-continues-from-previous {
+                    padding-left: 0.65rem;
                 }
 
-                .calendar-timeline-mobile .calendar-timeline-project {
-                    min-height: 40px;
+                .calendar-timeline-mobile .calendar-timeline-continues-into-next {
+                    padding-right: 0.65rem;
+                }
+
+                .calendar-timeline-mobile .calendar-timeline-continues-from-previous::before,
+                .calendar-timeline-mobile .calendar-timeline-continues-into-next::after {
+                    position: absolute;
+                    top: 0;
+                    line-height: 42px;
+                }
+
+                .calendar-timeline-mobile .calendar-timeline-continues-from-previous::before {
+                    left: 0.1rem;
+                    content: '←';
+                }
+
+                .calendar-timeline-mobile .calendar-timeline-continues-into-next::after {
+                    right: 0.1rem;
+                    content: '→';
                 }
             }
 

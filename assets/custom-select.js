@@ -473,15 +473,10 @@
         const documentObserver = new MutationObserver((mutations) => {
             mutations.forEach((mutation) => {
                 mutation.addedNodes.forEach(scan);
-                if (mutation.type === 'attributes' && mutation.attributeName === 'disabled') {
-                    refreshAll();
-                }
             });
             cleanupRemoved();
         });
         documentObserver.observe(document.body, {
-            attributes: true,
-            attributeFilter: ['disabled'],
             childList: true,
             subtree: true,
         });

@@ -1217,8 +1217,7 @@ const updateTimelineNowIndicator = () => {
     marker.setAttribute('aria-label', `Aktualna godzina: ${formatTimelineTime(currentMinute)}`);
     marker.style.left = `${currentMinute / 1440 * 100}%`;
     const track = todayRow.querySelector('.calendar-timeline-track');
-    if (mobileCalendarQuery.matches) track?.prepend(marker);
-    else track?.appendChild(marker);
+    track?.appendChild(marker);
 };
 const renderCalendarWeekTimeline = (startDate, servicesByDate, holidayDates, projectByDate) => {
     const layout = document.querySelector('.calendar-layout');
@@ -1263,8 +1262,8 @@ const renderCalendarWeekTimeline = (startDate, servicesByDate, holidayDates, pro
     inner.appendChild(header);
     const now = new Date();
     const todayKey = formatCalendarDate(now);
-    const laneHeight = isCompactTimeline ? 26 : 31;
-    const minimumTrackHeight = isCompactTimeline ? 46 : 58;
+    const laneHeight = isCompactTimeline ? 50 : 31;
+    const minimumTrackHeight = 58;
 
     for (let index = 0; index < 7; index++) {
         const date = new Date(startDate);
@@ -1302,7 +1301,10 @@ const renderCalendarWeekTimeline = (startDate, servicesByDate, holidayDates, pro
 
         const laneEndMinutes = [];
         segments.forEach((segment) => {
-            let lane = laneEndMinutes.findIndex((endMinute) => endMinute <= segment.startMinute);
+            // Osobne wiersze zapobiegają nakładaniu się mobilnych pól dotykowych.
+            let lane = isCompactTimeline
+                ? -1
+                : laneEndMinutes.findIndex((endMinute) => endMinute <= segment.startMinute);
             if (lane === -1) {
                 lane = laneEndMinutes.length;
                 laneEndMinutes.push(segment.endMinute);
@@ -1336,13 +1338,17 @@ const renderCalendarWeekTimeline = (startDate, servicesByDate, holidayDates, pro
         });
         const dayDate = document.createElement('span');
         dayDate.className = 'calendar-timeline-day-date';
-        dayDate.textContent = date.toLocaleDateString('pl-PL', { day: 'numeric', month: 'long' });
+        dayDate.textContent = date.toLocaleDateString('pl-PL', isCompactTimeline
+            ? { day: '2-digit', month: '2-digit' }
+            : { day: 'numeric', month: 'long' });
         dayLabel.append(weekday, dayDate);
         const holidayName = holidayDates.get(dateKey);
         if (holidayName) {
             const holiday = document.createElement('span');
             holiday.className = 'calendar-timeline-day-holiday';
-            holiday.textContent = holidayName;
+            holiday.textContent = isCompactTimeline ? 'Święto' : holidayName;
+            holiday.title = holidayName;
+            dayLabel.setAttribute('aria-label', `${dayLabel.getAttribute('aria-label')}. ${holidayName}`);
             dayLabel.appendChild(holiday);
         }
 
@@ -1355,7 +1361,7 @@ const renderCalendarWeekTimeline = (startDate, servicesByDate, holidayDates, pro
         const track = document.createElement('div');
         track.className = 'calendar-timeline-track';
         track.setAttribute('aria-label', `Oś czasu dla dnia ${dayRow.getAttribute('aria-label')}`);
-        track.style.height = `${Math.max(minimumTrackHeight, laneEndMinutes.length * laneHeight + (isCompactTimeline ? 20 : 14))}px`;
+        track.style.height = `${Math.max(minimumTrackHeight, laneEndMinutes.length * laneHeight + 14)}px`;
         for (let hour = 0; hour <= 24; hour++) {
             const line = document.createElement('span');
             line.className = 'calendar-timeline-hour-line';
@@ -1385,8 +1391,8 @@ const renderCalendarWeekTimeline = (startDate, servicesByDate, holidayDates, pro
                 continuesIntoNextDay ? 'kontynuuje następnego dnia' : '',
             ].filter(Boolean).join('; ');
             const accessibleLabel = continuation ? `${label} (${continuation})` : label;
-            const bar = document.createElement(isService ? 'button' : 'div');
-            if (isService) bar.type = 'button';
+            const bar = document.createElement(isService && !isCompactTimeline ? 'button' : 'div');
+            if (isService && !isCompactTimeline) bar.type = 'button';
             bar.className = isService ? 'calendar-timeline-service' : 'calendar-timeline-project';
             if (continuesFromPreviousDay) bar.classList.add('calendar-timeline-continues-from-previous');
             if (continuesIntoNextDay) bar.classList.add('calendar-timeline-continues-into-next');
@@ -1395,30 +1401,75 @@ const renderCalendarWeekTimeline = (startDate, servicesByDate, holidayDates, pro
             } else if (isService && segment.bounds.start > now) {
                 bar.classList.add('calendar-timeline-service-upcoming');
             }
-            bar.style.left = `${segment.startMinute / 1440 * 100}%`;
-            bar.style.width = `${Math.min(100 - segment.startMinute / 1440 * 100, Math.max((segment.endMinute - segment.startMinute) / 1440 * 100, 0.6))}%`;
-            bar.style.top = `${(isCompactTimeline ? 11 : 7) + segment.lane * laneHeight}px`;
-            bar.textContent = label;
-            bar.title = accessibleLabel;
-            bar.setAttribute('aria-label', accessibleLabel);
+            const startPercent = segment.startMinute / 1440 * 100;
+            const widthPercent = Math.min(100 - startPercent, Math.max((segment.endMinute - segment.startMinute) / 1440 * 100, 0.6));
+            bar.style.left = `${startPercent}%`;
+            bar.style.width = `${widthPercent}%`;
+            bar.style.top = `${7 + segment.lane * laneHeight}px`;
+            if (isCompactTimeline) {
+                const barText = document.createElement('span');
+                barText.textContent = isService
+                    ? segment.service.nazwa_sluzby || 'Służba'
+                    : segment.entry.note || segment.entry.company || 'Projekt';
+                bar.appendChild(barText);
+            } else {
+                bar.textContent = label;
+            }
+            const target = isService && isCompactTimeline ? document.createElement('button') : bar;
+            if (target !== bar) {
+                target.type = 'button';
+                target.className = 'calendar-timeline-hit-target';
+                target.style.top = bar.style.top;
+                target.style.width = `max(44px, ${widthPercent}%)`;
+                target.style.left = `clamp(0px, calc(${startPercent + widthPercent / 2}% - max(22px, ${widthPercent / 2}%)), calc(100% - max(44px, ${widthPercent}%)))`;
+                bar.setAttribute('aria-hidden', 'true');
+            }
+            target.title = accessibleLabel;
+            target.setAttribute('aria-label', accessibleLabel);
+            let shortLabel;
             if (isService) {
-                bar.addEventListener('click', (event) => {
+                const selectService = (event) => {
                     event.stopPropagation();
                     selectedCalendarDate = String(segment.service.Data).slice(0, 10);
                     renderCalendar('push');
-                });
+                };
+                target.addEventListener('click', selectService);
+                if (isCompactTimeline && segment.endMinute - segment.startMinute <= 120) {
+                    shortLabel = document.createElement('span');
+                    shortLabel.className = 'calendar-timeline-short-label';
+                    shortLabel.textContent = segment.service.nazwa_sluzby || 'Służba';
+                    shortLabel.style.top = bar.style.top;
+                    if (startPercent >= 50) {
+                        shortLabel.style.right = `calc(${100 - startPercent}% + 16px)`;
+                        shortLabel.style.maxWidth = `calc(${startPercent}% - 16px)`;
+                    } else {
+                        shortLabel.style.left = `calc(${startPercent + widthPercent}% + 16px)`;
+                        shortLabel.style.maxWidth = `calc(${100 - startPercent - widthPercent}% - 16px)`;
+                    }
+                    shortLabel.setAttribute('aria-hidden', 'true');
+                    shortLabel.addEventListener('click', selectService);
+                }
             }
             track.appendChild(bar);
+            if (target !== bar) track.appendChild(target);
+            if (shortLabel) track.appendChild(shortLabel);
         });
         track.addEventListener('click', (event) => {
-            if (!event.target.closest('.calendar-timeline-service')) selectDay();
+            if (!event.target.closest('.calendar-timeline-service, .calendar-timeline-hit-target')) selectDay();
         });
         dayRow.append(dayLabel, track);
         inner.appendChild(dayRow);
     }
 
     timeline.appendChild(inner);
-    calendarGrid.replaceChildren(timeline);
+    if (isCompactTimeline) {
+        const hint = document.createElement('p');
+        hint.className = 'calendar-timeline-hint';
+        hint.textContent = 'Wybierz dzień lub służbę, aby zobaczyć szczegóły.';
+        calendarGrid.replaceChildren(hint, timeline);
+    } else {
+        calendarGrid.replaceChildren(timeline);
+    }
     updateTimelineNowIndicator();
     calendarGrid.className = '';
     document.getElementById('calendar-weekdays').classList.add('d-none');
@@ -1574,7 +1625,12 @@ const renderCalendarContent = () => {
 };
 
 const renderCalendar = (historyMode = 'replace') => {
+    const scrollLeft = calendarGrid.querySelector('.calendar-timeline')?.scrollLeft;
     renderCalendarContent();
+    const timeline = calendarGrid.querySelector('.calendar-timeline');
+    if (timeline && scrollLeft !== undefined) {
+        timeline.scrollLeft = scrollLeft;
+    }
     syncCalendarUrl(historyMode);
 };
 const restoreScheduleListState = (parameters) => {

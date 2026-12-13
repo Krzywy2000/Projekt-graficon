@@ -51,9 +51,14 @@ try {
          INNER JOIN grafik_biezacy AS s ON s.id_pracownika = r.user_id
          WHERE TIMESTAMP(s.Data, s.godzina_rozpoczecia) > NOW()
            AND TIMESTAMP(s.Data, s.godzina_rozpoczecia)
-               > DATE_SUB(DATE_ADD(NOW(), INTERVAL r.lead_minutes MINUTE), INTERVAL 1 MINUTE)
-           AND TIMESTAMP(s.Data, s.godzina_rozpoczecia)
-               <= DATE_ADD(NOW(), INTERVAL r.lead_minutes MINUTE)'
+               <= DATE_ADD(NOW(), INTERVAL r.lead_minutes MINUTE)
+           AND NOT EXISTS (
+               SELECT 1
+               FROM service_reminder_dispatches AS d
+               WHERE d.subscription_id = r.id
+                 AND d.service_id = s.id
+                 AND d.service_start = TIMESTAMP(s.Data, s.godzina_rozpoczecia)
+           )'
     );
 
     $webPush = new WebPush(

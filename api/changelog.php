@@ -21,6 +21,12 @@ const CHANGELOG_HISTORY = [
         'version' => '1.5',
         'date' => '2026-12-09',
         'items' => [
+            'W Ustawieniach możesz podać opcjonalny numer służbowy osobno dla każdego zatrudnienia.',
+            'Dodano import listy służb MPK Poznań z PDF: aplikacja wyszukuje numer służbowy wybranego zatrudnienia, wybiera aktualizację zamiast planu, jeśli jest dostępna, i pokazuje dane do sprawdzenia przed zapisem.',
+            'Na telefonie tygodniowy Grafik pokazuje całą dobę na taśmie czasu bez poziomego przewijania. Krótkie służby mają większe pola dotykowe i widoczne nazwy.',
+            'Poprawiono czytelność przycisków w jasnym i ciemnym motywie, wyrównanie ich zawartości oraz wygodę dotykania przycisków i dni kalendarza na telefonie.',
+            'Usunięto problem z polami wyboru, który mógł powodować zapętlenie działania i zawieszanie strony.',
+            'Poprawiono wysyłkę przypomnień Web Push: po opóźnieniu harmonogramu niewysłane przypomnienie może zostać wysłane przed rozpoczęciem służby.',
             'Odświeżono interfejs Graficon Graphite & Lime: dopracowano jasny i ciemny motyw, widoki mobilne i szerokoekranowe oraz poziome logo.',
             'Ulepszono ekran logowania i rejestracji: dodano podgląd grafiku, przełączanie widoczności hasła, informację o Caps Locku oraz kontrolę minimum i zgodności haseł.',
             'Rozbudowano ekran ładowania o animowany pasek postępu, dynamiczne komunikaty i dopracowany wygląd zgodny z motywem aplikacji.',

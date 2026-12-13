@@ -22,4 +22,5 @@ W MAMP dla Windows, jeśli OpenSSL zgłasza brak pliku konfiguracyjnego, ustaw `
 
 - Po migracji sprawdź, czy istnieją tabele `service_reminder_subscriptions` i `service_reminder_dispatches`.
 - Sprawdź log zadania Harmonogramu zadań. Skrypt wypisuje liczbę wysłanych i nieudanych przypomnień; nie zapisuje adresów subskrypcji.
-- Wysyłka jest deduplikowana dla urządzenia i konkretnego czasu rozpoczęcia służby. Nieudane lub wygasłe subskrypcje są ponawiane przy kolejnych uruchomieniach albo usuwane, gdy serwer Push zgłosi ich wygaśnięcie.
+- Jeśli uruchomienie harmonogramu się opóźni, niewysłane przypomnienie zostanie wysłane przy następnym uruchomieniu, o ile służba jeszcze się nie rozpoczęła. Nieudane wysyłki są ponawiane do rozpoczęcia służby, a wygasłe subskrypcje usuwane.
+- Wysyłki i oczekujące próby są sprawdzane dla urządzenia, służby i jej czasu rozpoczęcia, również po zmianie wyprzedzenia. Jeśli poprzednia próba została przerwana w trakcie wysyłki, stan oczekujący jest usuwany po pięciu minutach, aby umożliwić ponowienie; w takim przypadku może powstać duplikat.

@@ -42,6 +42,7 @@
     --graficon-line: rgba(135, 147, 155, 0.32);
     --graficon-success: #35C98A;
     --graficon-warning: #F5B942;
+    --graficon-warning-contrast: #111719;
     --graficon-error: #F06464;
     --graficon-error-contrast: #111719;
     --graficon-info: #55A6F6;
@@ -90,6 +91,7 @@ html[data-bs-theme="light"] {
     --graficon-line: rgba(38, 50, 56, 0.15);
     --graficon-success: #2A8052;
     --graficon-warning: #896300;
+    --graficon-warning-contrast: #FFFFFF;
     --graficon-error: #AD3444;
     --graficon-error-contrast: #FFFFFF;
     --graficon-info: #326F9D;
@@ -742,6 +744,13 @@ h6 {
     padding: 0;
 }
 
+@media (max-width: 767.98px) {
+    .sort-direction-button {
+        min-width: 44px;
+        min-height: 44px;
+    }
+}
+
 .sort-direction-icon {
     transition: transform 160ms ease;
 }
@@ -1208,6 +1217,15 @@ html[data-bs-theme="light"] .add-service-page .accordion-button::after {
     }
 }
 
+button.btn,
+a.btn,
+label.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    vertical-align: middle;
+}
+
 .btn-primary {
     --bs-btn-color: var(--graficon-navy);
     --bs-btn-bg: var(--graficon-blue);
@@ -1257,9 +1275,9 @@ html[data-bs-theme="light"] .add-service-page .accordion-button::after {
 .btn-outline-light {
     --bs-btn-color: var(--graficon-text);
     --bs-btn-border-color: var(--graficon-navy-light);
-    --bs-btn-hover-bg: var(--graficon-navy-light);
-    --bs-btn-hover-border-color: var(--graficon-navy-light);
-    --bs-btn-hover-color: var(--graficon-text);
+    --bs-btn-hover-bg: var(--graficon-text);
+    --bs-btn-hover-border-color: var(--graficon-text);
+    --bs-btn-hover-color: var(--bs-body-bg);
 }
 
 .navbar-dark .btn-outline-light {
@@ -1279,6 +1297,19 @@ html[data-bs-theme="light"] .add-service-page .accordion-button::after {
     --bs-btn-active-color: var(--graficon-error-contrast);
     --bs-btn-active-bg: var(--graficon-error);
     --bs-btn-active-border-color: var(--graficon-error);
+}
+
+.btn-outline-warning {
+    --bs-btn-color: var(--graficon-warning);
+    --bs-btn-border-color: var(--graficon-warning);
+    --bs-btn-hover-bg: var(--graficon-warning);
+    --bs-btn-hover-border-color: var(--graficon-warning);
+    --bs-btn-hover-color: var(--graficon-warning-contrast);
+    --bs-btn-active-bg: var(--graficon-warning);
+    --bs-btn-active-border-color: var(--graficon-warning);
+    --bs-btn-active-color: var(--graficon-warning-contrast);
+    --bs-btn-disabled-color: var(--graficon-warning);
+    --bs-btn-disabled-border-color: var(--graficon-warning);
 }
 
 a {
@@ -5935,7 +5966,7 @@ body.auth-login-page #registration-panel form > button {
     .settings-section-nav > a {
         display: flex;
         min-width: 0;
-        min-height: 2.5rem;
+        min-height: 44px;
         align-items: center;
         justify-content: center;
         padding: 0.3rem 0.25rem;

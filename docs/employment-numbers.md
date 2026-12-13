@@ -11,7 +11,6 @@ uruchomić ponownie. Końcowe zapytanie potwierdza obecność kolumny
 
 Przy imporcie listy MPK Poznań Graficon dopasowuje zatrudnienie wybrane w
 formularzu, a następnie szuka jego numeru w kolumnie `Nr Sl`. Data pochodzi z
-nagłówka PDF, a miejsca z kolumny `Komentarz`. Jeśli wiersz zawiera dane
-w `Plan`, trzeba wskazać w podglądzie źródło (`Plan` albo `Aktualizacja`),
-którego wartości nie są przekreślone w oryginalnym PDF. Gdy `Plan` jest pusty,
-import używa danych z `Aktualizacja`.
+nagłówka PDF, a miejsca z kolumny `Komentarz`. Jeśli kolumna `Aktualizacja`
+zawiera wpis, import używa jej danych i pomija `Plan`. W przeciwnym razie używa
+danych z `Plan`. Przed zapisem należy sprawdzić podgląd i poprawić niepełne dane.

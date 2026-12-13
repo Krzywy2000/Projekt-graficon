@@ -340,7 +340,7 @@
                                 </div>
                                 <div class="d-none mt-3" data-pdf-import-preview>
                                     <h4 class="h6">Podgląd odczytanych służb</h4>
-                                    <p class="small text-body-secondary mb-2">Wybierz źródło z nieprzekreślonymi wartościami w PDF. Import nie ruszy, dopóki nie wskażesz „Plan” lub „Aktualizacja”, gdy kolumna „Plan” zawiera wpis.</p>
+                                    <p class="small text-body-secondary mb-2">Jeśli kolumna „Aktualizacja” zawiera wpis, import używa jej danych; w przeciwnym razie używa „Planu”. Sprawdź i w razie potrzeby popraw odczytane wartości.</p>
                                     <p class="small text-body-secondary mb-2" data-pdf-preview-summary></p>
                                     <div class="table-responsive border border-secondary rounded" style="max-height: 18rem;">
                                         <table class="table table-dark table-sm table-striped align-middle mb-0 pdf-service-preview-table">
@@ -893,6 +893,11 @@
                 .replace(/[^a-z0-9]+/g, ' ')
                 .trim();
             const parseMpkDate = (text) => {
+                const yearFirst = String(text).match(/(?:^|\D)(\d{4})[./-](\d{1,2})[./-](\d{1,2})(?!\d)/);
+                if (yearFirst) {
+                    const date = `${yearFirst[1]}-${yearFirst[2].padStart(2, '0')}-${yearFirst[3].padStart(2, '0')}`;
+                    return isValidIsoDate(date) ? date : '';
+                }
                 const match = String(text).match(/(?:^|\D)(\d{1,2})[./-](\d{1,2})[./-](\d{2,4})(?!\d)/);
                 if (!match) return '';
                 const year = match[3].length === 2 ? `20${match[3]}` : match[3];
@@ -911,7 +916,7 @@
                     end_time: times[1] ?? '',
                 };
             };
-            const parseMpkPdf = async (pdf, progress) => {
+            const parseMpkPdf = async (pdf, progress, pdfjs) => {
                 const employment = getSelectedMpkEmployment();
                 const employeeNumber = String(employment?.employee_number ?? '').trim();
                 if (!employeeNumber) throw new Error('Wybierz zatrudnienie MPK z uzupełnionym numerem służbowym.');
@@ -938,34 +943,74 @@
                     const pageText = textItems.map((item) => item.text).join(' ');
                     documentDate = parseMpkDate(pageText) || documentDate;
 
-                    const lines = new Map();
-                    textItems.forEach((item) => {
-                        const lineY = Math.round(item.y);
-                        if (!lines.has(lineY)) lines.set(lineY, []);
-                        lines.get(lineY).push(item);
+                    const lineValues = [];
+                    textItems.sort((a, b) => b.y - a.y).forEach((item) => {
+                        const line = lineValues[lineValues.length - 1];
+                        if (!line || Math.abs(line[0].y - item.y) > 1.5) {
+                            lineValues.push([item]);
+                        } else {
+                            line.push(item);
+                        }
                     });
-                    const lineValues = Array.from(lines.values()).map((line) => line.sort((a, b) => a.x - b.x));
+                    lineValues.forEach((line) => line.sort((a, b) => a.x - b.x));
                     const headerLine = lineValues.find((line) => {
                         const label = normalizeMpkLabel(line.map((item) => item.text).join(' '));
-                        return ['nr sl', 'plan', 'aktualizacja', 'komentarz', 'godz w pl'].every((name) => label.includes(name));
+                        return ['nr sl', 'plan', 'aktualizacja', 'komentarz'].every((name) => label.includes(name));
                     });
-                    if (headerLine) {
-                        const tokens = headerLine.flatMap((item) =>
-                            normalizeMpkLabel(item.text).split(' ').filter(Boolean).map((token) => ({ token, x: item.x }))
-                        );
-                        const findColumnX = (label) => {
-                            const target = normalizeMpkLabel(label).split(' ');
-                            for (let index = 0; index <= tokens.length - target.length; index++) {
-                                if (target.every((token, offset) => tokens[index + offset].token === token)) {
-                                    return tokens[index].x;
+                    let horizontalLines = [];
+                    if (headerLine || columnStarts) {
+                        const operators = await page.getOperatorList();
+                        const verticalLines = [];
+                        const matrices = [];
+                        let matrix = [1, 0, 0, 1, 0, 0];
+                        operators.fnArray.forEach((operation, index) => {
+                            const args = operators.argsArray[index];
+                            if (operation === pdfjs.OPS.save) {
+                                matrices.push(matrix.slice());
+                            } else if (operation === pdfjs.OPS.restore) {
+                                matrix = matrices.pop() ?? matrix;
+                            } else if (operation === pdfjs.OPS.transform) {
+                                matrix = pdfjs.Util.transform(matrix, args);
+                            } else if (operation === pdfjs.OPS.constructPath
+                                && operators.fnArray[index + 1] === pdfjs.OPS.stroke
+                                && args[0].length === 2
+                                && args[0][0] === pdfjs.OPS.moveTo
+                                && args[0][1] === pdfjs.OPS.lineTo) {
+                                const from = pdfjs.Util.applyTransform([args[1][0], args[1][1]], matrix);
+                                const to = pdfjs.Util.applyTransform([args[1][2], args[1][3]], matrix);
+                                if (Math.abs(from[0] - to[0]) < 0.5 && Math.abs(from[1] - to[1]) > 200) {
+                                    verticalLines.push(from[0]);
+                                } else if (Math.abs(from[1] - to[1]) < 0.5 && Math.abs(from[0] - to[0]) > 200) {
+                                    horizontalLines.push(from[1]);
                                 }
                             }
-                            return null;
-                        };
-                        const starts = ['Nr Sl', 'Plan', 'Aktualizacja', 'Komentarz', 'Godz w pl.'].map(findColumnX);
-                        if (starts.every((x) => Number.isFinite(x))
-                            && starts.every((x, index) => index === 0 || x > starts[index - 1])) {
-                            columnStarts = starts;
+                        });
+                        if (headerLine) {
+                            const tokens = headerLine.flatMap((item) =>
+                                normalizeMpkLabel(item.text).split(' ').filter(Boolean).map((token) => ({ token, x: item.x + item.width / 2 }))
+                            );
+                            const findHeaderX = (label) => {
+                                const target = normalizeMpkLabel(label).split(' ');
+                                for (let index = 0; index <= tokens.length - target.length; index++) {
+                                    if (target.every((token, offset) => tokens[index + offset].token === token)) {
+                                        return tokens[index].x;
+                                    }
+                                }
+                                return null;
+                            };
+                            const headers = ['Nr Sl', 'Plan', 'Aktualizacja', 'Komentarz'].map(findHeaderX);
+                            const starts = headers.map((x) => Number.isFinite(x)
+                                ? Math.max(...verticalLines.filter((lineX) => lineX <= x))
+                                : null);
+                            starts.push(Number.isFinite(headers[headers.length - 1])
+                                ? Math.min(...verticalLines.filter((lineX) => lineX > headers[headers.length - 1]))
+                                : null);
+                            if (starts.every((x) => Number.isFinite(x))
+                                && starts.every((x, index) => index === 0 || x > starts[index - 1])) {
+                                columnStarts = starts;
+                            } else {
+                                throw new Error('Nie udało się rozpoznać granic kolumn tabeli MPK w pliku PDF.');
+                            }
                         }
                     }
                     if (!columnStarts) continue;
@@ -974,8 +1019,7 @@
                         const start = columnStarts[columnIndex];
                         const end = columnStarts[columnIndex + 1] ?? Number.POSITIVE_INFINITY;
                         return line
-                            .filter((item) => item.x >= start && item.x < end)
-                            .sort((a, b) => a.x - b.x)
+                            .filter((item) => item.x + item.width / 2 >= start && item.x + item.width / 2 < end)
                             .map((item) => item.text)
                             .join(' ')
                             .trim();
@@ -986,22 +1030,23 @@
                         if (normalizeMpkLabel(rowNumber).replace(/\s+/g, '') !== employeeNumberKey) return;
                         matchedRows++;
 
-                        const planText = getCell(line, 1);
-                        const updateText = getCell(line, 2);
+                        const bottom = Math.max(...horizontalLines.filter((y) => y < line[0].y));
+                        const top = Math.min(...horizontalLines.filter((y) => y > line[0].y));
+                        if (!Number.isFinite(bottom) || !Number.isFinite(top)) {
+                            throw new Error('Nie udało się rozpoznać granic wiersza w tabeli MPK.');
+                        }
+                        const rowItems = lineValues
+                            .filter((rowLine) => rowLine[0].y > bottom && rowLine[0].y < top)
+                            .flat();
+                        const planText = getCell(rowItems, 1);
+                        const updateText = getCell(rowItems, 2);
                         const hasPlan = planText !== '';
                         const hasUpdate = updateText !== '';
                         if (!hasPlan && !hasUpdate) return;
 
-                        const emptyCandidate = { service_name: '', start_time: '', end_time: '' };
-                        const plan = parseMpkDutyCell(planText);
-                        const update = parseMpkDutyCell(updateText);
-                        const sourceCandidates = {
-                            plan: plan ?? emptyCandidate,
-                            update: update ?? emptyCandidate,
-                        };
-                        const selected = plan ?? update ?? emptyCandidate;
+                        const selected = parseMpkDutyCell(hasUpdate ? updateText : planText);
                         const commentParts = getCell(line, 3)
-                            .split(/\s+[-–—]\s+/)
+                            .split(/\s+[-–—]\s+|[-–—](?=[A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż])/)
                             .map((part) => part.trim())
                             .filter(Boolean);
                         const service = {
@@ -1009,13 +1054,6 @@
                             ...selected,
                             start_place: commentParts[0] ?? '-',
                             end_place: commentParts[1] ?? '-',
-                            sourceCandidates,
-                            sourceChoices: hasPlan
-                                ? ['plan', 'update'].map((key) => ({
-                                    value: key,
-                                    label: key === 'plan' ? 'Plan' : 'Aktualizacja',
-                                }))
-                                : [],
                         };
                         const serviceKey = [
                             service.date,
@@ -1031,6 +1069,9 @@
                     });
                 }
 
+                if (!columnStarts) {
+                    throw new Error('Nie udało się rozpoznać nagłówka tabeli MPK w pliku PDF.');
+                }
                 if (matchedRows === 0) {
                     throw new Error(`Nie znaleziono numeru służbowego ${employeeNumber} w kolumnie „Nr Sl”.`);
                 }
@@ -1088,10 +1129,7 @@
                             start_time: isValidTime(service.start_time),
                             end_time: isValidTime(service.end_time),
                         };
-                        const sourceSelect = row.querySelector('[data-pdf-source]');
-                        if (Object.values(fieldValidity).some((isValid) => !isValid)
-                            || (sourceSelect && !sourceSelect.value)) invalidCount++;
-                        if (sourceSelect) sourceSelect.classList.toggle('is-invalid', !sourceSelect.value);
+                        if (Object.values(fieldValidity).some((isValid) => !isValid)) invalidCount++;
                         row.querySelectorAll('input[data-pdf-field]').forEach((input) => {
                             const isValid = fieldValidity[input.dataset.pdfField];
                             if (typeof isValid === 'boolean') {
@@ -1162,33 +1200,6 @@
                         removeButton.className = 'btn btn-sm btn-outline-danger';
                         removeButton.dataset.removePdfService = '';
                         removeButton.textContent = 'Usuń';
-                        if (Array.isArray(service.sourceChoices) && service.sourceChoices.length > 1) {
-                            const sourceSelect = document.createElement('select');
-                            sourceSelect.className = 'form-select form-select-sm mb-2';
-                            sourceSelect.dataset.pdfSource = '';
-                            sourceSelect.setAttribute('aria-label', `Służba ${index + 1}: wybierz Plan lub Aktualizację`);
-                            const placeholder = document.createElement('option');
-                            placeholder.value = '';
-                            placeholder.textContent = 'Wybierz źródło';
-                            sourceSelect.appendChild(placeholder);
-                            service.sourceChoices.forEach((choice) => {
-                                const option = document.createElement('option');
-                                option.value = choice.value;
-                                option.textContent = choice.label;
-                                sourceSelect.appendChild(option);
-                            });
-                            sourceSelect.addEventListener('change', () => {
-                                const candidate = service.sourceCandidates[sourceSelect.value];
-                                if (!candidate) return;
-                                ['service_name', 'start_time', 'end_time'].forEach((field) => {
-                                    const input = Array.from(row.querySelectorAll('input[data-pdf-field]'))
-                                        .find((item) => item.dataset.pdfField === field);
-                                    if (input) input.value = candidate[field] ?? '';
-                                });
-                                updatePreviewState();
-                            });
-                            actions.appendChild(sourceSelect);
-                        }
                         actions.appendChild(removeButton);
                         row.appendChild(actions);
                         previewRows.appendChild(row);
@@ -1245,7 +1256,7 @@
                     const pdf = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
                     const services = [];
                     if (parsePdf) {
-                        services.push(...await parsePdf(pdf, progress));
+                        services.push(...await parsePdf(pdf, progress, pdfjs));
                     } else {
 
                     for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
@@ -1360,8 +1371,6 @@
                         end_time: String(service.end_time ?? ''),
                         end_place: String(service.end_place ?? '-'),
                         company: getCompany(),
-                        sourceChoices: service.sourceChoices,
-                        sourceCandidates: service.sourceCandidates,
                     }));
                     progress(`Odczytano ${previewServices.length} pozycji. Sprawdź podgląd.`, 98);
                     pdfForm.querySelector('input[name="pdf_services"]')?.remove();
