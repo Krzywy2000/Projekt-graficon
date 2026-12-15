@@ -5,6 +5,8 @@
     const searchInput = document.getElementById('history-search');
     const sortSelect = document.getElementById('history-sort');
     const resultsCount = document.getElementById('history-results-count');
+    const activeFilters = document.getElementById('history-active-filters');
+    const clearFiltersButton = document.getElementById('history-clear-filters');
     const message = document.getElementById('history-message');
     const pageInfo = document.getElementById('history-page-info');
     const previousButton = document.getElementById('history-prev');
@@ -58,6 +60,15 @@
     };
 
     const formatTime = (value) => value ? String(value).slice(0, 5) : '-';
+    const formatServiceCount = (count) => {
+        const lastDigit = count % 10;
+        const lastTwoDigits = count % 100;
+        if (count === 1) return `${count} służba`;
+        if (lastDigit >= 2 && lastDigit <= 4 && (lastTwoDigits < 12 || lastTwoDigits > 14)) {
+            return `${count} służby`;
+        }
+        return `${count} służb`;
+    };
     const formatDate = (value) => {
         const parts = String(value || '').slice(0, 10).split('-');
         if (parts.length !== 3) return value || '-';
@@ -99,9 +110,28 @@
         return filtered;
     };
 
+    const renderActiveFilters = () => {
+        const search = searchInput.value.trim();
+        const hasMonthFilter = !allInput.checked && Boolean(monthInput.value);
+        const filterLabels = [];
+        if (allInput.checked || !monthInput.value) {
+            filterLabels.push('Zakres: wszystkie miesiące');
+        } else {
+            const monthDate = new Date(`${monthInput.value}-01T12:00:00`);
+            if (!Number.isNaN(monthDate.getTime())) {
+                const monthLabel = monthDate.toLocaleDateString('pl-PL', { month: 'long', year: 'numeric' });
+                filterLabels.push(`Zakres: ${monthLabel}`);
+            }
+        }
+        if (search) filterLabels.push(`Szukaj: „${search}”`);
+        activeFilters.textContent = filterLabels.join(' · ');
+        clearFiltersButton.hidden = !hasMonthFilter && !search;
+    };
+
     const render = () => {
         const filtered = getFiltered();
-        resultsCount.textContent = `Wyniki: ${filtered.length} ${filtered.length === 1 ? 'służba' : 'służb'}`;
+        renderActiveFilters();
+        resultsCount.textContent = `Wyniki: ${formatServiceCount(filtered.length)}`;
         const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
         page = Math.min(page, totalPages);
         body.replaceChildren();
@@ -198,5 +228,11 @@
     });
     previousButton.addEventListener('click', () => { page--; render(); });
     nextButton.addEventListener('click', () => { page++; render(); });
+    clearFiltersButton.addEventListener('click', () => {
+        allInput.checked = true;
+        searchInput.value = '';
+        page = 1;
+        render();
+    });
     load();
 })();

@@ -45,12 +45,14 @@
                         <h1 id="statistics-summary-title" class="h3 mb-1">Statystyki</h1>
                         <p class="text-body-secondary mb-0">Najważniejsze dane dla wybranego miesiąca.</p>
                     </div>
-                    <div class="app-page-header-actions">
+                    <div class="app-page-header-actions statistics-header-actions">
                         <label class="form-label mb-1" for="statistics-month">Miesiąc</label>
-                        <input id="statistics-month" type="month" class="form-control" aria-label="Wybierz miesiąc">
+                        <input id="statistics-month" type="month" class="form-control">
+                        <button id="statistics-export-csv" type="button" class="btn btn-outline-secondary" disabled>Eksportuj CSV</button>
                     </div>
                 </div>
                 <nav class="statistics-section-nav" aria-label="Sekcje statystyk">
+                    <a href="#statistics-trend-title">Trend 6 miesięcy</a>
                     <a href="#statistics-comparison-title">Porównanie</a>
                     <a href="#statistics-work-time-title">Czas pracy</a>
                     <a href="#statistics-companies-title">Firmy i kwoty</a>
@@ -91,11 +93,40 @@
                     </div>
                 </div>
             </section>
+            <section id="statistics-trend" class="card bg-body border-secondary shadow-sm mb-4" aria-labelledby="statistics-trend-title">
+                <div class="card-body">
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+                        <div>
+                            <h2 id="statistics-trend-title" class="h4 mb-1" tabindex="-1">Trend z 6 miesięcy</h2>
+                            <p class="text-body-secondary mb-0">Godziny pracy, szacowana kwota brutto i orientacyjna stawka godzinowa brutto do wybranego miesiąca. Wyliczenia nie uwzględniają dodatków wynikających z prawa pracy i warunków umów.</p>
+                        </div>
+                        <p id="statistics-trend-status" class="small text-body-secondary mb-0" role="status" aria-live="polite">Ładowanie trendu...</p>
+                    </div>
+                    <div id="statistics-trend-chart-wrapper" class="statistics-trend-chart-wrapper d-none">
+                        <canvas id="statistics-trend-chart" role="img" aria-label="Wykres godzin pracy, szacowanych kwot i orientacyjnych stawek z ostatnich sześciu miesięcy"></canvas>
+                    </div>
+                    <div class="table-responsive mt-3">
+                        <table id="statistics-trend-table" class="table table-dark table-striped table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Miesiąc</th>
+                                    <th scope="col" class="text-end">Godziny pracy</th>
+                                    <th scope="col" class="text-end">Szacowana kwota brutto</th>
+                                    <th scope="col" class="text-end">Stawka za godzinę brutto</th>
+                                </tr>
+                            </thead>
+                            <tbody id="statistics-trend-body" aria-live="polite">
+                                <tr><td colspan="4" class="text-body-secondary">Ładowanie trendu...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
             <section id="statistics-comparison" class="card bg-body border-secondary shadow-sm mb-4" aria-labelledby="statistics-comparison-title">
                 <div class="card-body">
                     <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
                         <div>
-                            <h2 id="statistics-comparison-title" class="h4 mb-1">Porównanie miesięcy</h2>
+                            <h2 id="statistics-comparison-title" class="h4 mb-1" tabindex="-1">Porównanie miesięcy</h2>
                             <p class="text-body-secondary mb-0">Zestaw liczbę godzin i dni pracujących dla dwóch okresów.</p>
                         </div>
                         <div>
@@ -125,14 +156,14 @@
                     <div class="statistics-section-heading">
                         <div>
                             <span class="statistics-section-eyebrow">CZAS PRACY</span>
-                            <h2 id="statistics-work-time-title" class="h4 mb-1">Miesiąc i całość</h2>
+                            <h2 id="statistics-work-time-title" class="h4 mb-1" tabindex="-1">Miesiąc i całość</h2>
                         </div>
                         <p class="text-body-secondary mb-0">Najważniejsze liczby godzin i dni.</p>
                     </div>
                     <div class="row g-4">
                 <div class="col-12 col-lg-6">
                     <section class="card h-100 bg-body border-secondary shadow-lg" aria-labelledby="monthly-statistics-title">
-                        <div class="card-body p-4 p-md-5">
+                        <div class="card-body p-4">
                             <h2 id="monthly-statistics-title" class="h3 mb-4">Statystyki miesiąca</h2>
                             <div class="table-responsive">
                                 <table class="table table-dark table-striped table-hover align-middle mb-0">
@@ -144,7 +175,7 @@
                 </div>
                 <div class="col-12 col-lg-6">
                     <section class="card h-100 bg-body border-secondary shadow-lg" aria-labelledby="general-statistics-title">
-                        <div class="card-body p-4 p-md-5">
+                        <div class="card-body p-4">
                             <h2 id="general-statistics-title" class="h3 mb-4">Statystyki ogólne</h2>
                             <div class="table-responsive">
                                 <table class="table table-dark table-striped table-hover align-middle mb-0">
@@ -160,9 +191,9 @@
                     <div class="statistics-section-heading">
                         <div>
                             <span class="statistics-section-eyebrow">FIRMOWE</span>
-                            <h2 id="statistics-companies-title" class="h4 mb-1">Firmy i przewidywane kwoty</h2>
+                            <h2 id="statistics-companies-title" class="h4 mb-1" tabindex="-1">Firmy i przewidywane kwoty</h2>
                         </div>
-                        <p class="text-body-secondary mb-0">Rozkład godzin oraz szacunki wynagrodzenia.</p>
+                        <p class="text-body-secondary mb-0">Rozkład godzin oraz szacunki wynagrodzenia brutto. Wyliczenia nie uwzględniają dodatków wynikających z prawa pracy i warunków umów.</p>
                     </div>
                     <div class="row g-4">
                 <div class="col-12 col-lg-6">
@@ -172,7 +203,7 @@
                             <p id="company-monthly-empty" class="app-data-state app-data-state-empty mb-0 d-none" role="status" aria-live="polite"></p>
                             <div class="company-chart-content d-none">
                                 <div class="company-chart-wrapper mx-auto mb-4" style="position: relative; height: 260px; max-width: 420px;">
-                                    <canvas id="company-chart-monthly"></canvas>
+                                    <canvas id="company-chart-monthly" role="img" aria-label="Wykres godzin pracy według firm w wybranym miesiącu. Szczegółowe dane znajdują się w tabeli poniżej."></canvas>
                                 </div>
                                 <div class="table-responsive">
                                     <table class="table table-dark table-striped table-hover align-middle mb-0">
@@ -204,7 +235,7 @@
                             <p id="company-general-empty" class="app-data-state app-data-state-empty mb-0 d-none" role="status" aria-live="polite"></p>
                             <div class="company-chart-content d-none">
                                 <div class="company-chart-wrapper mx-auto mb-4" style="position: relative; height: 260px; max-width: 420px;">
-                                    <canvas id="company-chart-general"></canvas>
+                                    <canvas id="company-chart-general" role="img" aria-label="Wykres godzin pracy według firm dla całej historii. Szczegółowe dane znajdują się w tabeli poniżej."></canvas>
                                 </div>
                                 <div class="table-responsive">
                                     <table class="table table-dark table-striped table-hover align-middle mb-0">
@@ -233,15 +264,15 @@
                     <section class="card h-100 bg-body border-secondary shadow-lg" aria-labelledby="company-amount-monthly-title">
                         <div class="card-body p-4">
                             <h2 id="company-amount-monthly-title" class="h3 mb-2">Przewidywane kwoty — miesiąc</h2>
-                            <p class="form-text mb-4">Szacunek na podstawie zapisanych stawek.</p>
+                            <p class="form-text mb-4">Szacunek brutto na podstawie zapisanych stawek. Wyliczenia nie uwzględniają dodatków wynikających z prawa pracy i warunków umów.</p>
                             <div class="table-responsive">
                                 <table class="table table-dark table-striped table-hover align-middle mb-0">
                                     <thead>
                                         <tr>
                                             <th scope="col">Firma</th>
                                             <th scope="col" class="text-end">Podstawa</th>
-                                            <th scope="col" class="text-end">Stawka</th>
-                                            <th scope="col" class="text-end">Kwota</th>
+                                            <th scope="col" class="text-end">Stawka brutto</th>
+                                            <th scope="col" class="text-end">Kwota brutto</th>
                                         </tr>
                                     </thead>
                                     <tbody id="company-amount-monthly-body"></tbody>
@@ -262,15 +293,15 @@
                     <section class="card h-100 bg-body border-secondary shadow-lg" aria-labelledby="company-amount-general-title">
                         <div class="card-body p-4">
                             <h2 id="company-amount-general-title" class="h3 mb-2">Przewidywane kwoty — ogółem</h2>
-                            <p class="form-text mb-4">Szacunek na podstawie zapisanych stawek.</p>
+                            <p class="form-text mb-4">Szacunek brutto na podstawie zapisanych stawek. Wyliczenia nie uwzględniają dodatków wynikających z prawa pracy i warunków umów.</p>
                             <div class="table-responsive">
                                 <table class="table table-dark table-striped table-hover align-middle mb-0">
                                     <thead>
                                         <tr>
                                             <th scope="col">Firma</th>
                                             <th scope="col" class="text-end">Podstawa</th>
-                                            <th scope="col" class="text-end">Stawka</th>
-                                            <th scope="col" class="text-end">Kwota</th>
+                                            <th scope="col" class="text-end">Stawka brutto</th>
+                                            <th scope="col" class="text-end">Kwota brutto</th>
                                         </tr>
                                     </thead>
                                     <tbody id="company-amount-general-body"></tbody>
@@ -293,17 +324,18 @@
                     <div class="statistics-section-heading">
                         <div>
                             <span class="statistics-section-eyebrow">POJAZDY</span>
-                            <h2 id="vehicle-statistics-title" class="h4 mb-1">Prowadzone wozy</h2>
+                            <h2 id="vehicle-statistics-title" class="h4 mb-1" tabindex="-1">Prowadzone wozy</h2>
                         </div>
-                        <p class="text-body-secondary mb-0">Najczęściej używane pojazdy we wszystkich służbach.</p>
+                        <p class="text-body-secondary mb-0">Najczęściej używane pojazdy we wszystkich służbach, z podziałem na firmy.</p>
                     </div>
                     <section class="card h-100 bg-body border-secondary shadow-lg" aria-label="Lista prowadzonych pojazdów">
-                        <div class="card-body p-4 p-md-5">
+                        <div class="card-body p-4">
                             <div class="table-responsive" style="max-height: 420px; overflow-y: auto;">
                                 <table class="table table-dark table-striped table-hover align-middle mb-0">
                                     <thead class="sticky-top">
                                         <tr>
                                             <th scope="col">Numer pojazdu</th>
+                                            <th scope="col">Firma</th>
                                             <th scope="col">Liczba służb</th>
                                         </tr>
                                     </thead>
@@ -327,9 +359,15 @@
             const monthInput = document.getElementById('statistics-month');
             const comparisonMonthInput = document.getElementById('comparison-month');
             const comparisonBody = document.getElementById('statistics-comparison-body');
+            const statisticsTrendStatus = document.getElementById('statistics-trend-status');
+            const statisticsTrendBody = document.getElementById('statistics-trend-body');
+            const statisticsTrendChartWrapper = document.getElementById('statistics-trend-chart-wrapper');
+            const statisticsExportButton = document.getElementById('statistics-export-csv');
             const dataState = window.graficonDataState;
             const currentDate = new Date();
             let preferences = {};
+            let statisticsTrendChart = null;
+            let statisticsTrendLoaded = false;
             try {
                 preferences = JSON.parse(localStorage.getItem('graficon-preferences') || '{}');
             } catch (error) {
@@ -358,6 +396,13 @@
                 currentMonth.setMonth(currentMonth.getMonth() - 1);
             }
             const formatMonthInput = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+            const formatMonthLabel = (month) => {
+                const [year, monthNumber] = month.split('-').map(Number);
+                return new Date(year, monthNumber - 1, 1).toLocaleDateString('pl-PL', {
+                    month: 'long',
+                    year: 'numeric',
+                });
+            };
             monthInput.value = formatMonthInput(currentMonth);
             comparisonMonthInput.value = formatMonthInput(new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1, 1));
 
@@ -571,12 +616,64 @@
             const statisticsBodies = [
                 ['monthly-statistics-body', 2],
                 ['general-statistics-body', 2],
-                ['vehicle-statistics-body', 2],
+                ['vehicle-statistics-body', 3],
                 ['company-monthly-body', 3],
                 ['company-general-body', 3],
                 ['company-amount-monthly-body', 4],
                 ['company-amount-general-body', 4],
             ].map(([id, columns]) => [document.getElementById(id), columns]);
+            const exportStatisticsCsv = () => {
+                const rows = [
+                    ['Graficon — statystyki'],
+                    ['Wybrany miesiąc', formatMonthLabel(monthInput.value)],
+                    ['Miesiąc porównawczy', comparisonMonthInput.value && comparisonMonthInput.value !== monthInput.value
+                        ? formatMonthLabel(comparisonMonthInput.value)
+                        : 'Brak'],
+                    [],
+                    ['Podsumowanie miesiąca'],
+                    ['Godziny w miesiącu', document.getElementById('summary-total-hours').textContent.trim()],
+                    ['Dni pracujące', document.getElementById('summary-working-days').textContent.trim()],
+                    ['Dni wolne', document.getElementById('summary-days-off').textContent.trim()],
+                    ['Najbliższy dzień wolny', document.getElementById('summary-nearest-day-off').textContent.trim()],
+                ];
+                const tableSections = [
+                    ...(statisticsTrendLoaded ? [['Trend z 6 miesięcy', '#statistics-trend-body']] : []),
+                    ['Porównanie miesięcy', '#statistics-comparison table'],
+                    ['Statystyki miesiąca', '#monthly-statistics-body'],
+                    ['Statystyki ogólne', '#general-statistics-body'],
+                    ['Godziny według firm — miesiąc', '#company-monthly-body'],
+                    ['Godziny według firm — ogółem', '#company-general-body'],
+                    ['Przewidywane kwoty — miesiąc', '#company-amount-monthly-body'],
+                    ['Przewidywane kwoty — ogółem', '#company-amount-general-body'],
+                    ['Prowadzone wozy', '#vehicle-statistics-body'],
+                ];
+                tableSections.forEach(([title, selector]) => {
+                    const source = document.querySelector(selector);
+                    const table = source?.matches('table') ? source : source?.closest('table');
+                    if (!table || table.closest('.company-chart-content')?.classList.contains('d-none')) return;
+                    const tableRows = Array.from(table.rows)
+                        .map((row) => Array.from(row.cells, (cell) => cell.innerText.trim()))
+                        .filter((row) => row.some(Boolean));
+                    if (!tableRows.length) return;
+                    rows.push([], [title], ...tableRows);
+                });
+                const escapeCsvValue = (value) => {
+                    let text = String(value ?? '').replace(/\r\n?/g, '\n');
+                    if (/^\s*(?:=|@|\+(?=\S)|-(?=\S))/.test(text)) text = `'${text}`;
+                    return `"${text.replace(/"/g, '""')}"`;
+                };
+                const csv = `\uFEFF${rows.map((row) => row.map(escapeCsvValue).join(';')).join('\r\n')}`;
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `graficon-statystyki-${monthInput.value}.csv`;
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+            };
+            statisticsExportButton.addEventListener('click', exportStatisticsCsv);
             let latestStatisticsRequest = 0;
             const fetchStatistics = (month) => fetch(`../api/statistics.php?month=${encodeURIComponent(month)}&timestamp=${Date.now()}`)
                 .then((response) => {
@@ -589,17 +686,21 @@
                     }
                     return response.json();
                 });
+            const fetchStatisticsTrend = (month) => fetch(`../api/statistics-trend.php?month=${encodeURIComponent(month)}&timestamp=${Date.now()}`)
+                .then((response) => {
+                    if (response.status === 401) {
+                        window.location.href = 'logowanie.html';
+                        throw new Error('Wymagane logowanie.');
+                    }
+                    if (!response.ok) {
+                        throw new Error('Nie udało się pobrać trendu statystyk.');
+                    }
+                    return response.json();
+                });
             const formatDifference = (difference, suffix) => difference === 0
                 ? 'Bez zmian'
                 : `${difference > 0 ? '+' : '−'}${Math.abs(difference).toLocaleString('pl-PL')}${suffix}`;
             const renderComparison = (currentStatistics, comparisonStatistics) => {
-                const formatMonthLabel = (month) => {
-                    const [year, monthNumber] = month.split('-').map(Number);
-                    return new Date(year, monthNumber - 1, 1).toLocaleDateString('pl-PL', {
-                        month: 'long',
-                        year: 'numeric',
-                    });
-                };
                 document.getElementById('comparison-current-label').textContent = formatMonthLabel(monthInput.value);
                 document.getElementById('comparison-previous-label').textContent = formatMonthLabel(comparisonMonthInput.value);
                 comparisonBody.replaceChildren();
@@ -628,8 +729,201 @@
                     comparisonBody.appendChild(row);
                 });
             };
+            const setStatisticsTrendMessage = (message) => {
+                statisticsTrendStatus.className = 'small text-body-secondary mb-0';
+                statisticsTrendStatus.setAttribute('role', 'status');
+                statisticsTrendStatus.textContent = message;
+            };
+            const renderStatisticsTrend = (response) => {
+                if (!Array.isArray(response.months) || response.months.length !== 6) {
+                    throw new Error('Nieprawidłowy format trendu statystyk.');
+                }
+
+                const months = response.months.map((entry) => {
+                    const totalSeconds = Number(entry.total_seconds);
+                    const estimatedAmount = entry.estimated_amount === null ? null : Number(entry.estimated_amount);
+                    const hourlyRate = entry.hourly_rate === null ? null : Number(entry.hourly_rate);
+                    if (!/^\d{4}-\d{2}$/.test(entry.month)
+                        || !Number.isFinite(totalSeconds)
+                        || (estimatedAmount !== null && !Number.isFinite(estimatedAmount))
+                        || (hourlyRate !== null && !Number.isFinite(hourlyRate))) {
+                        throw new Error('Nieprawidłowe dane trendu statystyk.');
+                    }
+                    return { month: entry.month, totalSeconds, estimatedAmount, hourlyRate };
+                });
+
+                dataState.setBusy(statisticsTrendBody, false);
+                statisticsTrendBody.replaceChildren();
+                months.forEach((entry) => {
+                    const row = document.createElement('tr');
+                    const monthCell = document.createElement('th');
+                    monthCell.scope = 'row';
+                    monthCell.textContent = formatMonthLabel(entry.month);
+                    const hoursCell = document.createElement('td');
+                    hoursCell.className = 'text-end';
+                    hoursCell.dataset.mobileLabel = 'Godziny pracy';
+                    hoursCell.textContent = formatCompanyHours(entry.totalSeconds);
+                    const amountCell = document.createElement('td');
+                    amountCell.className = 'text-end';
+                    amountCell.dataset.mobileLabel = 'Szacowana kwota brutto';
+                    amountCell.textContent = formatCurrency(entry.estimatedAmount);
+                    const hourlyRateCell = document.createElement('td');
+                    hourlyRateCell.className = 'text-end';
+                    hourlyRateCell.dataset.mobileLabel = 'Stawka za godzinę brutto';
+                    hourlyRateCell.textContent = entry.hourlyRate === null
+                        ? '—'
+                        : `${formatCurrency(entry.hourlyRate)} / godz.`;
+                    row.append(monthCell, hoursCell, amountCell, hourlyRateCell);
+                    statisticsTrendBody.appendChild(row);
+                });
+
+                statisticsTrendLoaded = true;
+                const hasActivity = months.some((entry) => entry.totalSeconds !== 0);
+                const hasEstimates = months.some((entry) => entry.estimatedAmount !== null);
+                const hasHourlyRates = months.some((entry) => entry.hourlyRate !== null);
+                setStatisticsTrendMessage(
+                    hasActivity
+                        ? `Okres: ${formatMonthLabel(months[0].month)} – ${formatMonthLabel(months[5].month)}. Kwoty i stawki są orientacyjne i podane brutto; stawki firmowe pochodzą z zapisanych ustawień. Wyliczenia nie uwzględniają dodatków wynikających z prawa pracy i warunków umów.${hasEstimates ? '' : ' Brak przypisanych stawek.'}`
+                        : 'Brak zarejestrowanych służb w wybranym przedziale.'
+                );
+
+                if (statisticsTrendChart) {
+                    statisticsTrendChart.destroy();
+                    statisticsTrendChart = null;
+                }
+                if (typeof Chart === 'undefined') {
+                    setStatisticsTrendMessage('Wykres jest niedostępny; dane pozostają widoczne w tabeli.');
+                    return;
+                }
+
+                const chartLabels = months.map((entry) => {
+                    const [year, month] = entry.month.split('-').map(Number);
+                    return new Date(year, month - 1, 1).toLocaleDateString('pl-PL', {
+                        month: 'short',
+                        year: '2-digit',
+                    });
+                });
+                const datasets = [{
+                    type: 'bar',
+                    label: 'Godziny pracy',
+                    data: months.map((entry) => entry.totalSeconds / 3600),
+                    yAxisID: 'hours',
+                    backgroundColor: '#B6F23A',
+                    borderRadius: 4,
+                    maxBarThickness: 42,
+                }];
+                if (hasEstimates) {
+                    datasets.push({
+                        type: 'line',
+                        label: 'Szacowana kwota brutto',
+                        data: months.map((entry) => entry.estimatedAmount),
+                        yAxisID: 'amount',
+                        borderColor: chartTheme.getPropertyValue('--graficon-cyan').trim(),
+                        backgroundColor: chartTheme.getPropertyValue('--graficon-cyan').trim(),
+                        pointRadius: 3,
+                        pointHoverRadius: 5,
+                        tension: 0.25,
+                        spanGaps: false,
+                    });
+                }
+                if (hasHourlyRates) {
+                    datasets.push({
+                        type: 'line',
+                        label: 'Stawka za godzinę brutto',
+                        data: months.map((entry) => entry.hourlyRate),
+                        yAxisID: 'hourlyRate',
+                        borderColor: '#D1F783',
+                        backgroundColor: '#D1F783',
+                        pointRadius: 3,
+                        pointHoverRadius: 5,
+                        tension: 0.25,
+                        spanGaps: true,
+                    });
+                }
+                statisticsTrendChartWrapper.classList.remove('d-none');
+                statisticsTrendChart = new Chart(document.getElementById('statistics-trend-chart'), {
+                    type: 'bar',
+                    data: { labels: chartLabels, datasets },
+                    options: {
+                        locale: 'pl-PL',
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: { mode: 'index', intersect: false },
+                        plugins: {
+                            legend: { position: 'bottom' },
+                            tooltip: {
+                                callbacks: {
+                                    label: (context) => context.dataset.yAxisID === 'amount'
+                                        ? `${context.dataset.label}: ${formatCurrency(context.parsed.y)}`
+                                        : context.dataset.yAxisID === 'hourlyRate'
+                                            ? `${context.dataset.label}: ${formatCurrency(context.parsed.y)} / godz.`
+                                            : `${context.dataset.label}: ${formatCompanyHours(Math.round(context.parsed.y * 3600))}`,
+                                },
+                            },
+                        },
+                        scales: {
+                            x: { ticks: { maxRotation: 0 } },
+                            hours: {
+                                type: 'linear',
+                                position: 'left',
+                                beginAtZero: true,
+                                title: { display: true, text: 'Godziny' },
+                            },
+                            amount: {
+                                type: 'linear',
+                                position: 'right',
+                                display: hasEstimates,
+                                beginAtZero: true,
+                                title: { display: true, text: 'Kwota brutto (zł)' },
+                                grid: { drawOnChartArea: false },
+                            },
+                            hourlyRate: {
+                                type: 'linear',
+                                position: 'right',
+                                display: hasHourlyRates,
+                                beginAtZero: true,
+                                title: { display: true, text: 'Stawka brutto (zł/h)' },
+                                grid: { drawOnChartArea: false },
+                            },
+                        },
+                    },
+                });
+            };
+            const loadStatisticsTrend = (month, requestId) => {
+                statisticsTrendLoaded = false;
+                statisticsTrendChartWrapper.classList.add('d-none');
+                if (statisticsTrendChart) {
+                    statisticsTrendChart.destroy();
+                    statisticsTrendChart = null;
+                }
+                setStatisticsTrendMessage('Ładowanie trendu...');
+                dataState.showTableLoading(statisticsTrendBody, 4, 'Ładowanie trendu...');
+                return fetchStatisticsTrend(month)
+                    .then((response) => {
+                        if (requestId !== latestStatisticsRequest) return;
+                        renderStatisticsTrend(response);
+                    })
+                    .catch((error) => {
+                        if (requestId !== latestStatisticsRequest) return;
+                        console.error('Nie udało się załadować trendu statystyk.', error);
+                        statisticsTrendLoaded = false;
+                        if (statisticsTrendChart) {
+                            statisticsTrendChart.destroy();
+                            statisticsTrendChart = null;
+                        }
+                        statisticsTrendChartWrapper.classList.add('d-none');
+                        setStatisticsTrendMessage('Pozostałe statystyki nadal są dostępne.');
+                        dataState.showTableError(
+                            statisticsTrendBody,
+                            4,
+                            'Nie udało się załadować trendu.',
+                            loadStatistics
+                        );
+                    });
+            };
             const loadStatistics = () => {
                 const requestId = ++latestStatisticsRequest;
+                statisticsExportButton.disabled = true;
                 statisticsMessage.className = 'd-none';
                 ['summary-total-hours', 'summary-working-days', 'summary-days-off', 'summary-nearest-day-off'].forEach((id) => {
                     const element = document.getElementById(id);
@@ -647,13 +941,22 @@
                     emptyMessage.nextElementSibling.classList.add('d-none');
                 });
                 if (!monthInput.value) {
+                    statisticsTrendLoaded = false;
+                    statisticsTrendChartWrapper.classList.add('d-none');
+                    if (statisticsTrendChart) {
+                        statisticsTrendChart.destroy();
+                        statisticsTrendChart = null;
+                    }
+                    setStatisticsTrendMessage('Wybierz miesiąc, aby wyświetlić trend.');
+                    dataState.showTableEmpty(statisticsTrendBody, 4, 'Wybierz miesiąc.');
                     dataState.showMessageError(statisticsMessage, 'Wybierz miesiąc statystyk.', loadStatistics);
                     return Promise.resolve();
                 }
                 const comparisonRequest = !comparisonMonthInput.value || monthInput.value === comparisonMonthInput.value
                     ? Promise.resolve(null)
                     : fetchStatistics(comparisonMonthInput.value);
-                return Promise.all([fetchStatistics(monthInput.value), comparisonRequest])
+                const trendRequest = loadStatisticsTrend(monthInput.value, requestId);
+                return Promise.all([fetchStatistics(monthInput.value), comparisonRequest, trendRequest])
                 .then(([statistics, comparisonStatistics]) => {
                     if (requestId !== latestStatisticsRequest) return;
                     const vehicleRows = statistics.vehicle_statistics ?? [];
@@ -662,16 +965,18 @@
                     vehicleBody.replaceChildren();
 
                     if (vehicleRows.length === 0) {
-                        dataState.showTableEmpty(vehicleBody, 2, 'Brak danych dla zalogowanego użytkownika.');
+                        dataState.showTableEmpty(vehicleBody, 3, 'Brak danych dla zalogowanego użytkownika.');
                     } else {
                         vehicleRows.forEach((entry) => {
                             const row = document.createElement('tr');
                             const vehicleCell = document.createElement('td');
+                            const companyCell = document.createElement('td');
                             const countCell = document.createElement('td');
                             vehicleCell.textContent = entry.vehicle;
+                            companyCell.textContent = entry.company;
                             countCell.textContent = entry.service_count;
                             countCell.dataset.mobileLabel = 'Liczba służb';
-                            row.append(vehicleCell, countCell);
+                            row.append(vehicleCell, companyCell, countCell);
                             vehicleBody.appendChild(row);
                         });
                     }
@@ -688,6 +993,7 @@
                     renderCompanySection('general', 'company-chart-general', 'company-general-empty', 'company-general-body', 'company-general-total', statistics.company_hours ?? []);
                     renderCompanyAmounts('company-amount-monthly-body', 'company-amount-monthly-total', statistics.monthly.company_hours ?? []);
                     renderCompanyAmounts('company-amount-general-body', 'company-amount-general-total', statistics.company_hours ?? []);
+                    statisticsExportButton.disabled = false;
                 })
                 .catch(() => {
                     if (requestId !== latestStatisticsRequest) return;

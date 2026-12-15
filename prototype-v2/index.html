@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="pl" data-theme="dark">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111413">
+    <title>Graficon · prototypowe wydanie</title>
+    <link rel="icon" href="../assets/favicon/favicon.svg?v=2" type="image/svg+xml">
+    <link rel="stylesheet" href="../assets/theme.css">
+    <link rel="stylesheet" href="app.css">
+    <script defer src="app.js"></script>
+</head>
+<body>
+    <a class="skip-link" href="#page-content">Pomiń nawigację i przejdź do treści</a>
+    <div class="prototype-shell">
+        <aside class="primary-sidebar" aria-label="Nawigacja główna">
+            <a class="brand-link" href="#home" data-page="home" aria-label="Graficon — pulpit">
+                <img src="../assets/logo-nowe/logo-poziome.png" alt="Graficon">
+            </a>
+            <p class="nav-group-label">Mój dzień</p>
+            <nav class="primary-nav" aria-label="Moduły aplikacji">
+                <button class="nav-link is-active" type="button" data-page="home"><span class="nav-icon">⌂</span><span>Pulpit</span></button>
+                <button class="nav-link" type="button" data-page="schedule"><span class="nav-icon">▦</span><span>Grafik</span></button>
+                <button class="nav-link nav-link-primary" type="button" data-page="add"><span class="nav-icon">＋</span><span>Dodaj służbę</span></button>
+
+                <p class="nav-group-label">Narzędzia</p>
+                <button class="nav-link" type="button" data-page="project"><span class="nav-icon">▤</span><span>Projekt grafiku</span></button>
+                <button class="nav-link" type="button" data-page="statistics"><span class="nav-icon">⌁</span><span>Statystyki</span></button>
+                <button class="nav-link" type="button" data-page="vehicles"><span class="nav-icon">▰</span><span>Baza pojazdów</span></button>
+
+                <p class="nav-group-label">Informacje</p>
+                <button class="nav-link" type="button" data-page="history"><span class="nav-icon">◷</span><span>Historia służb</span></button>
+                <button class="nav-link" type="button" data-page="messages"><span class="nav-icon">◉</span><span>Komunikaty</span></button>
+                <button class="nav-link" type="button" data-page="settings"><span class="nav-icon">⚙</span><span>Ustawienia</span></button>
+
+                <p class="nav-group-label">Prototyp</p>
+                <button class="nav-link" type="button" data-page="states"><span class="nav-icon">✳</span><span>Popupy i alerty</span><span class="nav-badge">9</span></button>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="account-chip">
+                    <span class="account-avatar" aria-hidden="true">G</span>
+                    <span><strong>Konto demonstracyjne</strong><small>Prototyp · dane fikcyjne</small></span>
+                </div>
+                <button class="nav-link" type="button" data-action="logout"><span class="nav-icon">↪</span><span>Wyloguj</span></button>
+            </div>
+        </aside>
+
+        <aside class="context-sidebar" id="context-sidebar" aria-label="Skróty i podsumowanie">
+            <div class="context-heading">
+                <div>
+                    <span class="eyebrow">MÓJ GRAFIK</span>
+                    <h2>Ten tydzień</h2>
+                </div>
+                <button class="icon-button context-add" type="button" data-page="add" aria-label="Dodaj służbę">＋</button>
+            </div>
+            <div class="context-period">
+                <span>15–21 grudnia 2026</span>
+                <strong>4 służby · 32 h 02 min</strong>
+            </div>
+            <div class="context-shifts" id="context-shifts">
+                <button class="context-shift is-selected" type="button" data-action="service-details">
+                    <span class="context-date"><strong>16</strong><small>ŚR</small></span>
+                    <span class="context-shift-copy"><strong>Służba 402</strong><small>Linia 162 · Dworzec Główny</small></span>
+                    <span class="context-time">07:12</span>
+                </button>
+                <button class="context-shift" type="button" data-action="service-details">
+                    <span class="context-date"><strong>17</strong><small>CZW</small></span>
+                    <span class="context-shift-copy"><strong>Służba 118</strong><small>Linia 127 · Wrzeszcz PKP</small></span>
+                    <span class="context-time">14:20</span>
+                </button>
+                <button class="context-shift" type="button" data-action="service-details">
+                    <span class="context-date"><strong>19</strong><small>SOB</small></span>
+                    <span class="context-shift-copy"><strong>Służba 527</strong><small>Linia 162 · Dworzec</small></span>
+                    <span class="context-time">06:45</span>
+                </button>
+                <button class="context-shift" type="button" data-action="service-details">
+                    <span class="context-date"><strong>21</strong><small>PON</small></span>
+                    <span class="context-shift-copy"><strong>Służba 214</strong><small>Linia 127 · Wrzeszcz PKP</small></span>
+                    <span class="context-time">08:00</span>
+                </button>
+            </div>
+            <div class="context-empty-days">
+                <span class="status-dot is-muted"></span>
+                <span>15, 18 i 20 grudnia · dni wolne</span>
+            </div>
+            <div class="context-status-card">
+                <span class="status-dot"></span>
+                <div><strong>Synchronizacja GAiT</strong><small>Ostatnie sprawdzenie · 14:52</small></div>
+                <span class="status-label">Gotowa</span>
+            </div>
+            <button class="context-link" type="button" data-page="schedule">Otwórz pełny grafik <span aria-hidden="true">→</span></button>
+        </aside>
+
+        <div class="main-column">
+            <header class="topbar">
+                <button class="mobile-menu-button icon-button" id="mobile-menu-button" type="button" aria-label="Otwórz nawigację" aria-expanded="false">☰</button>
+                <p class="breadcrumbs"><span>Graficon</span><span aria-hidden="true">/</span><strong id="breadcrumb-current">Pulpit</strong></p>
+                <div class="topbar-actions">
+                    <button class="icon-button notification-button" id="notification-button" type="button" aria-label="Powiadomienia i komunikaty: 4" aria-expanded="false" aria-controls="notification-popover">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span class="notification-count" id="notification-count">4</span>
+                    </button>
+                    <button class="icon-button" id="theme-button" type="button" aria-label="Przełącz motyw" title="Przełącz motyw">◐</button>
+                    <button class="user-chip" type="button" data-action="account-menu" aria-label="Konto demonstracyjne">G</button>
+                </div>
+                <section class="notification-popover" id="notification-popover" aria-label="Powiadomienia i komunikaty" hidden>
+                    <div class="popover-heading">
+                        <div><span class="eyebrow">CENTRUM INFORMACJI</span><h2>Powiadomienia</h2></div>
+                        <button class="text-button" type="button" data-action="mark-read">Oznacz jako przeczytane</button>
+                    </div>
+                    <div class="popover-group">
+                        <div class="popover-group-heading"><strong>Nowe uwagi do pojazdów</strong><span>2</span></div>
+                        <button class="notification-item" type="button" data-action="vehicle-details">
+                            <span class="notification-mark">▰</span><span><strong>Pojazd 1234</strong><small>Dodano uwagę: kontrola drzwi po kursie.</small><time>dzisiaj, 14:16 · Jan K.</time></span>
+                        </button>
+                        <button class="notification-item" type="button" data-action="vehicle-details">
+                            <span class="notification-mark">▰</span><span><strong>Pojazd 1235</strong><small>Uzupełniono historię przeglądu.</small><time>dzisiaj, 11:42 · Anna M.</time></span>
+                        </button>
+                    </div>
+                    <div class="popover-group">
+                        <div class="popover-group-heading"><strong>Powiadomienia systemowe</strong><span>1</span></div>
+                        <button class="notification-item is-warning" type="button" data-action="show-reminder">
+                            <span class="notification-mark">◷</span><span><strong>Zbliża się Twoja służba</strong><small>Służba 402 rozpoczyna się jutro o 07:12.</small><time>przypomnienie lokalne</time></span>
+                        </button>
+                    </div>
+                    <div class="popover-group">
+                        <div class="popover-group-heading"><strong>Komunikaty GAiT i ZTM</strong><span>1</span></div>
+                        <button class="notification-item" type="button" data-page="messages">
+                            <span class="notification-mark">◉</span><span><strong>Zmiana organizacji ruchu</strong><small>Komunikat ZTM · linia 162</small><time>dzisiaj, 09:30</time></span>
+                        </button>
+                    </div>
+                    <div class="popover-footer">
+                        <button class="text-button" type="button" data-page="messages">Wszystkie komunikaty</button>
+                        <button class="text-button" type="button" data-page="vehicles">Baza pojazdów</button>
+                    </div>
+                </section>
+            </header>
+
+            <div class="prototype-ribbon">
+                <span class="ribbon-mark">●</span>
+                PROTOTYPOWE WYDANIE <span>·</span> dane demonstracyjne <span>·</span> bez połączenia z kontem
+            </div>
+            <main id="page-content" tabindex="-1" class="page-content"></main>
+        </div>
+    </div>
+
+    <nav class="mobile-bottom-nav" aria-label="Nawigacja mobilna">
+        <button class="mobile-nav-link is-active" type="button" data-page="home"><span aria-hidden="true">⌂</span>Pulpit</button>
+        <button class="mobile-nav-link" type="button" data-page="schedule"><span aria-hidden="true">▦</span>Grafik</button>
+        <button class="mobile-nav-link mobile-nav-primary" type="button" data-page="add"><span aria-hidden="true">＋</span>Dodaj</button>
+        <button class="mobile-nav-link" id="mobile-more-button" type="button" aria-expanded="false" aria-controls="mobile-more-sheet"><span aria-hidden="true">☰</span>Więcej</button>
+    </nav>
+    <div class="mobile-sheet-backdrop" id="mobile-sheet-backdrop" hidden></div>
+    <section class="mobile-more-sheet" id="mobile-more-sheet" role="dialog" aria-modal="true" aria-labelledby="mobile-more-title" hidden>
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <div class="sheet-heading"><h2 id="mobile-more-title">Więcej modułów</h2><button class="icon-button" type="button" data-action="close-mobile-sheet" aria-label="Zamknij menu">×</button></div>
+        <div class="sheet-links">
+            <button type="button" data-page="project">Projekt grafiku</button>
+            <button type="button" data-page="statistics">Statystyki</button>
+            <button type="button" data-page="vehicles">Baza pojazdów</button>
+            <button type="button" data-page="history">Historia służb</button>
+            <button type="button" data-page="messages">Komunikaty GAiT i ZTM</button>
+            <button type="button" data-page="settings">Ustawienia</button>
+            <button type="button" data-page="states">Popupy i alerty</button>
+            <button type="button" data-action="logout">Wyloguj</button>
+        </div>
+    </section>
+
+    <dialog class="app-dialog" id="app-dialog" aria-labelledby="dialog-title">
+        <form method="dialog" class="dialog-frame">
+            <header class="dialog-header"><div><span class="eyebrow" id="dialog-eyebrow">GRAFICON</span><h2 id="dialog-title"></h2></div><button class="icon-button dialog-close" value="cancel" aria-label="Zamknij okno">×</button></header>
+            <div class="dialog-content" id="dialog-content"></div>
+            <footer class="dialog-footer" id="dialog-footer"></footer>
+        </form>
+    </dialog>
+    <div class="toast-region" id="toast-region" aria-live="polite" aria-relevant="additions"></div>
+</body>
+</html>

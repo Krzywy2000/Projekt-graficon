@@ -2,6 +2,9 @@ const scheduleBody = document.getElementById('schedule-body');
 const scheduleResultsCount = document.getElementById('schedule-results-count');
 const completedResultsCount = document.getElementById('completed-results-count');
 const scheduleSearchClear = document.getElementById('schedule-search-clear');
+const scheduleFilterSummary = document.getElementById('schedule-filter-summary');
+const scheduleActiveFilters = document.getElementById('schedule-active-filters');
+const scheduleClearFiltersButton = document.getElementById('schedule-clear-filters');
 const completedSearchClear = document.getElementById('completed-search-clear');
 const dataState = window.graficonDataState;
 const scheduleMessage = document.getElementById('schedule-message');
@@ -347,6 +350,20 @@ const hasScheduleConflict = (service) => (
 const hasScheduleOutdated = (service) => (
     scheduleOutdatedIds.has(service.id) || scheduleOutdatedIds.has(String(service.id))
 );
+const renderScheduleFilterSummary = () => {
+    const activeFilters = [];
+    const searchValue = scheduleSearch.value.trim();
+    if (searchValue) activeFilters.push(`Szukaj: „${searchValue}”`);
+    if (companyFilter.value) {
+        activeFilters.push(`Firma: ${companyFilter.selectedOptions[0]?.textContent || companyFilter.value}`);
+    }
+    if (showOnlyScheduleConflicts) activeFilters.push('Konflikty');
+    if (showOnlyScheduleOutdated) activeFilters.push('Nieaktualne');
+    scheduleActiveFilters.textContent = activeFilters.length
+        ? `Aktywne filtry: ${activeFilters.join(' · ')}`
+        : '';
+    scheduleFilterSummary.classList.toggle('d-none', activeFilters.length === 0);
+};
 const updateScheduleIssueFilterControls = () => {
     scheduleConflictCount.textContent = String(scheduleServices.filter(hasScheduleConflict).length);
     scheduleOutdatedCount.textContent = String(scheduleServices.filter(hasScheduleOutdated).length);
@@ -354,6 +371,7 @@ const updateScheduleIssueFilterControls = () => {
     scheduleConflictsFilterButton.setAttribute('aria-pressed', String(showOnlyScheduleConflicts));
     scheduleOutdatedFilterButton.classList.toggle('active', showOnlyScheduleOutdated);
     scheduleOutdatedFilterButton.setAttribute('aria-pressed', String(showOnlyScheduleOutdated));
+    renderScheduleFilterSummary();
 };
 updateScheduleIssueFilterControls();
 dataState.showTableLoading(scheduleBody, 11, 'Ładowanie nadchodzących służb...');
@@ -1024,6 +1042,25 @@ const renderCalendarDayDetails = (servicesByDate, projectByDate, holidayDates, s
 
     calendarDayDetails.classList.remove('d-none');
 };
+const calendarDayArrowOffsets = {
+    ArrowLeft: -1,
+    ArrowRight: 1,
+    ArrowUp: -7,
+    ArrowDown: 7,
+};
+const moveCalendarDayFocus = (event, dateKey) => {
+    const dayOffset = calendarDayArrowOffsets[event.key];
+    if (!Number.isInteger(dayOffset)) return false;
+
+    event.preventDefault();
+    const targetDate = new Date(`${dateKey}T12:00:00`);
+    targetDate.setDate(targetDate.getDate() + dayOffset);
+    selectedCalendarDate = formatCalendarDate(targetDate);
+    calendarDate = targetDate;
+    renderCalendar('replace');
+    calendarGrid.querySelector(`[data-calendar-day="${selectedCalendarDate}"]`)?.focus();
+    return true;
+};
 const createCalendarDay = (date, servicesByDate, holidayDates, projectByDate = {}) => {
     const dateKey = formatCalendarDate(date);
     const services = servicesByDate[dateKey] || [];
@@ -1047,6 +1084,7 @@ const createCalendarDay = (date, servicesByDate, holidayDates, projectByDate = {
         cell.classList.add('calendar-day-has-services');
     }
     cell.dataset.date = dateKey;
+    cell.dataset.calendarDay = dateKey;
     if (projected.length) {
         cell.classList.add('calendar-day-project');
     }
@@ -1054,7 +1092,7 @@ const createCalendarDay = (date, servicesByDate, holidayDates, projectByDate = {
     const canSelectDay = true;
     if (canSelectDay) {
         cell.setAttribute('role', 'button');
-        cell.setAttribute('tabindex', '0');
+        cell.setAttribute('tabindex', selectedCalendarDate === dateKey ? '0' : '-1');
         if (mobileCalendarQuery.matches) {
             const isExpanded = selectedCalendarDate === dateKey;
             cell.setAttribute('aria-label', `${isExpanded ? 'Ukryj' : 'Pokaż'} plan dnia ${dateKey}`);
@@ -1069,14 +1107,17 @@ const createCalendarDay = (date, servicesByDate, holidayDates, projectByDate = {
             if (mobileCalendarQuery.matches) {
                 selectedCalendarDate = selectedCalendarDate === dateKey ? null : dateKey;
                 renderCalendar('push');
-                if (restoreFocus) calendarGrid.querySelector(`[data-date="${dateKey}"]`)?.focus();
             } else {
                 selectedCalendarDate = dateKey;
                 renderCalendar('push');
             }
+            if (restoreFocus) {
+                calendarGrid.querySelector(`[data-calendar-day="${dateKey}"]`)?.focus();
+            }
         };
-        cell.addEventListener('click', activateDay);
+        cell.addEventListener('click', () => activateDay(mobileCalendarQuery.matches));
         cell.addEventListener('keydown', (event) => {
+            if (moveCalendarDayFocus(event, dateKey)) return;
             if (event.key === 'Enter' || event.key === ' ') {
                 event.preventDefault();
                 activateDay(true);
@@ -1329,6 +1370,8 @@ const renderCalendarWeekTimeline = (startDate, servicesByDate, holidayDates, pro
         const dayLabel = document.createElement('button');
         dayLabel.type = 'button';
         dayLabel.className = 'calendar-timeline-day-label';
+        dayLabel.dataset.calendarDay = dateKey;
+        dayLabel.setAttribute('tabindex', selectedCalendarDate === dateKey ? '0' : '-1');
         dayLabel.setAttribute('aria-pressed', String(selectedCalendarDate === dateKey));
         dayLabel.setAttribute('aria-label', `Pokaż szczegóły służb z dnia ${dayRow.getAttribute('aria-label')}`);
         const weekday = document.createElement('span');
@@ -1352,11 +1395,21 @@ const renderCalendarWeekTimeline = (startDate, servicesByDate, holidayDates, pro
             dayLabel.appendChild(holiday);
         }
 
-        const selectDay = () => {
+        const selectDay = (restoreFocus = false) => {
             selectedCalendarDate = dateKey;
             renderCalendar('push');
+            if (restoreFocus) {
+                calendarGrid.querySelector(`[data-calendar-day="${dateKey}"]`)?.focus();
+            }
         };
-        dayLabel.addEventListener('click', selectDay);
+        dayLabel.addEventListener('click', () => selectDay());
+        dayLabel.addEventListener('keydown', (event) => {
+            if (moveCalendarDayFocus(event, dateKey)) return;
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                selectDay(true);
+            }
+        });
 
         const track = document.createElement('div');
         track.className = 'calendar-timeline-track';
@@ -1789,9 +1842,11 @@ const restoreCompanyFilter = () => {
             window.GraficonCustomSelect.refresh(companyFilter);
         }
     }
+    renderScheduleFilterSummary();
 };
 
 const applyTableFilters = (resetPages = true) => {
+    renderScheduleFilterSummary();
     if (resetPages) {
         schedulePage = 1;
         completedPage = 1;
@@ -1823,6 +1878,29 @@ scheduleSearchClear.addEventListener('click', () => {
     scheduleSearch.value = '';
     scheduleSearch.dispatchEvent(new Event('input', { bubbles: true }));
     scheduleSearch.focus();
+});
+scheduleClearFiltersButton.addEventListener('click', () => {
+    scheduleSearch.value = '';
+    companyFilter.value = '';
+    showOnlyScheduleConflicts = false;
+    showOnlyScheduleOutdated = false;
+    schedulePage = 1;
+    initialScheduleListState = {
+        search: '',
+        company: '',
+        sort: scheduleSort.value,
+        direction: scheduleSortDirectionButton.dataset.direction,
+        page: 1,
+        conflicts: false,
+        outdated: false,
+    };
+    localStorage.removeItem('graficon-schedule-search');
+    localStorage.removeItem('graficon-company-filter');
+    if (window.GraficonCustomSelect) window.GraficonCustomSelect.refresh(companyFilter);
+    updateSearchClearButton(scheduleSearch, scheduleSearchClear);
+    updateScheduleIssueFilterControls();
+    applyTableFilters();
+    syncScheduleUrl();
 });
 scheduleConflictsFilterButton.addEventListener('click', () => {
     showOnlyScheduleConflicts = !showOnlyScheduleConflicts;

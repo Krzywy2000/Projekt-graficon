@@ -11,6 +11,20 @@
         <script src="../assets/loading.js"></script>
         <meta name="theme-color" content="#111719">
         <link rel="stylesheet" href="../assets/theme.css">
+        <style>
+            #gait-announcements-body.announcement-list,
+            #ztm-announcements-body.announcement-list {
+                max-height: 620px;
+                overflow-y: auto;
+            }
+            @media (max-width: 991.98px) {
+                #gait-announcements-body.announcement-list,
+                #ztm-announcements-body.announcement-list {
+                    max-height: none;
+                    overflow-y: visible;
+                }
+            }
+        </style>
     </head>
     <body class="app-shell d-flex flex-column min-vh-100 bg-body-tertiary text-light">
         <a class="skip-link" href="#main-content">Pomiń nawigację i przejdź do treści głównej</a>
@@ -41,16 +55,24 @@
                     <p class="text-body-secondary mb-0">Wszystkie aktualne komunikaty.</p>
                 </div>
             </header>
+            <div class="mb-4">
+                <label for="announcements-search" class="form-label">Szukaj w komunikatach GAiT i ZTM</label>
+                <div class="d-flex gap-2">
+                    <input id="announcements-search" type="search" class="form-control" placeholder="Treść, data, numer, miasto…" autocomplete="off">
+                    <button id="announcements-search-clear" type="button" class="btn btn-outline-secondary d-none" aria-label="Wyczyść wyszukiwanie komunikatów">Wyczyść</button>
+                </div>
+            </div>
             <div class="row g-4">
                 <div class="col-12 col-lg-6">
                     <section class="card bg-body border-secondary shadow-lg h-100" aria-labelledby="gait-announcements-title">
                         <div class="card-body p-4">
                             <h2 id="gait-announcements-title" class="h4">Komunikaty GAiT</h2>
-                            <div id="gait-announcements-body" class="list-group list-group-flush" style="max-height: 620px; overflow-y:auto;"></div>
-                            <div class="d-flex justify-content-between align-items-center gap-3 mt-3">
-                                <button id="gait-prev" type="button" class="btn btn-outline-light btn-sm">Poprzednia</button>
+                            <p id="gait-announcements-count" class="small text-body-secondary mb-2" aria-live="polite"></p>
+                            <div id="gait-announcements-body" class="list-group list-group-flush announcement-list"></div>
+                            <div class="d-flex justify-content-between align-items-center gap-3 mt-3" role="group" aria-label="Paginacja komunikatów GAiT">
+                                <button id="gait-prev" type="button" class="btn btn-outline-light btn-sm" disabled>Poprzednia</button>
                                 <span id="gait-page-info" class="text-body-secondary small"></span>
-                                <button id="gait-next" type="button" class="btn btn-outline-light btn-sm">Następna</button>
+                                <button id="gait-next" type="button" class="btn btn-outline-light btn-sm" disabled>Następna</button>
                             </div>
                         </div>
                     </section>
@@ -59,7 +81,13 @@
                     <section class="card bg-body border-secondary shadow-lg h-100" aria-labelledby="ztm-announcements-title">
                         <div class="card-body p-4">
                             <h2 id="ztm-announcements-title" class="h4">Komunikaty ZTM</h2>
-                            <div id="ztm-announcements-body" class="list-group list-group-flush" style="max-height: 620px; overflow-y:auto;"></div>
+                            <p id="ztm-announcements-count" class="small text-body-secondary mb-2" aria-live="polite"></p>
+                            <div id="ztm-announcements-body" class="list-group list-group-flush announcement-list"></div>
+                            <div class="d-flex justify-content-between align-items-center gap-3 mt-3" role="group" aria-label="Paginacja komunikatów ZTM">
+                                <button id="ztm-prev" type="button" class="btn btn-outline-light btn-sm" disabled>Poprzednia</button>
+                                <span id="ztm-page-info" class="text-body-secondary small"></span>
+                                <button id="ztm-next" type="button" class="btn btn-outline-light btn-sm" disabled>Następna</button>
+                            </div>
                             <hr class="border-secondary my-3">
                             <div id="ztm-links" class="d-flex flex-wrap gap-2"></div>
                         </div>

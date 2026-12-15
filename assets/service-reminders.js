@@ -29,28 +29,38 @@
         if (!container) {
             container = document.createElement('div');
             container.id = 'service-reminder-toast-container';
-            container.className = 'position-fixed top-0 end-0 p-3';
-            container.style.width = 'min(26rem, calc(100vw - 2rem))';
-            container.style.zIndex = '1090';
+            container.className = 'service-reminder-toast-container';
             container.setAttribute('aria-live', 'polite');
             container.setAttribute('aria-atomic', 'false');
             document.body.appendChild(container);
         }
 
         const toast = document.createElement('div');
-        toast.className = 'alert alert-info shadow mb-3';
-        toast.style.overflowWrap = 'anywhere';
+        toast.className = 'service-reminder-toast';
         toast.setAttribute('role', 'status');
+        const icon = document.createElement('span');
+        icon.className = 'service-reminder-toast-icon';
+        icon.setAttribute('aria-hidden', 'true');
+        icon.innerHTML = '<i class="fa-solid fa-bell"></i>';
+        const content = document.createElement('div');
+        content.className = 'service-reminder-toast-content';
         const title = document.createElement('strong');
+        title.className = 'service-reminder-toast-title';
         title.textContent = 'Zbliża się Twoja służba';
         const details = document.createElement('p');
-        details.className = 'mb-2 mt-1';
+        details.className = 'service-reminder-toast-details';
         details.textContent = `${service.nazwa_sluzby || 'Zaplanowana służba'} · ${time}`;
         const link = document.createElement('a');
-        link.className = 'alert-link';
+        link.className = 'service-reminder-toast-link';
         link.href = new URL(`pages/grafik.html?date=${encodeURIComponent(date)}`, appRoot).href;
-        link.textContent = 'Otwórz grafik';
-        toast.append(title, details, link);
+        const linkText = document.createElement('span');
+        linkText.textContent = 'Otwórz grafik';
+        const linkIcon = document.createElement('i');
+        linkIcon.className = 'fa-solid fa-arrow-right';
+        linkIcon.setAttribute('aria-hidden', 'true');
+        link.append(linkText, linkIcon);
+        content.append(title, details, link);
+        toast.append(icon, content);
         container.appendChild(toast);
         window.setTimeout(() => toast.remove(), 15000);
     };

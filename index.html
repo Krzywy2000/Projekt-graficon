@@ -441,6 +441,10 @@
                 text-transform: uppercase;
             }
 
+            .home-week-day-today .home-week-day-name {
+                color: var(--graficon-accent-text);
+            }
+
             .home-week-day-number {
                 display: block;
                 margin-top: 0.2rem;
@@ -484,7 +488,8 @@
                 display: grid;
                 grid-template-columns: 52px minmax(140px, 1fr) auto;
                 align-items: start;
-                gap: 0.75rem;
+                column-gap: 0.75rem;
+                row-gap: 0;
                 min-height: 64px;
                 padding: 0.65rem 0.75rem;
                 border: 1px solid var(--graficon-line);
@@ -710,6 +715,53 @@
                 font-size: 0.78rem;
             }
 
+            @media (min-width: 1200px) {
+                #upcoming-services-body > .home-upcoming-item {
+                    align-items: center;
+                    padding: 0.8rem 1rem;
+                }
+
+                .home-upcoming-main {
+                    display: grid;
+                    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+                    grid-template-areas:
+                        "title location"
+                        "title meta";
+                    align-items: center;
+                    column-gap: 1.5rem;
+                    row-gap: 0.55rem;
+                }
+
+                .home-upcoming-title-row {
+                    grid-area: title;
+                }
+
+                .home-upcoming-location {
+                    grid-area: location;
+                    font-size: 0.82rem;
+                    line-height: 1.45;
+                }
+
+                .home-upcoming-meta {
+                    grid-area: meta;
+                    align-self: start;
+                    font-size: 0.82rem;
+                }
+            }
+
+            @media (min-width: 1600px) {
+                .home-upcoming-main {
+                    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.8fr) minmax(0, 1fr);
+                    grid-template-areas: "title location meta";
+                    column-gap: 1.25rem;
+                    row-gap: 0;
+                }
+
+                .home-upcoming-meta {
+                    align-self: center;
+                }
+            }
+
             .home-upcoming-status {
                 color: var(--graficon-info);
                 font-size: 0.68rem;
@@ -828,7 +880,8 @@
 
                 .home-upcoming-item {
                     grid-template-columns: 38px minmax(0, 1fr);
-                    gap: 0.5rem;
+                    column-gap: 0.5rem;
+                    row-gap: 0;
                     min-height: 76px;
                     padding: 0.65rem;
                 }
@@ -857,28 +910,9 @@
                     width: 100%;
                 }
 
-                .current-service-bar {
-                    flex-direction: column;
-                    align-items: stretch;
-                }
-
-                .current-service-card {
-                    height: auto;
-                    min-height: 112px;
-                }
-
                 .current-service-bar .current-service-link {
                     margin-left: 0 !important;
                     width: 100%;
-                    text-align: center;
-                }
-
-                .home-dashboard > [class*="col-"] {
-                    width: 100%;
-                }
-
-                .home-dashboard .card-body {
-                    padding: 1rem !important;
                 }
 
                 .home-dashboard .table-responsive {
@@ -886,7 +920,6 @@
                     -webkit-overflow-scrolling: touch;
                 }
 
-                footer .container,
                 footer .d-flex {
                     text-align: center;
                 }
@@ -1120,9 +1153,9 @@
                         <i class="fa-solid fa-rotate" aria-hidden="true"></i>
                         <span>Synchronizacja danych</span>
                     </div>
-                    <p id="welcome-sync-status" class="welcome-sync-status">Raport pojawi się po zalogowaniu.</p>
+                    <p id="welcome-sync-status" class="welcome-sync-status">Sprawdzanie statusu synchronizacji…</p>
                     <p id="welcome-sync-time" class="welcome-sync-time">Ostatnia synchronizacja: —</p>
-                    <details id="welcome-sync-details" class="welcome-sync-details">
+                    <details id="welcome-sync-details" class="welcome-sync-details" hidden>
                         <summary id="welcome-sync-details-summary">Szczegóły synchronizacji</summary>
                         <ul id="welcome-sync-results" class="welcome-sync-list"></ul>
                     </details>
@@ -1239,7 +1272,7 @@
                                     </span>
                                 </summary>
                                 <div class="home-disclosure-content">
-                                    <div id="gait-announcements-body" class="list-group list-group-flush overflow-auto" style="max-height: 420px;"></div>
+                                    <div id="gait-announcements-body" class="home-announcement-list list-group list-group-flush overflow-auto"></div>
                                     <hr class="border-secondary my-3">
                                     <div class="d-flex justify-content-between align-items-center gap-3 mt-3">
                                         <button id="previous-gait-announcements-page" type="button" class="btn btn-outline-light btn-sm">Poprzednia</button>
@@ -1263,7 +1296,7 @@
                                     </span>
                                 </summary>
                                 <div class="home-disclosure-content">
-                                    <div id="ztm-announcements-body" class="list-group list-group-flush overflow-auto" style="max-height: 420px;"></div>
+                                    <div id="ztm-announcements-body" class="home-announcement-list list-group list-group-flush overflow-auto"></div>
                                     <hr class="border-secondary my-3">
                                     <div id="ztm-links" class="d-flex flex-wrap gap-2"></div>
                                 </div>

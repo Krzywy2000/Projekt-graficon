@@ -172,62 +172,86 @@
                     <div class="modal-body vehicle-modal-body">
                         <div class="row g-4">
                             <div class="col-12 col-lg-6">
-                                <section class="vehicle-modal-panel" aria-labelledby="vehicle-data-heading">
-                                    <h3 id="vehicle-data-heading" class="vehicle-modal-section-title">Dane szczegółowe</h3>
-                                    <dl id="vehicle-details-list" class="vehicle-details-grid mb-0"></dl>
-                                    <div class="vehicle-modal-setting mt-4">
-                                        <label for="vehicle-seat-type" class="form-label">Typ fotela</label>
-                                        <select id="vehicle-seat-type" class="form-select">
-                                            <option value="">Nie określono</option>
-                                            <option value="old">Fotel starego typu</option>
-                                            <option value="new">Fotel nowego typu</option>
-                                        </select>
-                                        <p id="vehicle-seat-type-status" class="small text-body-secondary mt-2 mb-0" aria-live="polite"></p>
-                                    </div>
+                                <section class="vehicle-modal-panel vehicle-modal-disclosure" aria-labelledby="vehicle-data-heading">
+                                    <details class="vehicle-modal-disclosure-details" open>
+                                        <summary class="vehicle-modal-disclosure-summary">
+                                            <h3 id="vehicle-data-heading" class="vehicle-modal-section-title">Dane szczegółowe</h3>
+                                        </summary>
+                                        <div class="vehicle-modal-disclosure-content">
+                                            <dl id="vehicle-details-list" class="vehicle-details-grid mb-0"></dl>
+                                            <div class="vehicle-modal-setting mt-4">
+                                                <label for="vehicle-seat-type" class="form-label">Typ fotela</label>
+                                                <select id="vehicle-seat-type" class="form-select">
+                                                    <option value="">Nie określono</option>
+                                                    <option value="old">Fotel starego typu</option>
+                                                    <option value="new">Fotel nowego typu</option>
+                                                </select>
+                                                <p id="vehicle-seat-type-status" class="small text-body-secondary mt-2 mb-0" aria-live="polite"></p>
+                                            </div>
+                                        </div>
+                                    </details>
                                 </section>
                             </div>
                             <div class="col-12 col-lg-6">
-                                <section class="vehicle-modal-panel" aria-labelledby="vehicle-history-heading">
-                                    <h3 id="vehicle-history-heading" class="vehicle-modal-section-title">Ostatnie wykonywane służby</h3>
-                                    <p id="vehicle-history-status" class="small text-body-secondary vehicle-history-status" aria-live="polite">Trwa odczyt zapisanej historii...</p>
-                                    <div class="table-responsive vehicle-history-table-wrap">
-                                        <table class="table table-sm align-middle vehicle-history-table">
-                                            <thead>
-                                                <tr>
-                                                    <th scope="col">Data</th>
-                                                    <th scope="col">Służba</th>
-                                                    <th scope="col">Od</th>
-                                                    <th scope="col">Do</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody id="vehicle-history-body"></tbody>
-                                        </table>
-                                    </div>
+                                <section class="vehicle-modal-panel vehicle-modal-disclosure" aria-labelledby="vehicle-history-heading">
+                                    <details class="vehicle-modal-disclosure-details" open>
+                                        <summary class="vehicle-modal-disclosure-summary">
+                                            <h3 id="vehicle-history-heading" class="vehicle-modal-section-title">Ostatnie wykonywane służby</h3>
+                                        </summary>
+                                        <div class="vehicle-modal-disclosure-content">
+                                            <p id="vehicle-history-status" class="small text-body-secondary vehicle-history-status" aria-live="polite">Trwa odczyt zapisanej historii...</p>
+                                            <div class="table-responsive vehicle-history-table-wrap">
+                                                <table class="table table-sm align-middle vehicle-history-table">
+                                                    <thead>
+                                                        <tr>
+                                                            <th scope="col">Data</th>
+                                                            <th scope="col">Służba</th>
+                                                            <th scope="col">Od</th>
+                                                            <th scope="col">Do</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody id="vehicle-history-body"></tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </details>
                                 </section>
                             </div>
                         </div>
-                        <div class="mt-4 pt-4 border-top border-secondary">
-                            <h3 class="vehicle-modal-section-title">Uwagi</h3>
-                            <form id="vehicle-note-form" class="mb-3" data-confirm-unsaved data-unsaved-async>
-                                <label for="vehicle-note" class="visually-hidden">Treść uwagi</label>
-                                <textarea id="vehicle-note" class="form-control mb-2" rows="3" maxlength="2000" placeholder="Wpisz uwagę dotyczącą pojazdu…" required></textarea>
-                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
-                                    <p id="vehicle-notes-status" class="small text-body-secondary mb-0" aria-live="polite">Trwa odczyt uwag...</p>
-                                    <button type="submit" class="btn btn-primary btn-sm">Dodaj uwagę</button>
+                        <section class="vehicle-modal-disclosure vehicle-modal-disclosure-extra mt-4 pt-4 border-top border-secondary" aria-labelledby="vehicle-notes-heading">
+                            <details class="vehicle-modal-disclosure-details" open>
+                                <summary class="vehicle-modal-disclosure-summary">
+                                    <h3 id="vehicle-notes-heading" class="vehicle-modal-section-title">Uwagi</h3>
+                                </summary>
+                                <div class="vehicle-modal-disclosure-content">
+                                    <form id="vehicle-note-form" class="mb-3" data-confirm-unsaved data-unsaved-async>
+                                        <label for="vehicle-note" class="visually-hidden">Treść uwagi</label>
+                                        <textarea id="vehicle-note" class="form-control mb-2" rows="3" maxlength="2000" placeholder="Wpisz uwagę dotyczącą pojazdu…" required></textarea>
+                                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                                            <p id="vehicle-notes-status" class="small text-body-secondary mb-0" aria-live="polite">Trwa odczyt uwag...</p>
+                                            <button type="submit" class="btn btn-primary btn-sm">Dodaj uwagę</button>
+                                        </div>
+                                    </form>
+                                    <div id="vehicle-notes-list" class="list-group"></div>
                                 </div>
-                            </form>
-                            <div id="vehicle-notes-list" class="list-group"></div>
-                        </div>
-                        <div class="mt-4 pt-4 border-top border-secondary">
-                            <h3 class="vehicle-modal-section-title">Zdjęcie pojazdu</h3>
-                            <form id="vehicle-photo-form" class="d-flex flex-wrap align-items-end gap-2" data-confirm-unsaved data-unsaved-async>
-                                <div class="flex-grow-1">
-                                    <label for="vehicle-photo-file" class="form-label">Dodaj zdjęcie pojazdu</label>
-                                    <input type="file" id="vehicle-photo-file" class="form-control" accept="image/jpeg,image/png,image/gif,image/webp" required>
+                            </details>
+                        </section>
+                        <section class="vehicle-modal-disclosure vehicle-modal-disclosure-extra mt-4 pt-4 border-top border-secondary" aria-labelledby="vehicle-photo-heading">
+                            <details class="vehicle-modal-disclosure-details" open>
+                                <summary class="vehicle-modal-disclosure-summary">
+                                    <h3 id="vehicle-photo-heading" class="vehicle-modal-section-title">Zdjęcie pojazdu</h3>
+                                </summary>
+                                <div class="vehicle-modal-disclosure-content">
+                                    <form id="vehicle-photo-form" class="d-flex flex-wrap align-items-end gap-2" data-confirm-unsaved data-unsaved-async>
+                                        <div class="flex-grow-1">
+                                            <label for="vehicle-photo-file" class="form-label">Dodaj zdjęcie pojazdu</label>
+                                            <input type="file" id="vehicle-photo-file" class="form-control" accept="image/jpeg,image/png,image/gif,image/webp" required>
+                                        </div>
+                                        <button type="submit" class="btn btn-primary">Zapisz zdjęcie</button>
+                                    </form>
                                 </div>
-                                <button type="submit" class="btn btn-primary">Zapisz zdjęcie</button>
-                            </form>
-                        </div>
+                            </details>
+                        </section>
                     </div>
                 </div>
             </div>
@@ -251,6 +275,13 @@
             const vehicleSort = document.getElementById('vehicle-sort');
             const vehicleSortDirectionButton = document.getElementById('vehicle-sort-direction');
             const vehicleDetailsModal = document.getElementById('vehicle-details-modal');
+            const vehicleModalDisclosures = Array.from(vehicleDetailsModal.querySelectorAll('.vehicle-modal-disclosure-details'));
+            vehicleDetailsModal.addEventListener('show.bs.modal', () => {
+                const isMobileViewport = window.matchMedia('(max-width: 767.98px)').matches;
+                vehicleModalDisclosures.forEach((disclosure, index) => {
+                    disclosure.open = !isMobileViewport || index === 0;
+                });
+            });
             const vehicleDetailsTitle = document.getElementById('vehicle-details-title');
             const vehicleSeatTypeBadge = document.getElementById('vehicle-seat-type-badge');
             const vehicleHistoricBadge = document.getElementById('vehicle-historic-badge');
@@ -822,7 +853,14 @@
                         img.style.display = 'none';
                         const placeholder = document.createElement('div');
                         placeholder.className = 'vehicle-card-image-placeholder';
-                        placeholder.innerHTML = '🚌';
+                        const icon = document.createElement('span');
+                        icon.className = 'vehicle-card-image-placeholder-icon';
+                        icon.setAttribute('aria-hidden', 'true');
+                        icon.textContent = '🚌';
+                        const label = document.createElement('span');
+                        label.className = 'vehicle-card-image-placeholder-label';
+                        label.textContent = 'Brak zdjęcia';
+                        placeholder.append(icon, label);
                         imageContainer.appendChild(placeholder);
                     };
                     imageContainer.appendChild(img);
@@ -893,18 +931,7 @@
                 vehiclesLoaded = false;
                 vehiclesMessage.className = 'd-none';
                 vehiclesSyncStatus.textContent = 'Ładowanie bazy pojazdów...';
-                vehiclesBody.replaceChildren();
-                const loadingDiv = document.createElement('div');
-                loadingDiv.className = 'vehicles-empty-state';
-                const spinner = document.createElement('div');
-                spinner.className = 'd-flex justify-content-center mb-3';
-                spinner.innerHTML = '<span class="spinner-border text-success" role="status" aria-hidden="true"></span>';
-                const text = document.createElement('p');
-                text.textContent = 'Ładowanie bazy pojazdów...';
-                text.className = 'text-body-secondary';
-                loadingDiv.appendChild(spinner);
-                loadingDiv.appendChild(text);
-                vehiclesBody.appendChild(loadingDiv);
+                dataState.showPanelLoading(vehiclesBody, 'Ładowanie bazy pojazdów...');
                 
                 return fetch(`../api/ztm-pojazdy.php?timestamp=${Date.now()}`)
                 .then((response) => {
@@ -966,21 +993,7 @@
                 })
                 .catch(() => {
                     vehicles = [];
-                    vehiclesBody.replaceChildren();
-                    const errorDiv = document.createElement('div');
-                    errorDiv.className = 'vehicles-empty-state';
-                    const alert = document.createElement('div');
-                    alert.className = 'alert alert-danger mb-0 app-data-state app-data-state-error';
-                    alert.setAttribute('role', 'alert');
-                    alert.innerHTML = '<strong>Błąd!</strong> Nie udało się pobrać bazy autobusów ZTM.';
-                    const retryButton = document.createElement('button');
-                    retryButton.type = 'button';
-                    retryButton.className = 'btn btn-outline-danger btn-sm mt-2 app-data-state-retry';
-                    retryButton.textContent = 'Spróbuj ponownie';
-                    retryButton.addEventListener('click', loadVehicles);
-                    errorDiv.appendChild(alert);
-                    errorDiv.appendChild(retryButton);
-                    vehiclesBody.appendChild(errorDiv);
+                    dataState.showPanelError(vehiclesBody, 'Nie udało się pobrać bazy autobusów ZTM.', loadVehicles);
                     vehiclesSyncStatus.textContent = 'Wczytanie nie powiodło się.';
                     document.documentElement.classList.add('vehicles-ready');
                     document.documentElement.classList.add('page-ready');

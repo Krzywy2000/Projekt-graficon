@@ -12,28 +12,6 @@
         <link rel="stylesheet" href="../assets/loading.css?v=2">
         <script src="../assets/loading.js"></script>
         <style>
-            .schedule-page-header {
-                display: flex;
-                align-items: flex-end;
-                justify-content: space-between;
-                gap: 1rem;
-            }
-
-            .schedule-page-eyebrow {
-                display: block;
-                margin-bottom: 0.25rem;
-                color: var(--graficon-accent-text);
-                font-size: 0.68rem;
-                font-weight: 800;
-                letter-spacing: 0.12em;
-            }
-
-            .schedule-page-actions {
-                display: flex;
-                align-items: center;
-                gap: 0.5rem;
-            }
-
             .calendar-toolbar {
                 min-height: 44px;
             }
@@ -558,10 +536,6 @@
             }
 
             @media (max-width: 991.98px) {
-                .schedule-page-header {
-                    align-items: flex-start;
-                }
-
                 .calendar-layout {
                     grid-template-columns: 1fr;
                 }
@@ -608,31 +582,11 @@
             }
 
             @media (max-width: 575.98px) {
-                .schedule-page-header,
-                .schedule-page-actions {
-                    flex-direction: column;
-                    align-items: stretch;
-                }
-
-                .schedule-page-actions .btn {
-                    width: 100%;
-                }
-
                 .calendar-toolbar {
                     align-items: stretch !important;
-                    flex-direction: column;
-                }
-
-                .calendar-toolbar > .btn-group {
-                    width: 100%;
-                    display: grid;
-                    grid-template-columns: repeat(2, minmax(0, 1fr));
                 }
 
                 .calendar-toolbar .calendar-view-tab {
-                    min-width: 0;
-                    width: 100%;
-                    white-space: nowrap;
                     padding-left: 0.35rem;
                     padding-right: 0.35rem;
                     font-size: 0.8rem;
@@ -640,24 +594,11 @@
 
                 .calendar-period-nav {
                     margin-top: 0.35rem;
-                    margin-left: 0;
-                    width: 100%;
                 }
 
                 .calendar-period-nav #previous-period,
                 .calendar-period-nav #next-period {
                     min-width: 44px;
-                }
-
-                .calendar-period-title {
-                    flex: 1;
-                    min-width: 0;
-                    font-size: 1rem;
-                }
-
-                .calendar-project-toggle {
-                    max-width: 100%;
-                    align-items: flex-start;
                 }
 
                 .calendar-project-toggle label {
@@ -1699,7 +1640,7 @@
                 </div>
             </div>
             <section class="card bg-body border-secondary shadow-lg mb-4" aria-labelledby="calendar-title">
-                <div class="card-body p-4 p-md-5">
+                <div class="card-body p-4">
                     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 calendar-toolbar">
                         <div class="btn-group calendar-view-switch" role="group" aria-label="Widok kalendarza">
                             <button type="button" class="btn calendar-view-tab" data-calendar-view="month" aria-label="Widok miesiąca" aria-pressed="false" title="Miesiąc">
@@ -1789,7 +1730,7 @@
                 </select>
             </div>
             <section class="card bg-body border-secondary shadow-lg" aria-labelledby="schedule-title">
-                <div class="card-body p-4 p-md-5">
+                <div class="card-body p-4">
                     <details id="all-services-details" class="all-services-details" open>
                         <summary class="all-services-summary">
                             <span class="all-services-summary-copy">
@@ -1841,6 +1782,10 @@
                         <button id="schedule-filter-outdated" type="button" class="btn btn-outline-danger btn-sm" aria-pressed="false">
                             Nieaktualne <span id="schedule-outdated-count" class="badge text-bg-danger ms-1">0</span>
                         </button>
+                    </div>
+                    <div id="schedule-filter-summary" class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2 d-none">
+                        <p id="schedule-active-filters" class="small text-body-secondary mb-0"></p>
+                        <button id="schedule-clear-filters" type="button" class="btn btn-outline-secondary btn-sm">Wyczyść filtry</button>
                     </div>
                     <p id="schedule-results-count" class="small text-body-secondary mb-2" aria-live="polite"></p>
                     <div class="table-responsive schedule-table-responsive">

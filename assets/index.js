@@ -31,7 +31,7 @@ const setWelcomeSyncTime = (timestamp) => {
             minute: '2-digit',
         })
         : '—';
-    welcomeSyncTime.textContent = `Raport z synchronizacji: ${dateTime}`;
+    welcomeSyncTime.textContent = `Ostatnia synchronizacja: ${dateTime}`;
 };
 const defaultVehicleSection = document.getElementById('default-vehicle-section');
 const defaultVehicleContent = document.getElementById('default-vehicle-content');
@@ -436,7 +436,7 @@ const isNightService = (service) => {
     const endMinutes = parseServiceTimeMinutes(service.godzina_zakoczenia);
     return startMinutes !== null
         && endMinutes !== null
-        && startMinutes >= 20 * 60
+        && startMinutes >= 19 * 60 + 30
         && endMinutes > 2 * 60
         && endMinutes < startMinutes;
 };
@@ -491,6 +491,7 @@ const renderSyncSummaryItem = (message, type = 'success', timestamp = syncAt) =>
     label.textContent = message;
     item.append(indicator, label);
     welcomeSyncResults.appendChild(item);
+    welcomeSyncDetails.hidden = false;
     const resultCount = welcomeSyncResults.childElementCount;
     welcomeSyncDetailsSummary.textContent = `Szczegóły synchronizacji (${resultCount})`;
 
@@ -589,10 +590,16 @@ const loadWelcomeUser = () => fetch(`api/ustawienia.php?timestamp=${Date.now()}`
         } else if (!syncReportFromQuery && user.sync_report) {
             renderSyncReport(user.sync_report);
         }
+        if (welcomeSyncResults.childElementCount === 0) {
+            welcomeSyncStatus.textContent = 'Brak raportu synchronizacji.';
+        }
         welcomeLoadError?.remove();
         welcomeLoadError = null;
     })
     .catch(() => {
+        if (welcomeSyncResults.childElementCount === 0) {
+            welcomeSyncStatus.textContent = 'Nie udało się sprawdzić statusu synchronizacji.';
+        }
         if (!welcomeLoadError) {
             welcomeLoadError = document.createElement('div');
             welcomeMessage.parentElement.appendChild(welcomeLoadError);
@@ -1014,10 +1021,10 @@ const renderUpcomingServices = () => {
             day: 'numeric',
             month: 'long',
         }).format(date);
-        day.setAttribute('aria-label', `Otwórz grafik: ${dateLabel}`);
+        day.setAttribute('aria-label', `${isToday ? 'Otwórz dzisiejszy grafik' : 'Otwórz grafik'}: ${dateLabel}`);
         const name = document.createElement('span');
         name.className = 'home-week-day-name';
-        name.textContent = weekdayNames[(date.getDay() + 6) % 7];
+        name.textContent = isToday ? 'DZIŚ' : weekdayNames[(date.getDay() + 6) % 7];
         const number = document.createElement('span');
         number.className = 'home-week-day-number';
         number.textContent = String(date.getDate());

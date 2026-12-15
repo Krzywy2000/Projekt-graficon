@@ -93,7 +93,8 @@ try {
     }
 
     $vehicleServicesQuery = $connection->prepare(
-        'SELECT Data, numer_taborowy, uwagi
+        'SELECT Data, numer_taborowy, uwagi,
+            COALESCE(NULLIF(TRIM(firma), \'\'), \'Nieznana firma\') AS company
          FROM grafik_biezacy
          WHERE id_pracownika = :user_id'
     );
@@ -115,10 +116,12 @@ try {
         }
 
         foreach (array_keys($serviceVehicles) as $vehicle) {
-            $vehicleCounts[$vehicle] = ($vehicleCounts[$vehicle] ?? 0) + 1;
+            $company = (string) $vehicleService['company'];
+            $vehicleCompanyKey = $vehicle . "\0" . $company;
+            $vehicleCounts[$vehicleCompanyKey] = ($vehicleCounts[$vehicleCompanyKey] ?? 0) + 1;
             if ($vehicleService['Data'] >= $monthStart->format('Y-m-d')
                 && $vehicleService['Data'] < $monthEnd->format('Y-m-d')) {
-                $monthlyVehicleCounts[$vehicle] = ($monthlyVehicleCounts[$vehicle] ?? 0) + 1;
+                $monthlyVehicleCounts[$vehicleCompanyKey] = ($monthlyVehicleCounts[$vehicleCompanyKey] ?? 0) + 1;
             }
         }
     }
@@ -130,10 +133,14 @@ try {
                 : strcmp((string) $first, (string) $second);
         });
 
-        return array_map(static fn (string $vehicle): array => [
-            'vehicle' => substr($vehicle, strlen('vehicle:')),
-            'service_count' => $counts[$vehicle],
-        ], array_keys($counts));
+        return array_map(static function (string $vehicleCompany) use ($counts): array {
+            [$vehicle, $company] = explode("\0", $vehicleCompany, 2);
+            return [
+                'vehicle' => substr($vehicle, strlen('vehicle:')),
+                'company' => $company,
+                'service_count' => $counts[$vehicleCompany],
+            ];
+        }, array_keys($counts));
     };
     $vehicleStatistics = $sortVehicleCounts($vehicleCounts);
     $monthlyVehicleStatistics = $sortVehicleCounts($monthlyVehicleCounts);

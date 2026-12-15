@@ -790,6 +790,31 @@
                 .map((fieldId) => form.querySelector(`#${CSS.escape(fieldId)}`))
                 .filter((field) => field instanceof HTMLInputElement && field.type !== 'password');
             const datalists = new Map();
+            const suggestionPanels = new Map();
+            const recentValuesByField = new Map();
+            const renderSuggestions = (field, panel, values) => {
+                panel.replaceChildren();
+                if (field.disabled || field.readOnly || values.length === 0) return;
+
+                const label = document.createElement('span');
+                label.className = 'recent-value-suggestions-label';
+                label.textContent = 'Ostatnio używane';
+                panel.appendChild(label);
+                values.slice(0, 3).forEach((value) => {
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.className = 'recent-value-suggestion';
+                    button.textContent = value;
+                    button.setAttribute('aria-label', `Wstaw wartość: ${value}`);
+                    button.addEventListener('click', () => {
+                        field.value = value;
+                        field.dispatchEvent(new Event('input', { bubbles: true }));
+                        field.dispatchEvent(new Event('change', { bubbles: true }));
+                        field.focus();
+                    });
+                    panel.appendChild(button);
+                });
+            };
             try {
                 fields.forEach((field) => {
                     const datalist = document.createElement('datalist');
@@ -797,10 +822,27 @@
                     field.setAttribute('list', datalist.id);
                     form.appendChild(datalist);
                     datalists.set(field.id, datalist);
-                    readValues(field.id).forEach((value) => {
+                    const recentValues = readValues(field.id);
+                    recentValuesByField.set(field.id, recentValues);
+                    recentValues.forEach((value) => {
                         const option = document.createElement('option');
                         option.value = value;
                         datalist.appendChild(option);
+                    });
+
+                    const wrapper = field.closest('.service-form-field') || field.parentElement;
+                    const panel = document.createElement('div');
+                    panel.className = 'recent-value-suggestions';
+                    panel.setAttribute('role', 'group');
+                    panel.setAttribute(
+                        'aria-label',
+                        `Ostatnie wartości dla pola ${field.labels?.[0]?.textContent.trim() || field.id}`
+                    );
+                    wrapper.classList.add('recent-value-field-wrapper');
+                    wrapper.appendChild(panel);
+                    suggestionPanels.set(field.id, panel);
+                    field.addEventListener('focus', () => {
+                        renderSuggestions(field, panel, recentValuesByField.get(field.id) || []);
                     });
                 });
             } catch (error) {
@@ -818,6 +860,7 @@
                     values.unshift(value);
                     const recentValues = values.slice(0, 10);
                     localStorage.setItem(`graficon-recent-values:${field.id}`, JSON.stringify(recentValues));
+                    recentValuesByField.set(field.id, recentValues);
                     const datalist = datalists.get(field.id);
                     datalist.replaceChildren();
                     recentValues.forEach((recentValue) => {
@@ -825,6 +868,7 @@
                         option.value = recentValue;
                         datalist.appendChild(option);
                     });
+                    renderSuggestions(field, suggestionPanels.get(field.id), recentValues);
                 } catch (error) {
                     console.error('Nie udało się zapisać ostatnio używanych wartości.', error);
                     updateStatus('Nie udało się zapisać podpowiedzi. Sprawdź ustawienia przeglądarki.', true);

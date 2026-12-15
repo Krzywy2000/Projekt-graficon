@@ -14,50 +14,6 @@
         <meta name="theme-color" content="#111719">
         <link rel="stylesheet" href="../assets/theme.css">
         <script src="../assets/custom-select.js" defer></script>
-        <style>
-            .employment-rate-custom {
-                max-width: 150px;
-            }
-            
-            @media (max-width: 768px) {
-                .employment-pay-rate-label {
-                    font-size: 0.95rem;
-                }
-                
-                .card-body {
-                    padding: 1rem;
-                }
-                
-                .form-label {
-                    font-size: 0.95rem;
-                }
-            }
-            
-            @media (max-width: 576px) {
-                .employment-pay-rate-label {
-                    font-size: 0.9rem;
-                }
-                
-                .form-label strong {
-                    font-weight: 600;
-                    display: block;
-                    margin-bottom: 0.25rem;
-                }
-                
-                .card {
-                    margin-bottom: 1rem;
-                }
-            }
-            
-            .remove-employment:hover {
-                background-color: rgba(220, 53, 69, 0.15);
-                border-color: #dc3545;
-            }
-            
-            .card-body {
-                background-color: var(--bs-secondary-bg);
-            }
-        </style>
     </head>
     <body class="app-shell d-flex flex-column min-vh-100 bg-body-tertiary text-light">
         <a class="skip-link" href="#main-content">Pomiń nawigację i przejdź do treści głównej</a>
@@ -80,7 +36,7 @@
         </nav>
         <main id="main-content" tabindex="-1" class="container flex-grow-1 py-5">
             <section class="card bg-body border-secondary shadow-lg mx-auto settings-page-card" style="max-width: 720px;" aria-labelledby="settings-title">
-                <div class="card-body p-4 p-md-5">
+                <div class="card-body p-4">
                     <header class="app-page-header">
                         <div>
                             <h1 id="settings-title" class="h3 mb-1">Ustawienia użytkownika</h1>
@@ -95,8 +51,11 @@
                         <a class="btn btn-outline-light btn-sm" href="#settings-gait-title">Synchronizacja GAiT</a>
                         <a class="btn btn-outline-light btn-sm" href="#interface-preferences-title">Preferencje aplikacji</a>
                     </nav>
-                    <form class="settings-form" action="../api/ustawienia.php" method="post" data-confirm-unsaved data-submitting-label="Zapisywanie ustawień...">
+                    <form class="settings-form" action="../api/ustawienia.php" method="post" data-confirm-unsaved data-submitting-label="Zapisywanie ustawień..." aria-describedby="account-settings-save-scope">
                         <div class="row g-3 settings-form-grid">
+                            <div class="col-12">
+                                <p id="account-settings-save-scope" class="form-text mb-0">Zmiany w danych konta, prywatności i pojeździe, firmach zatrudniających oraz synchronizacji GAiT zapiszesz na koncie przyciskiem „Zapisz ustawienia”.</p>
+                            </div>
                             <div class="col-12 settings-section-heading">
                                 <h2 id="settings-account-title" class="h5 mb-0" tabindex="-1">Dane konta</h2>
                             </div>
@@ -141,7 +100,7 @@
                             </div>
                             <div class="col-12 settings-section-heading">
                                 <h2 id="settings-employments-title" class="h5 mb-0" tabindex="-1">Firmy zatrudniające</h2>
-                                <div class="form-text mb-3">Dodaj wszystkie firmy, w których pracujesz. Podaj, w jakim mieście jest firma, rodzaj umowy oraz stawkę. Stawka jest godzinowa, a dla Wróbla — za jeden wóz.</div>
+                                <div class="form-text mb-3">Dodaj wszystkie firmy, w których pracujesz. Podaj, w jakim mieście jest firma, rodzaj umowy oraz stawkę. Stawki podane są w kwotach brutto. Stawka jest godzinowa, a dla Wróbla — za jeden wóz.</div>
                             </div>
                             <div class="col-12 settings-employments">
                                 <div id="employments-list" class="d-flex flex-column mb-3"></div>
@@ -154,17 +113,17 @@
                             </div>
                             <div class="col-12">
                                 <div class="form-check form-switch">
-                                    <input class="form-check-input" type="checkbox" role="switch" id="gait-remember-credentials" name="gait_remember_credentials" value="yes">
+                                    <input class="form-check-input" type="checkbox" role="switch" id="gait-remember-credentials" name="gait_remember_credentials" value="yes" aria-describedby="gait-remember-credentials-help">
                                     <label class="form-check-label" for="gait-remember-credentials">Zapisuj dane logowania GAiT</label>
                                 </div>
-                                <div class="form-text">Wyłączenie tej opcji natychmiast usuwa zapisane dane logowania do serwisu GAiT.</div>
+                                <div class="form-text" id="gait-remember-credentials-help">Po zapisaniu ustawień wyłączenie tej opcji usunie zapisane dane logowania GAiT.</div>
                             </div>
                             <div class="col-12">
                                 <div class="form-check form-switch">
-                                    <input class="form-check-input" type="checkbox" role="switch" id="gait-auto-sync" name="gait_auto_sync" value="yes">
+                                    <input class="form-check-input" type="checkbox" role="switch" id="gait-auto-sync" name="gait_auto_sync" value="yes" aria-describedby="gait-status-text">
                                     <label class="form-check-label" for="gait-auto-sync">Synchronizuj automatycznie grafik z GAiT przy logowaniu</label>
                                 </div>
-                                <div class="form-text" id="gait-status-text">Wymaga zapisanych danych logowania GAiT (pole powyżej).</div>
+                                <div class="form-text" id="gait-status-text" role="status" aria-live="polite">Sprawdzanie zapisanych danych logowania GAiT...</div>
                             </div>
                             <div class="col-12 settings-form-actions d-flex justify-content-end gap-2 mt-3">
                                 <a class="btn btn-outline-light" href="../index.html">Anuluj</a>
@@ -175,7 +134,7 @@
                     <section class="mt-5" aria-labelledby="interface-preferences-title">
                         <div class="settings-section-heading mb-3">
                             <h2 id="interface-preferences-title" class="h5 mb-0" tabindex="-1">Preferencje aplikacji</h2>
-                            <p class="form-text mb-0">Te opcje są zapisywane w tej przeglądarce i nie zmieniają danych konta.</p>
+                            <p class="form-text mb-0">Zmiany zapisują się automatycznie w tej przeglądarce i nie są częścią formularza konta.</p>
                         </div>
                         <div class="row g-3 settings-preferences-grid">
                             <div class="col-12">
@@ -208,7 +167,7 @@
                     <section class="mt-5" aria-labelledby="service-reminders-title">
                         <div class="settings-section-heading mb-3">
                             <h2 id="service-reminders-title" class="h5 mb-0">Przypomnienia o służbach</h2>
-                            <p class="form-text mb-0">Przypomnienia lokalne działają, gdy Graficon jest otwarty. Web Push może dotrzeć także po zamknięciu aplikacji.</p>
+                            <p class="form-text mb-0">Przypomnienia lokalne działają, gdy Graficon jest otwarty. Ich wyprzedzenie i włączenie zapisują się automatycznie w tej przeglądarce. Web Push może dotrzeć po zamknięciu aplikacji i włącza się osobno dla tego urządzenia.</p>
                         </div>
                         <div class="row g-3 settings-preferences-grid">
                             <div class="col-12">
@@ -248,6 +207,23 @@
             const interfaceTheme = document.getElementById('interface-theme');
             const defaultStatisticsMonth = document.getElementById('statistics-default-month');
             const preferencesStatus = document.getElementById('interface-preferences-status');
+            const gaitAutoSync = document.getElementById('gait-auto-sync');
+            const gaitRememberCredentials = document.getElementById('gait-remember-credentials');
+            const gaitStatusText = document.getElementById('gait-status-text');
+            let hasSavedGaitCredentials = false;
+            const updateGaitStatus = () => {
+                if (!hasSavedGaitCredentials) {
+                    gaitStatusText.textContent = 'Brak zapisanych danych logowania GAiT. Podczas importu w zakładce „Dodaj służbę” zaznacz „Zapamiętaj”; automatyczna synchronizacja wymaga zapisanych danych.';
+                    return;
+                }
+                if (!gaitRememberCredentials.checked) {
+                    gaitStatusText.textContent = 'Po zapisaniu ustawień dane logowania zostaną usunięte, więc automatyczna synchronizacja nie będzie mogła z nich korzystać.';
+                    return;
+                }
+                gaitStatusText.textContent = gaitAutoSync.checked
+                    ? 'Dane logowania GAiT są zapisane i mogą być używane do automatycznej synchronizacji.'
+                    : 'Dane logowania GAiT są zapisane. Możesz włączyć automatyczną synchronizację powyżej.';
+            };
             const preferences = (() => {
                 try {
                     const savedPreferences = JSON.parse(localStorage.getItem('graficon-preferences') || '{}');
@@ -282,6 +258,8 @@
             interfaceDensity.addEventListener('change', savePreferences);
             interfaceTheme.addEventListener('change', savePreferences);
             defaultStatisticsMonth.addEventListener('change', savePreferences);
+            gaitAutoSync.addEventListener('change', updateGaitStatus);
+            gaitRememberCredentials.addEventListener('change', updateGaitStatus);
 
             let employmentRowCounter = 0;
 
@@ -348,7 +326,7 @@
                             <input type="text" class="form-control employment-rate-custom mt-2 ${isCustomRate ? '' : 'd-none'}" id="employment-rate-custom-${rowIndex}" name="employment_rate_custom[${rowIndex}]" value="${customRateDisplay}" placeholder="np. 1/16" pattern="[0-9]+\/[0-9]+" title="Wpisz ułamek, np. 1/16" ${employment.contract_type !== 'umowa_o_prace' ? 'disabled' : ''}>
                         </div>
                         <div class="col-12 col-md-6 col-lg-3">
-                            <label class="form-label mb-2 employment-pay-rate-label" for="employment-pay-rate-${rowIndex}"><strong>${wrobelEmployment ? '💰 Stawka za wóz (zł)' : '💰 Stawka za godzinę (zł)'}</strong></label>
+                            <label class="form-label mb-2 employment-pay-rate-label" for="employment-pay-rate-${rowIndex}"><strong>${wrobelEmployment ? '💰 Stawka za wóz brutto (zł)' : '💰 Stawka za godzinę brutto (zł)'}</strong></label>
                             <input type="number" class="form-control" id="employment-pay-rate-${rowIndex}" name="employment_pay_rate[${rowIndex}]" value="${employment.employment_pay_rate ?? ''}" min="0" max="99999999.99" step="0.01" inputmode="decimal" placeholder="35,00">
                         </div>
                         <div class="col-12">
@@ -362,8 +340,8 @@
                 row.querySelector('.remove-employment').addEventListener('click', () => row.remove());
                 row.querySelector(`#employment-company-${rowIndex}`).addEventListener('input', (event) => {
                     row.querySelector('.employment-pay-rate-label').textContent = isWrobel(event.target.value)
-                        ? '💰 Stawka za wóz (zł)'
-                        : '💰 Stawka za godzinę (zł)';
+                        ? '💰 Stawka za wóz brutto (zł)'
+                        : '💰 Stawka za godzinę brutto (zł)';
                 });
                 row.querySelector('.employment-contract').addEventListener('change', (event) => {
                     const wrapper = row.querySelector('.employment-rate-wrapper');
@@ -402,11 +380,10 @@
                         defaultVehicleSelect.appendChild(option);
                     });
                     defaultVehicleSelect.value = user.default_vehicle_code || '';
-                    document.getElementById('gait-auto-sync').checked = user.gait_auto_sync === 'yes';
-                    document.getElementById('gait-remember-credentials').checked = user.gait_remember_credentials === 'yes';
-                    document.getElementById('gait-status-text').textContent = user.has_gait_credentials
-                        ? 'Dane logowania GAiT są obecnie zapisane.'
-                        : 'Brak zapisanych danych logowania GAiT. Zapamiętaj je przy imporcie w zakładce "Dodaj służbę".';
+                    gaitAutoSync.checked = user.gait_auto_sync === 'yes';
+                    gaitRememberCredentials.checked = user.gait_remember_credentials === 'yes';
+                    hasSavedGaitCredentials = user.has_gait_credentials === true;
+                    updateGaitStatus();
                     (user.employments ?? []).forEach(addEmploymentRow);
                 })
                 .catch(() => {

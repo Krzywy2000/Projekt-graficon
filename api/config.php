@@ -2,6 +2,21 @@
 
 declare(strict_types=1);
 
+$vapidConfigPath = dirname(__DIR__, 2) . '/config/vapid.php';
+
+if (is_file($vapidConfigPath)) {
+    $vapidConfig = require $vapidConfigPath;
+
+    if (is_array($vapidConfig)) {
+        foreach ($vapidConfig as $name => $value) {
+            if (is_string($name) && is_string($value)) {
+                putenv($name . '=' . $value);
+                $_ENV[$name] = $value;
+            }
+        }
+    }
+}
+
 function applicationPath(string $path): string
 {
     $scriptDirectory = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/api/index.php'));

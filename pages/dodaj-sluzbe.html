@@ -53,7 +53,7 @@
                 <div id="form-message" class="d-none" role="alert"></div>
                 <div class="service-entry-layout">
                 <section class="service-entry-section card bg-body border-secondary shadow-lg" aria-labelledby="manual-service-title">
-                    <div class="card-body p-3 p-md-5">
+                    <div class="card-body p-3 p-md-4">
                     <div class="service-section-heading">
                         <div>
                             <span class="add-service-page-eyebrow">WPIS RĘCZNY</span>
@@ -185,6 +185,7 @@
                         </div>
                         <p class="text-body-secondary mb-0">Zaimportuj dane z GAiT albo przygotuj podgląd pliku PDF lub CSV.</p>
                     </div>
+                    <p class="service-import-workflow-note">GAiT pobiera i zapisuje służby po kliknięciu „Pobierz”. Import PDF i CSV najpierw przygotowuje podgląd — zapis następuje dopiero po jego zatwierdzeniu.</p>
                     <div class="accordion service-import-grid" id="add-service-accordion">
                         <div class="accordion-item">
                             <h2 class="accordion-header" id="add-service-gait-heading">
@@ -192,6 +193,7 @@
                                     <span class="service-import-option">
                                         <span class="service-import-option-title">Import z GAiT</span>
                                         <span class="service-import-option-description">Pobierz służby z konta podziałów GAiT.</span>
+                                        <span class="service-import-option-flow">Pobranie i zapis</span>
                                     </span>
                                 </button>
                             </h2>
@@ -230,7 +232,8 @@
                                 <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#add-service-pdf" aria-expanded="false" aria-controls="add-service-pdf">
                                     <span class="service-import-option">
                                         <span class="service-import-option-title">Import z pliku PDF</span>
-                                        <span class="service-import-option-description">Rozpoznaj grafik Relobus lub PKS i sprawdź podgląd.</span>
+                                        <span class="service-import-option-description">Grafiki Relobus, PKS i MPK Poznań.</span>
+                                        <span class="service-import-option-flow">Podgląd przed zapisem</span>
                                     </span>
                                 </button>
                             </h2>
@@ -256,10 +259,10 @@
                                         <div class="progress-bar progress-bar-striped progress-bar-animated" data-pdf-import-progress style="width: 0%;"></div>
                                     </div>
                                 </div>
-                                <div class="d-none mt-3" data-pdf-import-preview>
-                                    <h4 class="h6">Podgląd odczytanych służb</h4>
+                                <div class="d-none mt-3 service-import-preview-panel" data-pdf-import-preview>
+                                    <h4 class="h6 service-import-preview-title">Podgląd służb do importu</h4>
                                     <p class="small text-body-secondary mb-2">Sprawdź dane, popraw rozpoznane wartości lub usuń błędne pozycje przed importem.</p>
-                                    <p class="small text-body-secondary mb-2" data-pdf-preview-summary></p>
+                                    <p class="small text-body-secondary mb-2 service-import-preview-summary" data-pdf-preview-summary></p>
                                     <div class="table-responsive border border-secondary rounded" style="max-height: 18rem;">
                                         <table class="table table-dark table-sm table-striped align-middle mb-0 pdf-service-preview-table">
                                             <thead><tr><th>Data</th><th>Służba</th><th>Od</th><th>Do</th><th>Miejsce rozpoczęcia</th><th>Miejsce zakończenia</th><th>Akcje</th></tr></thead>
@@ -292,10 +295,10 @@
                                         <div class="progress-bar progress-bar-striped progress-bar-animated" data-pdf-import-progress style="width: 0%;"></div>
                                     </div>
                                 </div>
-                                <div class="d-none mt-3" data-pdf-import-preview>
-                                    <h4 class="h6">Podgląd odczytanych służb</h4>
+                                <div class="d-none mt-3 service-import-preview-panel" data-pdf-import-preview>
+                                    <h4 class="h6 service-import-preview-title">Podgląd służb do importu</h4>
                                     <p class="small text-body-secondary mb-2">Sprawdź dane, popraw rozpoznane wartości lub usuń błędne pozycje przed importem.</p>
-                                    <p class="small text-body-secondary mb-2" data-pdf-preview-summary></p>
+                                    <p class="small text-body-secondary mb-2 service-import-preview-summary" data-pdf-preview-summary></p>
                                     <div class="table-responsive border border-secondary rounded" style="max-height: 18rem;">
                                         <table class="table table-dark table-sm table-striped align-middle mb-0 pdf-service-preview-table">
                                             <thead><tr><th>Data</th><th>Służba</th><th>Od</th><th>Do</th><th>Miejsce rozpoczęcia</th><th>Miejsce zakończenia</th><th>Akcje</th></tr></thead>
@@ -338,10 +341,10 @@
                                         <div class="progress-bar progress-bar-striped progress-bar-animated" data-pdf-import-progress style="width: 0%;"></div>
                                     </div>
                                 </div>
-                                <div class="d-none mt-3" data-pdf-import-preview>
-                                    <h4 class="h6">Podgląd odczytanych służb</h4>
+                                <div class="d-none mt-3 service-import-preview-panel" data-pdf-import-preview>
+                                    <h4 class="h6 service-import-preview-title">Podgląd służb do importu</h4>
                                     <p class="small text-body-secondary mb-2">Jeśli kolumna „Aktualizacja” zawiera wpis, import używa jej danych; w przeciwnym razie używa „Planu”. Sprawdź i w razie potrzeby popraw odczytane wartości.</p>
-                                    <p class="small text-body-secondary mb-2" data-pdf-preview-summary></p>
+                                    <p class="small text-body-secondary mb-2 service-import-preview-summary" data-pdf-preview-summary></p>
                                     <div class="table-responsive border border-secondary rounded" style="max-height: 18rem;">
                                         <table class="table table-dark table-sm table-striped align-middle mb-0 pdf-service-preview-table">
                                             <thead><tr><th>Data</th><th>Służba</th><th>Od</th><th>Do</th><th>Miejsce rozpoczęcia</th><th>Miejsce zakończenia</th><th>Akcje</th></tr></thead>
@@ -361,7 +364,8 @@
                                 <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#add-service-csv" aria-expanded="false" aria-controls="add-service-csv">
                                     <span class="service-import-option">
                                         <span class="service-import-option-title">Import z pliku CSV</span>
-                                        <span class="service-import-option-description">Dodaj wiele służb z pliku i sprawdź podgląd.</span>
+                                        <span class="service-import-option-description">Dodaj wiele służb z jednego pliku.</span>
+                                        <span class="service-import-option-flow">Podgląd przed zapisem</span>
                                     </span>
                                 </button>
                             </h2>
@@ -387,12 +391,13 @@
                                 <p class="d-none small text-body-secondary mb-0" data-import-status role="status" aria-live="polite"></p>
                             </div>
                             <div class="col-12">
-                                <div id="csv-import-preview" class="d-none">
-                                    <h3 class="h6">Podgląd importu</h3>
-                                    <p id="csv-preview-summary" class="small text-body-secondary mb-2" role="status" aria-live="polite"></p>
+                                <div id="csv-import-preview" class="d-none service-import-preview-panel">
+                                    <h3 class="h6 service-import-preview-title">Podgląd służb do importu</h3>
+                                    <p class="small text-body-secondary mb-2">Sprawdź odczytane wiersze i komunikaty. Przy błędach popraw plik i wybierz go ponownie.</p>
+                                    <p id="csv-preview-summary" class="small text-body-secondary mb-2 service-import-preview-summary" role="status" aria-live="polite"></p>
                                     <ul id="csv-preview-errors" class="small text-danger d-none"></ul>
                                     <div class="table-responsive border border-secondary rounded" style="max-height: 18rem;">
-                                        <table class="table table-dark table-sm table-striped align-middle mb-0">
+                                        <table class="table table-dark table-sm table-striped align-middle mb-0 csv-service-preview-table">
                                             <thead><tr><th>Data</th><th>Służba</th><th>Rozpoczęcie</th><th>Miejsce</th><th>Zakończenie</th><th>Miejsce</th><th>Firma</th></tr></thead>
                                             <tbody id="csv-preview-rows"></tbody>
                                         </table>
@@ -433,6 +438,8 @@
                 }
             }
             const result = params.get('result');
+            const errorResults = ['gait-login-error', 'gait-data-error', 'gait-connection-error', 'gait-error', 'pdf-error', 'error'];
+            message.setAttribute('role', errorResults.includes(result) ? 'alert' : 'status');
             const announcementsSync = params.get('gait_announcements');
             const resultAccordion = {
                 'gait-login-error': 'add-service-gait',
@@ -791,6 +798,23 @@
             const csvPreviewRows = document.getElementById('csv-preview-rows');
             const csvConfirmButton = document.getElementById('csv-import-confirm');
             const csvImportStatus = csvImportForm.querySelector('[data-import-status]');
+            const formatServiceCount = (count) => {
+                const lastTwoDigits = count % 100;
+                if (count === 1) return '1 służbę';
+                if (count % 10 >= 2 && count % 10 <= 4 && (lastTwoDigits < 12 || lastTwoDigits > 14)) {
+                    return `${count} służby`;
+                }
+                return `${count} służb`;
+            };
+            const csvPreviewLabels = [
+                'Data',
+                'Służba',
+                'Godzina rozpoczęcia',
+                'Miejsce rozpoczęcia',
+                'Godzina zakończenia',
+                'Miejsce zakończenia',
+                'Firma',
+            ];
             csvFile.addEventListener('change', () => {
                 csvImportForm.dataset.previewReady = 'false';
                 csvPreview.classList.add('d-none');
@@ -836,15 +860,16 @@
                     });
                     validRows.slice(0, 10).forEach((values) => {
                         const row = document.createElement('tr');
-                        values.forEach((value) => {
+                        values.forEach((value, valueIndex) => {
                             const cell = document.createElement('td');
+                            cell.dataset.label = csvPreviewLabels[valueIndex];
                             cell.textContent = value;
                             row.appendChild(cell);
                         });
                         csvPreviewRows.appendChild(row);
                     });
                     csvPreview.classList.remove('d-none');
-                    csvPreviewSummary.textContent = `Znaleziono ${validRows.length} poprawnych służb${validRows.length > 10 ? ' — podgląd pokazuje pierwsze 10' : ''}.`
+                    csvPreviewSummary.textContent = `Znaleziono ${formatServiceCount(validRows.length)}${validRows.length > 10 ? ' — podgląd pokazuje pierwsze 10' : ''}.`
                         + (invalidRows.length ? ` Wiersze do poprawy: ${invalidRows.slice(0, 10).join(', ')}${invalidRows.length > 10 ? '…' : ''}.` : '');
                     if (invalidRows.length > 0) {
                         csvPreviewErrors.classList.remove('d-none');
@@ -853,7 +878,7 @@
                         csvPreviewErrors.appendChild(error);
                     }
                     csvConfirmButton.disabled = validRows.length === 0 || invalidRows.length > 0;
-                    csvConfirmButton.textContent = `Importuj ${validRows.length} służb`;
+                    csvConfirmButton.textContent = `Importuj ${formatServiceCount(validRows.length)}`;
                     csvImportForm.dataset.previewReady = String(validRows.length > 0 && invalidRows.length === 0);
                     csvImportStatus.textContent = invalidRows.length > 0
                         ? 'Sprawdź błędne wiersze przed importem.'
@@ -1093,14 +1118,6 @@
                 const status = pdfForm.querySelector('[data-pdf-import-status]');
                 const statusMessage = status.querySelector('[data-pdf-import-message]');
                 const progressBar = status.querySelector('[data-pdf-import-progress]');
-                const formatServiceCount = (count) => {
-                    const lastTwoDigits = count % 100;
-                    if (count === 1) return '1 służbę';
-                    if (count % 10 >= 2 && count % 10 <= 4 && (lastTwoDigits < 12 || lastTwoDigits > 14)) {
-                        return `${count} służby`;
-                    }
-                    return `${count} służb`;
-                };
                 const getPreviewServices = () => Array.from(previewRows.querySelectorAll('tr')).map((row) => {
                     const values = {};
                     row.querySelectorAll('input[data-pdf-field]').forEach((input) => {

@@ -98,6 +98,13 @@
                 gap: 0.75rem;
                 margin-bottom: 1rem;
             }
+            .history-results-meta {
+                display: flex;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.35rem;
+                min-width: 0;
+            }
             .history-results-count {
                 padding: 0.45rem 0.7rem;
                 border: 1px solid var(--graficon-line);
@@ -106,6 +113,16 @@
                 color: var(--graficon-text);
                 font-size: 0.85rem;
                 font-weight: 700;
+            }
+            .history-active-filters {
+                overflow-wrap: anywhere;
+            }
+            .history-clear-filters {
+                min-height: 44px;
+                flex: 0 0 auto;
+            }
+            .history-clear-filters[hidden] {
+                display: none;
             }
             .history-service-date {
                 color: var(--graficon-muted);
@@ -211,12 +228,20 @@
                     gap: 0.85rem;
                     padding: 1rem;
                 }
+                .history-results-toolbar {
+                    align-items: stretch;
+                    flex-direction: column;
+                }
+                .history-clear-filters {
+                    align-self: flex-start;
+                }
                 .history-month-controls {
                     grid-column: auto;
                     align-items: stretch;
                     flex-direction: column;
                 }
                 .history-month-control {
+                    flex: 0 0 auto;
                     width: 100%;
                 }
                 .history-all-filter {
@@ -317,7 +342,11 @@
                     </div>
                 </div>
                 <div class="history-results-toolbar">
-                    <p id="history-results-count" class="history-results-count mb-0" aria-live="polite"></p>
+                    <div class="history-results-meta">
+                        <p id="history-results-count" class="history-results-count mb-0" aria-live="polite"></p>
+                        <p id="history-active-filters" class="history-active-filters small text-body-secondary mb-0"></p>
+                    </div>
+                    <button id="history-clear-filters" type="button" class="btn btn-outline-secondary btn-sm history-clear-filters" hidden>Wyczyść filtry</button>
                 </div>
                 <div id="history-message" class="d-none" role="status" aria-live="polite"></div>
                 <div id="history-body" class="history-service-grid"></div>

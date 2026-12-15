@@ -19,13 +19,18 @@ const CURRENT_APP_VERSION = '1.6';
 const CHANGELOG_HISTORY = [
     [
         'version' => '1.6',
-        'date' => '2026-12-13',
+        'date' => '2026-12-15',
         'items' => [
             'Dodano opcjonalny numer służbowy przypisywany osobno do każdego zatrudnienia.',
             'Dodano import listy służb MPK Poznań z PDF: aplikacja wyszukuje numer służbowy wybranego zatrudnienia, wybiera aktualizację zamiast planu, jeśli jest dostępna, i pokazuje dane do sprawdzenia przed zapisem.',
             'W panelu „Teraz i dalej” można teraz szybko uzupełnić numer pojazdu trwającej służby, jeśli nie został zapisany wcześniej.',
             'Strona Statystyk została podzielona na czytelne sekcje: podsumowanie i porównanie, czas pracy, firmy i kwoty oraz prowadzone pojazdy.',
+            'Lista prowadzonych pojazdów w Statystykach pokazuje, w której firmie używano danego pojazdu i ile razy go prowadzono.',
             'Przygotowano bezpieczną, powtarzalną migrację bazy danych dodającą kolumnę numeru służbowego do zatrudnień.',
+            'Statystyki pokazują trend godzin pracy i szacowanych kwot z ostatnich sześciu miesięcy; dane można też pobrać w pliku CSV.',
+            'Komunikaty GAiT i ZTM można przeszukiwać jednym polem. Dodano liczniki wyników i stronicowanie list.',
+            'W Grafiku widać aktywne filtry i można je szybko wyczyścić bez zmiany wybranego dnia ani sortowania.',
+            'Ulepszono karty najbliższych służb na stronie głównej oraz wygląd i położenie przypomnienia o zbliżającej się służbie.',
         ],
     ],
     [
